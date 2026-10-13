@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:danivix/app/theme/app_theme.dart';
+import 'package:danivix/features/ai_studio/presentation/studio_screens.dart';
+
+void main() {
+  Widget app(Widget child) => ProviderScope(
+    child: MaterialApp(theme: AppTheme.dark, home: child),
+  );
+
+  testWidgets('generation reports the billing and provider gate', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(const GenerationScreen(projectId: 'project')));
+    expect(find.text('AI Video Generation'), findsOneWidget);
+    expect(find.textContaining('credit reservation'), findsOneWidget);
+    expect(
+      find.widgetWithText(ElevatedButton, 'Generation unavailable'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('publication requires rights and explains moderation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(const PublishMovieScreen(projectId: 'project')),
+    );
+    expect(
+      find.text('I own or license all submitted material.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('does not publish automatically'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(ElevatedButton, 'Submit for review'),
+      findsOneWidget,
+    );
+  });
+}
