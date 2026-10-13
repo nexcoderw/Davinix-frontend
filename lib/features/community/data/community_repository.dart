@@ -1,0 +1,100 @@
+import '../../../core/network/api_client.dart';
+import '../domain/community_models.dart';
+
+class CommunityRepository {
+  CommunityRepository(this.client);
+  final ApiClient client;
+  Future<CreatorProfile> creator(String id) async => CreatorProfile.fromJson(
+    (await client.dio.get<Map<String, dynamic>>('/creators/$id/')).data!,
+  );
+  Future<CreatorProfile> myCreatorProfile() async => CreatorProfile.fromJson(
+    (await client.dio.get<Map<String, dynamic>>('/creators/me/')).data!,
+  );
+  Future<CreatorProfile> updateMyProfile(Map<String, dynamic> data) async =>
+      CreatorProfile.fromJson(
+        (await client.dio.patch<Map<String, dynamic>>(
+          '/creators/me/',
+          data: data,
+        )).data!,
+      );
+  Future<void> follow(String id) =>
+      client.dio.post<void>('/creators/$id/follow/');
+  Future<void> unfollow(String id) =>
+      client.dio.delete<void>('/creators/$id/follow/');
+  Future<void> reportProfile(String id, Map<String, String> data) =>
+      client.dio.post<void>('/creators/$id/report/', data: data);
+  Future<List<CreatorProfile>> following(
+    String id, {
+    String search = '',
+  }) async => _profiles(
+    (await client.dio.get<Map<String, dynamic>>(
+      '/creators/$id/following/',
+      queryParameters: {'search': search},
+    )).data,
+  );
+  Future<List<CommunityAuthor>> followers(
+    String id, {
+    String search = '',
+  }) async => _results(
+    (await client.dio.get<Map<String, dynamic>>(
+      '/creators/$id/followers/',
+      queryParameters: {'search': search},
+    )).data,
+  ).map(CommunityAuthor.fromJson).toList();
+  Future<List<MovieComment>> comments(String movieId) async => _results(
+    (await client.dio.get<Map<String, dynamic>>(
+      '/movies/$movieId/comments/',
+    )).data,
+  ).map(MovieComment.fromJson).toList();
+  Future<List<MovieComment>> replies(String commentId) async => _results(
+    (await client.dio.get<Map<String, dynamic>>(
+      '/comments/$commentId/replies/',
+    )).data,
+  ).map(MovieComment.fromJson).toList();
+  Future<void> addComment(String movieId, String content, {String? parentId}) {
+    final data = <String, dynamic>{'content': content};
+    if (parentId != null) {
+      data['parent_id'] = parentId;
+    }
+    return client.dio.post<void>('/movies/$movieId/comments/', data: data);
+  }
+
+  Future<void> reportComment(String id, Map<String, String> data) =>
+      client.dio.post<void>('/comments/$id/report/', data: data);
+
+  Future<ReviewPage> reviews(String movieId) async {
+    final data = (await client.dio.get<Map<String, dynamic>>(
+      '/movies/$movieId/reviews/',
+    )).data!;
+    return ReviewPage(
+      reviews: _results(data).map(MovieReview.fromJson).toList(),
+      average: (data['average_rating'] as num).toDouble(),
+      count: data['rating_count'] as int,
+    );
+  }
+
+  Future<void> saveReview(String movieId, int rating, String text) =>
+      client.dio.post<void>(
+        '/movies/$movieId/reviews/',
+        data: {'rating': rating, 'review_text': text},
+      );
+  Future<void> reportReview(String id, Map<String, String> data) =>
+      client.dio.post<void>('/reviews/$id/report/', data: data);
+  Future<List<CommunityNotification>> notifications() async => _results(
+    (await client.dio.get<Map<String, dynamic>>('/me/notifications/')).data,
+  ).map(CommunityNotification.fromJson).toList();
+  Future<int> unreadCount() async =>
+      (await client.dio.get<Map<String, dynamic>>(
+            '/me/notifications/unread-count/',
+          )).data!['count']
+          as int;
+  Future<void> markRead(String id) =>
+      client.dio.post<void>('/me/notifications/$id/read/');
+  Future<void> markAllRead() =>
+      client.dio.post<void>('/me/notifications/mark-all-read/');
+  List<CreatorProfile> _profiles(Map<String, dynamic>? data) =>
+      _results(data).map(CreatorProfile.fromJson).toList();
+  List<Map<String, dynamic>> _results(Map<String, dynamic>? data) =>
+      (data?['results'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+}

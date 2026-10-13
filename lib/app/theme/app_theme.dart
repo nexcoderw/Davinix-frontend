@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+
+abstract final class AppColors {
+  static const background = Color(0xFF11101E);
+  static const surface = Color(0xFF1C1930);
+  static const surfaceElevated = Color(0xFF28233F);
+  static const primary = Color(0xFF8B5CF6);
+  static const primaryDark = Color(0xFF5B21B6);
+  static const lavender = Color(0xFFC5A3FF);
+  static const text = Color(0xFFF5F3FF);
+  static const textSecondary = Color(0xFFB9B4CA);
+  static const error = Color(0xFFFF5C77);
+  static const success = Color(0xFF3DDC97);
+  static const warning = Color(0xFFFFBE55);
+  static const disabled = Color(0xFF676274);
+  static const scrim = Color(0xB311101E);
+}
+
+abstract final class AppSpacing {
+  static const xxs = 4.0;
+  static const xs = 8.0;
+  static const sm = 12.0;
+  static const md = 16.0;
+  static const lg = 24.0;
+  static const xl = 32.0;
+  static const xxl = 48.0;
+}
+
+abstract final class AppRadii {
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+}
+
+abstract final class AppSizes {
+  static const minTouchTarget = 48.0;
+  static const buttonHeight = 52.0;
+  static const contentMaxWidth = 440.0;
+  static const splashMark = 88.0;
+  static const splashIcon = 56.0;
+}
+
+abstract final class AppMotion {
+  static const quick = Duration(milliseconds: 200);
+  static const standard = Duration(milliseconds: 300);
+  static const ambient = Duration(milliseconds: 1600);
+}
+
+abstract final class AppGradients {
+  static const cinematic = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.primary, AppColors.primaryDark, AppColors.surface],
+  );
+  static const backgroundGlow = RadialGradient(
+    center: Alignment.topRight,
+    radius: 1.25,
+    colors: [Color(0x4D8B5CF6), AppColors.background],
+  );
+}
+
+abstract final class AppTheme {
+  static final dark = ThemeData(
+    brightness: Brightness.dark,
+    useMaterial3: true,
+    scaffoldBackgroundColor: AppColors.background,
+    colorScheme: const ColorScheme.dark(
+      primary: AppColors.primary,
+      secondary: AppColors.lavender,
+      surface: AppColors.surface,
+      error: AppColors.error,
+      onPrimary: AppColors.text,
+      onSurface: AppColors.text,
+    ),
+    textTheme: const TextTheme(
+      displaySmall: TextStyle(
+        fontSize: 32,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        color: AppColors.text,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: 24,
+        height: 1.25,
+        fontWeight: FontWeight.w700,
+        color: AppColors.text,
+      ),
+      bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: AppColors.text),
+      bodyMedium: TextStyle(
+        fontSize: 14,
+        height: 1.5,
+        color: AppColors.textSecondary,
+      ),
+      labelLarge: TextStyle(
+        fontSize: 14,
+        height: 1.3,
+        fontWeight: FontWeight.w600,
+        color: AppColors.text,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surface,
+      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      floatingLabelStyle: const TextStyle(color: AppColors.lavender),
+      errorStyle: const TextStyle(color: AppColors.error),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.disabled),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.surfaceElevated),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.error),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.text,
+        disabledBackgroundColor: AppColors.disabled,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
+        foregroundColor: AppColors.lavender,
+        side: const BorderSide(color: AppColors.primary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(
+          AppSizes.minTouchTarget,
+          AppSizes.minTouchTarget,
+        ),
+        foregroundColor: AppColors.lavender,
+      ),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      indicatorColor: AppColors.primaryDark,
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.surface,
+      elevation: 2,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+    ),
+    iconTheme: const IconThemeData(color: AppColors.text, size: 24),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.lavender,
+    ),
+  );
+}
