@@ -3,9 +3,33 @@ import 'package:flutter/foundation.dart';
 abstract final class AppConfig {
   static const _configuredApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-  static final apiBaseUrl = _configuredApiBaseUrl.isNotEmpty
-      ? _configuredApiBaseUrl
-      : kIsWeb
-      ? 'http://127.0.0.1:8000/api/v1'
-      : 'http://10.0.2.2:8000/api/v1';
+  static String get apiBaseUrl => resolveApiBaseUrl(
+    configuredUrl: _configuredApiBaseUrl,
+    isWeb: kIsWeb,
+    isReleaseMode: kReleaseMode,
+    platform: defaultTargetPlatform,
+  );
+
+  static String resolveApiBaseUrl({
+    required String configuredUrl,
+    required bool isWeb,
+    required bool isReleaseMode,
+    required TargetPlatform platform,
+  }) {
+    final configured = configuredUrl.trim();
+    final url = configured.isNotEmpty
+        ? configured
+        : !isWeb && platform == TargetPlatform.android
+        ? 'http://10.0.2.2:8000/api/v1'
+        : 'http://127.0.0.1:8000/api/v1';
+    final normalized = url.replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(normalized);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      throw StateError('API_BASE_URL must be an absolute URL.');
+    }
+    if (isReleaseMode && uri.scheme != 'https') {
+      throw StateError('API_BASE_URL must use HTTPS in release builds.');
+    }
+    return normalized;
+  }
 }
