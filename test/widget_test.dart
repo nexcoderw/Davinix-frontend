@@ -34,6 +34,9 @@ void main() {
       find.image(const AssetImage('assets/images/d_logo.png')),
       findsOneWidget,
     );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.bySemanticsLabel('DANIVIX — Beyond Watching'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
   });
@@ -43,11 +46,19 @@ void main() {
   ) async {
     await tester.pumpWidget(testApp(OnboardingScreen(onComplete: () async {})));
 
-    expect(find.text('Watch Incredible Stories'), findsOneWidget);
+    expect(find.text('Stories\nWithout Limits'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/introduction1.png')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter the Movie'), findsOneWidget);
-    expect(find.byTooltip('Previous page'), findsOneWidget);
+    expect(find.text('Originals.\nCreators. You.'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/introduction2.png')),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Skip onboarding'), findsOneWidget);
   });
 
   testWidgets('login validates credentials before making a request', (
