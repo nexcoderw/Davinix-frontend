@@ -19,12 +19,23 @@ const fixtureMovie = Movie(
   ageRating: 'PG',
   genres: [],
   isFeatured: true,
+  isPlayable: true,
+);
+
+final fixtureProgress = WatchProgress(
+  id: 'progress-id',
+  positionSeconds: 60,
+  durationSeconds: 120,
+  lastWatchedAt: DateTime(2026),
+  movie: fixtureMovie,
 );
 
 class FakeMovieRepository implements MovieRepository {
-  FakeMovieRepository({this.empty = false});
+  FakeMovieRepository({this.empty = false, this.withProgress = false});
   final bool empty;
+  final bool withProgress;
   String? searchedFor;
+  String? filteredGenre;
 
   @override
   Future<void> addToWatchlist(String movieId) async {}
@@ -32,11 +43,14 @@ class FakeMovieRepository implements MovieRepository {
   Future<PlaybackSource> createPlayback(String movieId) =>
       throw Exception('not configured');
   @override
-  Future<List<WatchProgress>> continueWatching() async => [];
+  Future<List<WatchProgress>> continueWatching() async =>
+      withProgress ? [fixtureProgress] : [];
   @override
   Future<List<Episode>> episodes(String seasonId) async => [];
   @override
-  Future<List<Genre>> genres() async => [];
+  Future<List<Genre>> genres() async => const [
+    Genre(id: 'genre-id', name: 'Fantasy', slug: 'fantasy'),
+  ];
   @override
   Future<Movie> movie(String id) async => fixtureMovie;
   @override
@@ -46,6 +60,7 @@ class FakeMovieRepository implements MovieRepository {
     String? ranking,
   }) async {
     searchedFor = query;
+    filteredGenre = genre;
     return empty ? [] : [fixtureMovie];
   }
 
@@ -77,7 +92,20 @@ void main() {
     await tester.pumpWidget(app(const HomeScreen(), FakeMovieRepository()));
     await tester.pumpAndSettle();
     expect(find.text('The Story'), findsWidgets);
-    expect(find.text('Trending Now'), findsOneWidget);
+    expect(find.text('Trending Today'), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
+  });
+
+  testWidgets('home renders progress-backed continue watching stories', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(const HomeScreen(), FakeMovieRepository(withProgress: true)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue Watching'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('explore debounces search and renders results', (tester) async {
@@ -87,6 +115,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(repository.searchedFor, 'Story');
+    expect(find.text('The Story'), findsOneWidget);
+  });
+
+  testWidgets('explore filters discovery by genre', (tester) async {
+    final repository = FakeMovieRepository();
+    await tester.pumpWidget(app(const ExploreScreen(), repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Fantasy'));
+    await tester.pumpAndSettle();
+
+    expect(repository.filteredGenre, 'fantasy');
     expect(find.text('The Story'), findsOneWidget);
   });
 
