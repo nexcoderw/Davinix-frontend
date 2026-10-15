@@ -83,15 +83,17 @@ void main() {
     expect(find.byTooltip('Hide password'), findsOneWidget);
   });
 
-  testWidgets('sign up presents account fields and legal notice', (
+  testWidgets('sign up presents account fields and social options', (
     tester,
   ) async {
     await tester.pumpWidget(testApp(const SignUpScreen()));
 
     expect(find.text('Create Your Account'), findsOneWidget);
-    expect(find.text('Full name'), findsOneWidget);
-    expect(find.text('Confirm password'), findsOneWidget);
-    expect(find.textContaining('pending publication'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Name'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Password'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with Apple'), findsOneWidget);
   });
 
   testWidgets('forgot password accurately reports backend availability', (
