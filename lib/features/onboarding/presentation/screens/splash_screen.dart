@@ -16,6 +16,8 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  static const _minimumDisplayDuration = Duration(seconds: 2);
+
   @override
   void initState() {
     super.initState();
@@ -23,8 +25,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _continue() async {
+    final minimumDisplay = Future<void>.delayed(_minimumDisplayDuration);
     final destination =
         await (widget.destinationResolver?.call() ?? _defaultDestination());
+    await minimumDisplay;
     if (mounted) context.go(destination);
   }
 
