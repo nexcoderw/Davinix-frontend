@@ -163,11 +163,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Save and Continue'),
+      find.text('Next'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Save and Continue'));
+    await tester.tap(find.text('Next'));
     await tester.pump();
     expect(find.text('Complete each supported customization.'), findsOneWidget);
   });
@@ -188,7 +188,7 @@ void main() {
     );
     expect(find.text('Before the Gate'), findsOneWidget);
     expect(find.text('Development text-preview scene'), findsOneWidget);
-    expect(find.text('Make a Choice'), findsOneWidget);
+    expect(find.text('Enter the gate'), findsOneWidget);
   });
 
   testWidgets('decision screen displays countdown and available choices', (
@@ -201,9 +201,12 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
+    await tester.scrollUntilVisible(find.text('Will you enter?'), 300);
     expect(find.text('Will you enter?'), findsOneWidget);
     expect(find.text('Enter the gate'), findsOneWidget);
-    expect(find.textContaining('Choose in'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('ending displays summary and recorded path', (tester) async {
@@ -224,8 +227,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('A Different Dawn'), 300);
     expect(find.text('A Different Dawn'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
     expect(find.text('Enter the gate'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Try Another Path'), 300);
-    expect(find.text('Try Another Path'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Watch Again'), findsOneWidget);
   });
 }
