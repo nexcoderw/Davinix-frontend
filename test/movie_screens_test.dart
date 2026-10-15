@@ -135,9 +135,11 @@ void main() {
       app(const MovieDetailScreen(movieId: 'movie-id'), FakeMovieRepository()),
     );
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.text('A licensed test fixture.'), findsOneWidget);
     expect(find.text('Play'), findsOneWidget);
-    expect(find.text('Add to My List'), findsOneWidget);
+    expect(find.text('My List'), findsOneWidget);
   });
 
   testWidgets('My List has an honest empty state', (tester) async {
