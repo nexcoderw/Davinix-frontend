@@ -7,6 +7,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/widgets/app_components.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../movies/presentation/widgets/cinematic_movie_widgets.dart';
 import '../../domain/entities/interactive_story.dart';
 import '../providers/interactive_providers.dart';
 
@@ -28,6 +29,7 @@ class _InteractivePlayerScreenState
 
   @override
   void dispose() {
+    _controller?.removeListener(_onPlaybackChanged);
     _controller?.dispose();
     super.dispose();
   }
@@ -37,14 +39,21 @@ class _InteractivePlayerScreenState
     if (_loadedSceneId == scene.id || playbackUrl == null) return;
     _loadedSceneId = scene.id;
     _decisionOpened = false;
-    await _controller?.dispose();
+    _playbackError = null;
+    final previousController = _controller;
+    _controller = null;
+    previousController?.removeListener(_onPlaybackChanged);
+    await previousController?.dispose();
+    VideoPlayerController? candidate;
     try {
       final token = await ref.read(apiClientProvider).tokens.access();
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(AppConfig.apiBaseUrl).resolve(playbackUrl),
         httpHeaders: {if (token != null) 'Authorization': 'Bearer $token'},
       );
+      candidate = controller;
       await controller.initialize();
+      controller.addListener(_onPlaybackChanged);
       controller.addListener(() {
         if (controller.value.isCompleted &&
             scene.decision != null &&
@@ -58,13 +67,38 @@ class _InteractivePlayerScreenState
       if (!mounted) return controller.dispose();
       setState(() => _controller = controller);
     } catch (error) {
+      candidate?.removeListener(_onPlaybackChanged);
+      await candidate?.dispose();
       if (mounted) setState(() => _playbackError = error);
     }
   }
 
+  void _onPlaybackChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _retryPlayback(StoryScene scene) {
+    setState(() {
+      _loadedSceneId = null;
+      _playbackError = null;
+    });
+    _loadVideo(scene);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Interactive Story')),
+    appBar: AppBar(
+      title: const Text('Interactive Player'),
+      automaticallyImplyLeading: false,
+      actions: [
+        IconButton(
+          tooltip: 'Close',
+          onPressed: () => context.pop(),
+          iconSize: 32,
+          icon: const Icon(Icons.close_rounded),
+        ),
+      ],
+    ),
     body: ref
         .watch(interactiveSessionProvider(widget.sessionId))
         .when(
@@ -93,33 +127,36 @@ class _InteractivePlayerScreenState
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
                 AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
+                  aspectRatio: 1.15,
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
                       gradient: AppGradients.cinematic,
+                      borderRadius: BorderRadius.circular(AppRadii.xl),
+                      border: Border.all(color: AppColors.primary),
                     ),
                     child: _playbackError != null
-                        ? const Center(
-                            child: Text(
-                              'Scene playback failed. Try reloading.',
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('Scene playback failed.'),
+                                TextButton(
+                                  onPressed: () => _retryPlayback(scene),
+                                  child: const Text('Retry playback'),
+                                ),
+                              ],
                             ),
                           )
                         : _controller == null
                         ? Center(
                             child: scene.previewMode
-                                ? const Icon(Icons.auto_stories, size: 64)
+                                ? const MovieArtwork(
+                                    fallbackAsset: 'assets/images/home5.png',
+                                  )
                                 : const CircularProgressIndicator(),
                           )
-                        : Stack(
-                            alignment: Alignment.bottomCenter,
-                            children: [
-                              VideoPlayer(_controller!),
-                              VideoProgressIndicator(
-                                _controller!,
-                                allowScrubbing: true,
-                              ),
-                            ],
-                          ),
+                        : _PlaybackSurface(controller: _controller!),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -138,17 +175,69 @@ class _InteractivePlayerScreenState
                 ],
                 if (scene.decision != null) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  PrimaryButton(
-                    label: 'Make a Choice',
-                    icon: Icons.alt_route,
-                    onPressed: () => context.push(
-                      '/interactive/sessions/${widget.sessionId}/decision',
+                  ...scene.decision!.choices.map(
+                    (choice) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: SecondaryButton(
+                        label: choice.text,
+                        onPressed: () => context.push(
+                          '/interactive/sessions/${widget.sessionId}/decision',
+                        ),
+                      ),
                     ),
                   ),
+                  if (scene.decision!.timeLimitSeconds != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Time to choose',
+                            style: TextStyle(color: AppColors.lavender),
+                          ),
+                        ),
+                        Text('${scene.decision!.timeLimitSeconds}s'),
+                      ],
+                    ),
+                  ],
                 ],
               ],
             );
           },
         ),
+  );
+}
+
+class _PlaybackSurface extends StatelessWidget {
+  const _PlaybackSurface({required this.controller});
+
+  final VideoPlayerController controller;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.bottomCenter,
+    children: [
+      Center(
+        child: AspectRatio(
+          aspectRatio: controller.value.aspectRatio,
+          child: VideoPlayer(controller),
+        ),
+      ),
+      VideoProgressIndicator(controller, allowScrubbing: true),
+      if (controller.value.isBuffering)
+        const Center(child: CircularProgressIndicator()),
+      Center(
+        child: IconButton.filled(
+          tooltip: controller.value.isPlaying ? 'Pause scene' : 'Play scene',
+          iconSize: 36,
+          onPressed: () {
+            controller.value.isPlaying ? controller.pause() : controller.play();
+          },
+          icon: Icon(
+            controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+          ),
+        ),
+      ),
+    ],
   );
 }
