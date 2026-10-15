@@ -14,6 +14,9 @@ abstract final class AppColors {
   static const warning = Color(0xFFFFBE55);
   static const disabled = Color(0xFF676274);
   static const scrim = Color(0xB311101E);
+  static const cinematicScrim = Color(0xEE020B18);
+  static const posterScrim = Color(0xE611101E);
+  static const primaryGlow = Color(0x668B5CF6);
 }
 
 abstract final class AppSpacing {
