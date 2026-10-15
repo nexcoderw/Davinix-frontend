@@ -43,6 +43,11 @@ dependencies:
   json_annotation: ^4.9.0
   video_player: ^2.11.1
 
+# Xcode 14.1 ships Swift 5.7, while newer AVFoundation implementations use
+# Swift 5.9 expressions. Keep this compatible with the Monterey iOS toolchain.
+dependency_overrides:
+  video_player_avfoundation: 2.9.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -69,6 +74,8 @@ flutter:
 
   assets:
     - assets/images/d_logo.png
+    - assets/images/introduction1.png
+    - assets/images/introduction2.png
     - assets/images/moon_background.png
 
   # To add assets to your application, add an assets section, like this:
