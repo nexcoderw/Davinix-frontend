@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/widgets/app_components.dart';
+import '../../../movies/presentation/widgets/cinematic_movie_widgets.dart';
 import '../providers/interactive_providers.dart';
 
 class DecisionScreen extends ConsumerStatefulWidget {
@@ -27,11 +27,7 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
     super.dispose();
   }
 
-  void _startCountdown(
-    int seconds,
-    String decisionId,
-    String fallbackChoiceId,
-  ) {
+  void _startCountdown(int seconds, String decisionId, String fallbackId) {
     if (_remaining != null) return;
     _remaining = seconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -39,7 +35,7 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
       setState(() => _remaining = (_remaining ?? 1) - 1);
       if (_remaining! <= 0) {
         timer.cancel();
-        _submit(decisionId, fallbackChoiceId);
+        _submit(decisionId, fallbackId);
       }
     });
   }
@@ -74,65 +70,122 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Your Choice')),
-    body: ref
-        .watch(interactiveSessionProvider(widget.sessionId))
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) =>
-              const Center(child: Text('The decision could not be restored.')),
-          data: (session) {
-            final decision = session.currentScene?.decision;
-            if (decision == null || decision.choices.isEmpty) {
-              return const Center(child: Text('No decision is active.'));
-            }
-            if (decision.timeLimitSeconds != null) {
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _startCountdown(
-                  decision.timeLimitSeconds!,
-                  decision.id,
-                  decision.choices.first.id,
-                ),
-              );
-            }
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    body: SafeArea(
+      child: ref
+          .watch(interactiveSessionProvider(widget.sessionId))
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => const Center(
+              child: Text('The decision could not be restored.'),
+            ),
+            data: (session) {
+              final decision = session.currentScene?.decision;
+              if (decision == null || decision.choices.isEmpty) {
+                return const Center(child: Text('No decision is active.'));
+              }
+              if (decision.timeLimitSeconds != null) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _startCountdown(
+                    decision.timeLimitSeconds!,
+                    decision.id,
+                    decision.choices.first.id,
+                  ),
+                );
+              }
+              final limit = decision.timeLimitSeconds;
+              final remaining = _remaining ?? limit;
+              final fraction = limit == null || limit == 0
+                  ? null
+                  : (remaining! / limit).clamp(0.0, 1.0);
+              return ListView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
-                  const Spacer(),
-                  const Icon(Icons.alt_route, size: 64),
+                  CinematicPageHeader(
+                    title: 'Decision Screen',
+                    onClose: () => context.pop(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AspectRatio(
+                    aspectRatio: 1.15,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadii.xl),
+                      child: const MovieArtwork(
+                        fallbackAsset: 'assets/images/home4.png',
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     decision.prompt,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: Theme.of(context).textTheme.displaySmall,
                   ),
-                  if (_remaining != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Choose in $_remaining seconds',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
                   const SizedBox(height: AppSpacing.lg),
-                  ...decision.choices.map(
-                    (choice) => Padding(
+                  ...decision.choices.indexed.map(
+                    (entry) => Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: SecondaryButton(
-                        label: choice.text,
+                      child: _ChoiceButton(
+                        label: entry.$2.text,
+                        selected: entry.$1 == 0,
+                        icon: entry.$1.isEven
+                            ? Icons.handshake_outlined
+                            : Icons.visibility_off_outlined,
                         onPressed: _submitting
                             ? null
-                            : () => _submit(decision.id, choice.id),
+                            : () => _submit(decision.id, entry.$2.id),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  if (remaining != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '${remaining}s',
+                        style: const TextStyle(color: AppColors.lavender),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    LinearProgressIndicator(value: fraction),
+                  ],
                 ],
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
+    ),
+  );
+}
+
+class _ChoiceButton extends StatelessWidget {
+  const _ChoiceButton({
+    required this.label,
+    required this.selected,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String label;
+  final bool selected;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: Icon(icon, size: 32),
+    label: Align(
+      alignment: Alignment.centerLeft,
+      child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+    ),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(72),
+      backgroundColor: selected ? AppColors.primaryDark : AppColors.surface,
+      foregroundColor: AppColors.text,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.disabled,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+    ),
   );
 }
