@@ -9,18 +9,21 @@ import '../providers/auth_providers.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
+
   @override
   Widget build(BuildContext context) => const AuthScreen(register: false);
 }
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
+
   @override
   Widget build(BuildContext context) => const AuthScreen(register: true);
 }
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({required this.register, super.key});
+
   final bool register;
 
   @override
@@ -32,8 +35,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final fullName = TextEditingController();
   final email = TextEditingController();
   final password = TextEditingController();
-  final confirmation = TextEditingController();
+
   bool loading = false;
+  bool rememberMe = false;
+  bool passwordObscured = true;
   String? error;
 
   @override
@@ -41,7 +46,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     fullName.dispose();
     email.dispose();
     password.dispose();
-    confirmation.dispose();
     super.dispose();
   }
 
@@ -58,9 +62,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Future<void> submit() async {
     FocusScope.of(context).unfocus();
-    if (loading || !form.currentState!.validate()) {
-      return;
-    }
+    if (loading || !form.currentState!.validate()) return;
     setState(() {
       loading = true;
       error = null;
@@ -76,21 +78,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } else {
         await controller.login(email.text.trim(), password.text);
       }
-      if (mounted) {
-        context.go('/');
-      }
+      if (mounted) context.go('/');
     } on DioException catch (exception) {
-      if (mounted) {
-        setState(() => error = _messageFor(exception));
-      }
+      if (mounted) setState(() => error = _messageFor(exception));
     } catch (_) {
       if (mounted) {
         setState(() => error = 'Something went wrong. Please try again.');
       }
     } finally {
-      if (mounted) {
-        setState(() => loading = false);
-      }
+      if (mounted) setState(() => loading = false);
     }
   }
 
@@ -111,126 +107,368 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         : 'Please check your details and try again.';
   }
 
+  void _socialUnavailable(String provider) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$provider sign-in is not available yet.')),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => AuthPageLayout(
-    child: AutofillGroup(
-      child: Form(
-        key: form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Scaffold(
+    body: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -0.45),
+          radius: 1.15,
+          colors: [Color(0x332E1065), Color(0xFF020B18)],
+        ),
+      ),
+      child: SafeArea(
+        child: Stack(
           children: [
-            const DanivixWordmark(compact: true),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              widget.register ? 'Create Your Account' : 'Welcome Back',
-              style: Theme.of(context).textTheme.displaySmall,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              widget.register ? 'Watch. Enter. Create.' : 'Beyond Watching.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            if (error != null) ...[
-              StatusPanel(message: error!, error: true),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            if (widget.register) ...[
-              AppTextField(
-                controller: fullName,
-                label: 'Full name',
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
-                validator: (value) => (value?.trim().length ?? 0) >= 2
-                    ? null
-                    : 'Enter your full name.',
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            AppTextField(
-              controller: email,
-              label: 'Email address',
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.email],
-              validator: (value) {
-                final normalized = value?.trim() ?? '';
-                return normalized.contains('@') && normalized.contains('.')
-                    ? null
-                    : 'Enter a valid email address.';
-              },
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              controller: password,
-              label: 'Password',
-              obscureText: true,
-              textInputAction: widget.register
-                  ? TextInputAction.next
-                  : TextInputAction.done,
-              autofillHints: [
-                widget.register
-                    ? AutofillHints.newPassword
-                    : AutofillHints.password,
-              ],
-              validator: _passwordError,
-              onFieldSubmitted: widget.register ? null : (_) => submit(),
-            ),
-            if (widget.register) ...[
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                controller: confirmation,
-                label: 'Confirm password',
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: (value) =>
-                    value == password.text ? null : 'Passwords do not match.',
-                onFieldSubmitted: (_) => submit(),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const CheckboxListTile(
-                value: false,
-                onChanged: null,
-                contentPadding: EdgeInsets.zero,
-                title: Text('Terms and Privacy acceptance'),
-                subtitle: Text(
-                  'Policies are pending publication; acceptance is not collected yet.',
+            Positioned.fill(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.xxl,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSizes.contentMaxWidth,
+                    ),
+                    child: AutofillGroup(
+                      child: Form(
+                        key: form,
+                        child: widget.register
+                            ? _buildRegistration(context)
+                            : _buildLogin(context),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ],
-            if (!widget.register)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: loading
-                      ? null
-                      : () => context.push('/forgot-password'),
-                  child: const Text('Forgot password?'),
-                ),
-              ),
-            const SizedBox(height: AppSpacing.md),
-            PrimaryButton(
-              label: widget.register ? 'Sign Up' : 'Login',
-              loading: loading,
-              onPressed: submit,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            TextButton(
-              onPressed: loading
-                  ? null
-                  : () => context.go(widget.register ? '/login' : '/signup'),
-              child: Text(
-                widget.register
-                    ? 'Already have an account? Login'
-                    : "Don't have an account? Sign up",
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.sm,
+                  right: AppSpacing.md,
+                ),
+                child: IconButton(
+                  tooltip: 'Close',
+                  onPressed: loading ? null : () => context.go('/onboarding'),
+                  color: AppColors.text,
+                  iconSize: 34,
+                  icon: const Icon(Icons.close_rounded),
+                ),
               ),
             ),
           ],
         ),
       ),
     ),
+  );
+
+  Widget _buildLogin(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: AppSpacing.xl),
+      _AuthLogo(asset: 'assets/images/login_logo.png', size: 156),
+      const SizedBox(height: AppSpacing.md),
+      _AuthHeading('Welcome Back'),
+      const SizedBox(height: AppSpacing.xl),
+      if (error != null) ...[
+        StatusPanel(message: error!, error: true),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      _field(
+        controller: email,
+        hint: 'Email',
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.email],
+        validator: _emailError,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _passwordField(textInputAction: TextInputAction.done),
+      Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Checkbox(
+                  value: rememberMe,
+                  onChanged: loading
+                      ? null
+                      : (value) => setState(() => rememberMe = value ?? false),
+                ),
+                const Flexible(
+                  child: Text(
+                    'Remember me',
+                    maxLines: 1,
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            ),
+            onPressed: loading ? null : () => context.push('/forgot-password'),
+            child: const Text('Forgot password?'),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      PrimaryButton(label: 'Login', loading: loading, onPressed: submit),
+      const SizedBox(height: AppSpacing.lg),
+      _socialButtons(),
+      const SizedBox(height: AppSpacing.xl),
+      _AuthSwitch(
+        prefix: "Don’t have an account?",
+        action: 'Sign up',
+        onPressed: loading ? null : () => context.go('/signup'),
+      ),
+    ],
+  );
+
+  Widget _buildRegistration(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _AuthLogo(asset: 'assets/images/signuo_logo.png', size: 132),
+      const Center(child: DanivixWordmark()),
+      const SizedBox(height: AppSpacing.lg),
+      _AuthHeading('Create Your Account'),
+      const SizedBox(height: AppSpacing.xl),
+      if (error != null) ...[
+        StatusPanel(message: error!, error: true),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      _field(
+        controller: fullName,
+        hint: 'Name',
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.name],
+        validator: (value) =>
+            (value?.trim().length ?? 0) >= 2 ? null : 'Enter your full name.',
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _field(
+        controller: email,
+        hint: 'Email',
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.email],
+        validator: _emailError,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _passwordField(textInputAction: TextInputAction.done),
+      const SizedBox(height: AppSpacing.xl),
+      PrimaryButton(label: 'Sign Up', loading: loading, onPressed: submit),
+      const SizedBox(height: AppSpacing.lg),
+      _socialButtons(),
+      const SizedBox(height: AppSpacing.xl),
+      _AuthSwitch(
+        prefix: 'Already have an account?',
+        action: 'Login',
+        onPressed: loading ? null : () => context.go('/login'),
+      ),
+    ],
+  );
+
+  String? _emailError(String? value) {
+    final normalized = value?.trim() ?? '';
+    return normalized.contains('@') && normalized.contains('.')
+        ? null
+        : 'Enter a valid email address.';
+  }
+
+  Widget _field({
+    required TextEditingController controller,
+    required String hint,
+    required TextInputAction textInputAction,
+    required Iterable<String> autofillHints,
+    required String? Function(String?) validator,
+    TextInputType? keyboardType,
+  }) => TextFormField(
+    controller: controller,
+    keyboardType: keyboardType,
+    textInputAction: textInputAction,
+    autofillHints: autofillHints,
+    validator: validator,
+    decoration: _fieldDecoration(hint),
+  );
+
+  Widget _passwordField({required TextInputAction textInputAction}) =>
+      TextFormField(
+        controller: password,
+        obscureText: passwordObscured,
+        textInputAction: textInputAction,
+        autofillHints: [
+          widget.register ? AutofillHints.newPassword : AutofillHints.password,
+        ],
+        validator: _passwordError,
+        onFieldSubmitted: (_) => submit(),
+        decoration: _fieldDecoration('Password').copyWith(
+          suffixIcon: IconButton(
+            tooltip: passwordObscured ? 'Show password' : 'Hide password',
+            onPressed: () =>
+                setState(() => passwordObscured = !passwordObscured),
+            icon: Icon(
+              passwordObscured
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+          ),
+        ),
+      );
+
+  InputDecoration _fieldDecoration(String hint) => InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(
+      color: AppColors.textSecondary,
+      fontWeight: FontWeight.w600,
+    ),
+    filled: true,
+    fillColor: const Color(0x66141E2D),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      borderSide: const BorderSide(color: AppColors.disabled),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      borderSide: const BorderSide(color: AppColors.disabled),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+    ),
+  );
+
+  Widget _socialButtons() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _SocialButton(
+        label: 'Continue with Google',
+        leading: const Text(
+          'G',
+          style: TextStyle(
+            color: Color(0xFF4285F4),
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        onPressed: () => _socialUnavailable('Google'),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _SocialButton(
+        label: 'Continue with Apple',
+        leading: const Icon(Icons.apple, color: AppColors.text, size: 32),
+        onPressed: () => _socialUnavailable('Apple'),
+      ),
+    ],
+  );
+}
+
+class _AuthLogo extends StatelessWidget {
+  const _AuthLogo({required this.asset, required this.size});
+
+  final String asset;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Image.asset(
+      asset,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      semanticLabel: 'DANIVIX logo',
+    ),
+  );
+}
+
+class _AuthHeading extends StatelessWidget {
+  const _AuthHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+      fontWeight: FontWeight.w800,
+      color: AppColors.text,
+    ),
+  );
+}
+
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({
+    required this.label,
+    required this.leading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Widget leading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onPressed,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.text,
+      side: const BorderSide(color: AppColors.disabled),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.md,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(width: 36, child: Center(child: leading)),
+        const SizedBox(width: AppSpacing.md),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AuthSwitch extends StatelessWidget {
+  const _AuthSwitch({
+    required this.prefix,
+    required this.action,
+    required this.onPressed,
+  });
+
+  final String prefix;
+  final String action;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(prefix, style: const TextStyle(color: AppColors.textSecondary)),
+      TextButton(onPressed: onPressed, child: Text(action)),
+    ],
   );
 }
