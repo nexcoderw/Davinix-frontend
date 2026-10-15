@@ -130,12 +130,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('The Last Gate'), 300);
-    expect(find.text('The Last Gate'), findsOneWidget);
+    expect(find.textContaining('The Last Gate'), findsOneWidget);
     expect(find.textContaining('About 8 minutes'), findsOneWidget);
-    expect(find.text('Start Experience'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Resume Experience'), 200);
-    expect(find.text('Resume Experience'), findsOneWidget);
+    expect(find.text('Start Your Journey'), findsOneWidget);
+    expect(find.text('Resume saved journey'), findsOneWidget);
   });
 
   testWidgets('character selection renders supported roles', (tester) async {
