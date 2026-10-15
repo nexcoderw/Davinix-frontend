@@ -76,7 +76,9 @@ flutter:
     - assets/images/d_logo.png
     - assets/images/introduction1.png
     - assets/images/introduction2.png
+    - assets/images/login_logo.png
     - assets/images/moon_background.png
+    - assets/images/signuo_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
