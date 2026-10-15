@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/widgets/app_components.dart';
+import '../../domain/entities/movie.dart';
 import '../providers/movie_providers.dart';
+import '../widgets/cinematic_movie_widgets.dart';
 
 class ContinueWatchingScreen extends ConsumerWidget {
   const ContinueWatchingScreen({super.key});
@@ -12,60 +13,150 @@ class ContinueWatchingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(continueWatchingProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Continue Watching')),
-      body: progress.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) =>
-            const Center(child: Text('Playback history could not be loaded.')),
-        data: (items) => items.isEmpty
-            ? const Center(
-                child: Text('Your unfinished titles will appear here.'),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                itemCount: items.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  final movie = item.movie;
-                  return Card(
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.all(AppSpacing.sm),
-                      leading: SizedBox(
-                        width: 64,
-                        child: MoviePosterCard(
-                          title:
-                              movie?.title ?? item.episode?.title ?? 'Episode',
-                          imageUrl:
-                              movie?.posterUrl ?? item.episode?.thumbnailUrl,
-                        ),
-                      ),
-                      title: Text(
-                        movie?.title ?? item.episode?.title ?? 'Episode',
-                      ),
-                      subtitle: LinearProgressIndicator(
-                        value: item.fraction.clamp(0, 1),
-                      ),
-                      onTap: movie == null
-                          ? null
-                          : () => context.push('/movies/${movie.id}/play'),
-                      trailing: IconButton(
-                        tooltip: 'Remove from Continue Watching',
-                        icon: const Icon(Icons.close),
-                        onPressed: () async {
-                          await ref
-                              .read(movieRepositoryProvider)
-                              .removeProgress(item.id);
-                          ref.invalidate(continueWatchingProvider);
-                        },
-                      ),
-                    ),
-                  );
-                },
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: CinematicPageHeader(
+                title: 'Watch History',
+                onClose: () => context.pop(),
               ),
+            ),
+            Expanded(
+              child: progress.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => const Center(
+                  child: Text('Playback history could not be loaded.'),
+                ),
+                data: (items) => items.isEmpty
+                    ? const Center(
+                        child: Text('Your unfinished titles will appear here.'),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          0,
+                          AppSpacing.md,
+                          AppSpacing.xl,
+                        ),
+                        children: [
+                          Text(
+                            'Continue Watching',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          ...items.indexed.map(
+                            (entry) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
+                              child: _HistoryCard(
+                                item: entry.$2,
+                                fallbackAsset: cinematicLandscapeFor(entry.$1),
+                                onRemove: () async {
+                                  await ref
+                                      .read(movieRepositoryProvider)
+                                      .removeProgress(entry.$2.id);
+                                  ref.invalidate(continueWatchingProvider);
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+}
+
+class _HistoryCard extends StatelessWidget {
+  const _HistoryCard({
+    required this.item,
+    required this.fallbackAsset,
+    required this.onRemove,
+  });
+
+  final WatchProgress item;
+  final String fallbackAsset;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final movie = item.movie;
+    final title = movie?.title ?? item.episode?.title ?? 'Episode';
+    final remaining = (item.durationSeconds - item.positionSeconds).clamp(
+      0,
+      item.durationSeconds,
+    );
+    return Container(
+      height: 128,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: AppColors.surfaceElevated),
+      ),
+      child: InkWell(
+        onTap: movie == null
+            ? null
+            : () => context.push('/movies/${movie.id}/play'),
+        onLongPress: onRemove,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 190,
+              child: MovieArtwork(
+                url:
+                    movie?.backdropUrl ??
+                    movie?.posterUrl ??
+                    item.episode?.thumbnailUrl,
+                fallbackAsset: fallbackAsset,
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    LinearProgressIndicator(value: item.fraction.clamp(0, 1)),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _remainingLabel(remaining),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.lavender,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _remainingLabel(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    return hours > 0 ? '${hours}h ${minutes}m left' : '$minutes min left';
   }
 }
