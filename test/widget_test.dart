@@ -25,9 +25,15 @@ void main() {
       testApp(SplashScreen(destinationResolver: () async => '/login')),
     );
 
-    expect(find.text('DANIVIX'), findsOneWidget);
-    expect(find.text('Beyond Watching.'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.bySemanticsLabel('DANIVIX — Beyond Watching'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/moon_background.png')),
+      findsOneWidget,
+    );
+    expect(
+      find.image(const AssetImage('assets/images/d_logo.png')),
+      findsOneWidget,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
   });
