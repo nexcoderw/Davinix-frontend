@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/widgets/app_components.dart';
 import '../providers/movie_providers.dart';
+import '../widgets/cinematic_movie_widgets.dart';
 
 class MyListScreen extends ConsumerWidget {
   const MyListScreen({super.key});
@@ -12,32 +12,57 @@ class MyListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(watchlistProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('My List')),
-      body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) =>
-            const Center(child: Text('My List could not be loaded.')),
-        data: (movies) => movies.isEmpty
-            ? const Center(child: Text('Save a title to watch it later.'))
-            : GridView.builder(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 190,
-                  childAspectRatio: 2 / 3,
-                  crossAxisSpacing: AppSpacing.sm,
-                  mainAxisSpacing: AppSpacing.sm,
-                ),
-                itemCount: movies.length,
-                itemBuilder: (context, index) {
-                  final movie = movies[index];
-                  return MoviePosterCard(
-                    title: movie.title,
-                    imageUrl: movie.posterUrl,
-                    onTap: () => context.push('/movies/${movie.id}'),
-                  );
-                },
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.md,
               ),
+              child: CinematicPageHeader(
+                title: 'My List',
+                onClose: () => context.go('/'),
+              ),
+            ),
+            Expanded(
+              child: list.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) =>
+                    const Center(child: Text('My List could not be loaded.')),
+                data: (movies) => movies.isEmpty
+                    ? const Center(
+                        child: Text('Save a title to watch it later.'),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.sm,
+                          0,
+                          AppSpacing.sm,
+                          AppSpacing.xl,
+                        ),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 0.58,
+                              crossAxisSpacing: AppSpacing.sm,
+                              mainAxisSpacing: AppSpacing.sm,
+                            ),
+                        itemCount: movies.length,
+                        itemBuilder: (context, index) => CinematicPosterCard(
+                          movie: movies[index],
+                          fallbackAsset: cinematicPosterFor(index),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
