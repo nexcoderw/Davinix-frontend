@@ -933,27 +933,82 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
   String? notice;
   @override
   Widget build(BuildContext context) => StudioPage(
-    title: 'Movie Preview',
+    title: 'Movie Preview / Editing',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Card(
-            child: Center(child: Icon(Icons.play_circle_outline, size: 72)),
+        const _StudioArtwork(
+          asset: 'assets/images/home5.png',
+          aspectRatio: 1.05,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const LinearProgressIndicator(value: 0, minHeight: 6),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Icon(Icons.undo, color: AppColors.disabled),
+              Icon(Icons.content_cut, color: AppColors.disabled),
+              Icon(Icons.skip_previous, color: AppColors.disabled),
+              CircleAvatar(
+                radius: 30,
+                backgroundColor: AppColors.primaryDark,
+                child: Icon(Icons.play_arrow, size: 34),
+              ),
+              Icon(Icons.skip_next, color: AppColors.disabled),
+              Icon(Icons.redo, color: AppColors.disabled),
+            ],
+          ),
+        ),
+        _StudioPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Editing timeline',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Row(
+                children: [
+                  Icon(Icons.movie_outlined, color: AppColors.lavender),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: LinearProgressIndicator(value: 0)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const Row(
+                children: [
+                  Icon(Icons.mic_none, color: AppColors.lavender),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: LinearProgressIndicator(value: 0)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const Row(
+                children: [
+                  Icon(Icons.music_note, color: AppColors.lavender),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: LinearProgressIndicator(value: 0)),
+                ],
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         const StatusPanel(
           message:
-              'A preview appears after private scene clips are ready. Export requires verified storage and FFmpeg.',
+              'Preview and timeline controls activate only after private scene clips are ready. Export requires verified storage and FFmpeg.',
         ),
         if (notice != null) ...[
           const SizedBox(height: AppSpacing.md),
           StatusPanel(message: notice!, error: true),
         ],
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
+        _StudioGradientButton(
           label: 'Request export',
+          icon: Icons.movie_creation_outlined,
           onPressed: () async {
             try {
               final value = await ref
@@ -989,10 +1044,26 @@ class _PublishState extends ConsumerState<PublishMovieScreen> {
   bool rights = false;
   String? notice;
   @override
+  void dispose() {
+    rating.dispose();
+    warnings.dispose();
+    disclosure.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => StudioPage(
     title: 'Publish Movie',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const _StudioHeading('Publish Your Movie'),
+        const SizedBox(height: AppSpacing.lg),
+        const _StudioArtwork(
+          asset: 'assets/images/home1.png',
+          aspectRatio: .82,
+        ),
+        const SizedBox(height: AppSpacing.lg),
         AppTextField(controller: rating, label: 'Age rating'),
         const SizedBox(height: AppSpacing.md),
         AppTextField(controller: warnings, label: 'Content warnings'),
@@ -1005,8 +1076,9 @@ class _PublishState extends ConsumerState<PublishMovieScreen> {
         ),
         if (notice != null) StatusPanel(message: notice!),
         const SizedBox(height: AppSpacing.md),
-        PrimaryButton(
+        _StudioGradientButton(
           label: 'Submit for review',
+          icon: Icons.publish_outlined,
           onPressed: () async {
             try {
               final value = await ref
