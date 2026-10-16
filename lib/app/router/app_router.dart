@@ -97,6 +97,12 @@ final appRouter = GoRouter(
       builder: (_, _) => const NotificationsScreen(),
     ),
     GoRoute(
+      path: '/profile/edit',
+      builder: (_, _) => const EditProfileScreen(),
+    ),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+    GoRoute(path: '/help', builder: (_, _) => const HelpSupportScreen()),
+    GoRoute(
       path: '/creator-profile/manage',
       builder: (_, _) => const CreatorProfileManagerScreen(),
     ),
