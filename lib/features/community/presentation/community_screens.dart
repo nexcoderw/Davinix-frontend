@@ -7,29 +7,75 @@ import '../domain/community_models.dart';
 import 'community_providers.dart';
 import 'community_widgets.dart';
 
+class _CommunityScaffold extends StatelessWidget {
+  const _CommunityScaffold({
+    required this.title,
+    required this.child,
+    this.action,
+  });
+  final String title;
+  final Widget child;
+  final Widget? action;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: CinematicBackground(
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.sm,
+                0,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.displaySmall,
+                    ),
+                  ),
+                  ?action,
+                  IconButton(
+                    tooltip: 'Close',
+                    iconSize: 34,
+                    onPressed: () => Navigator.of(context).canPop()
+                        ? Navigator.of(context).pop()
+                        : context.go('/'),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class CreatorProfileScreen extends ConsumerWidget {
   const CreatorProfileScreen({required this.profileId, super.key});
   final String profileId;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Creator Profile'),
-      actions: [
-        IconButton(
-          tooltip: 'Report profile',
-          onPressed: () async {
-            final report = await showReportContentDialog(context);
-            if (report != null) {
-              await ref
-                  .read(communityRepositoryProvider)
-                  .reportProfile(profileId, report);
-            }
-          },
-          icon: const Icon(Icons.flag_outlined),
-        ),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) => _CommunityScaffold(
+    title: 'Creator Profile',
+    action: IconButton(
+      tooltip: 'Report profile',
+      onPressed: () async {
+        final report = await showReportContentDialog(context);
+        if (report != null) {
+          await ref
+              .read(communityRepositoryProvider)
+              .reportProfile(profileId, report);
+        }
+      },
+      icon: const Icon(Icons.flag_outlined),
     ),
-    body: ref
+    child: ref
         .watch(creatorProfileProvider(profileId))
         .when(
           loading: () => const AppLoadingIndicator(label: 'Loading creator'),
@@ -41,17 +87,7 @@ class CreatorProfileScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               CreatorProfileHeader(profile: profile),
-              FollowButton(
-                following: profile.isFollowing,
-                onPressed: () async {
-                  final repository = ref.read(communityRepositoryProvider);
-                  profile.isFollowing
-                      ? await repository.unfollow(profile.id)
-                      : await repository.follow(profile.id);
-                  ref.invalidate(creatorProfileProvider(profileId));
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -73,6 +109,27 @@ class CreatorProfileScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FollowButton(
+                following: profile.isFollowing,
+                onPressed: () async {
+                  final repository = ref.read(communityRepositoryProvider);
+                  profile.isFollowing
+                      ? await repository.unfollow(profile.id)
+                      : await repository.follow(profile.id);
+                  ref.invalidate(creatorProfileProvider(profileId));
+                },
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'My Movies',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const StatusPanel(
+                message:
+                    'Published movie artwork will appear when the creator profile API includes its catalog.',
               ),
             ],
           ),
@@ -115,9 +172,15 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
             .read(communityRepositoryProvider)
             .following(widget.profileId, search: search.text);
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.followers ? 'Followers' : 'Following')),
-    body: Padding(
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _CommunityScaffold(
+    title: 'Followers / Following',
+    child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         children: [
@@ -161,10 +224,46 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                     final username = value is CreatorProfile
                         ? value.username
                         : (value as CommunityAuthor).username;
+                    final avatarUrl = value is CreatorProfile
+                        ? value.avatarUrl
+                        : (value as CommunityAuthor).avatarUrl;
                     return ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.person)),
-                      title: Text(name),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      leading: Container(
+                        width: 64,
+                        height: 64,
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppGradients.cinematic,
+                        ),
+                        child: ClipOval(
+                          child: avatarUrl == null
+                              ? Image.asset(
+                                  'assets/images/home5.png',
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.network(
+                                  avatarUrl,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Image.asset(
+                                    'assets/images/home5.png',
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      title: Text(
+                        name,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
                       subtitle: Text('@$username'),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.lavender,
+                      ),
                       onTap: value is CreatorProfile
                           ? () => context.push('/creators/${value.id}')
                           : null,
@@ -201,9 +300,15 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Discussion')),
-    body: Column(
+  void dispose() {
+    composer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _CommunityScaffold(
+    title: 'Comments & Reviews',
+    child: Column(
       children: [
         Expanded(
           child: ref
@@ -220,24 +325,33 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.all(AppSpacing.md),
-                        itemCount: comments.length,
+                        itemCount: comments.length + 1,
                         separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm),
-                        itemBuilder: (context, index) => CommentCard(
-                          comment: comments[index],
-                          onReply: () =>
-                              setState(() => replyingTo = comments[index].id),
-                          onReport: () async {
-                            final report = await showReportContentDialog(
-                              context,
+                            const Divider(color: AppColors.surfaceElevated),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return Text(
+                              'Comments (${comments.length})',
+                              style: Theme.of(context).textTheme.displaySmall,
                             );
-                            if (report != null) {
-                              await ref
-                                  .read(communityRepositoryProvider)
-                                  .reportComment(comments[index].id, report);
-                            }
-                          },
-                        ),
+                          }
+                          final comment = comments[index - 1];
+                          return CommentCard(
+                            comment: comment,
+                            onReply: () =>
+                                setState(() => replyingTo = comment.id),
+                            onReport: () async {
+                              final report = await showReportContentDialog(
+                                context,
+                              );
+                              if (report != null) {
+                                await ref
+                                    .read(communityRepositoryProvider)
+                                    .reportComment(comment.id, report);
+                              }
+                            },
+                          );
+                        },
                       ),
               ),
         ),
@@ -256,10 +370,16 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Send',
-                onPressed: submit,
-                icon: const Icon(Icons.send, color: AppColors.lavender),
+              Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppGradients.cinematic,
+                ),
+                child: IconButton(
+                  tooltip: 'Send',
+                  onPressed: submit,
+                  icon: const Icon(Icons.arrow_upward, color: AppColors.text),
+                ),
               ),
             ],
           ),
@@ -289,9 +409,15 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Ratings & Reviews')),
-    body: ref
+  void dispose() {
+    review.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _CommunityScaffold(
+    title: 'Movie Ratings',
+    child: ref
         .watch(reviewsProvider(widget.movieId))
         .when(
           loading: () => const AppLoadingIndicator(),
@@ -301,7 +427,24 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               Text(
-                '${page.average.toStringAsFixed(1)} ★',
+                'Rate This Movie',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.xl),
+                child: AspectRatio(
+                  aspectRatio: .82,
+                  child: Image.asset(
+                    'assets/images/home1.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                '${page.average.toStringAsFixed(1)} out of 5',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.displaySmall,
               ),
@@ -314,9 +457,13 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
               TextField(
                 controller: review,
                 maxLength: 4000,
-                decoration: const InputDecoration(labelText: 'Optional review'),
+                minLines: 4,
+                maxLines: 7,
+                decoration: const InputDecoration(
+                  hintText: 'Share your thoughts…',
+                ),
               ),
-              PrimaryButton(label: 'Save rating', onPressed: submit),
+              PrimaryButton(label: 'Submit Review', onPressed: submit),
               const SizedBox(height: AppSpacing.lg),
               if (page.reviews.isEmpty)
                 const AppEmptyState(
@@ -349,21 +496,17 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Notifications'),
-      actions: [
-        TextButton(
-          onPressed: () async {
-            await ref.read(communityRepositoryProvider).markAllRead();
-            ref.invalidate(notificationsProvider);
-            ref.invalidate(unreadNotificationsProvider);
-          },
-          child: const Text('Read all'),
-        ),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) => _CommunityScaffold(
+    title: 'Notifications',
+    action: TextButton(
+      onPressed: () async {
+        await ref.read(communityRepositoryProvider).markAllRead();
+        ref.invalidate(notificationsProvider);
+        ref.invalidate(unreadNotificationsProvider);
+      },
+      child: const Text('Read all'),
     ),
-    body: ref
+    child: ref
         .watch(notificationsProvider)
         .when(
           loading: () => const AppLoadingIndicator(),
@@ -380,7 +523,7 @@ class NotificationsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   itemCount: items.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
+                      const Divider(color: AppColors.surfaceElevated),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     return NotificationTile(
