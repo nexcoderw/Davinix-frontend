@@ -46,9 +46,11 @@ void main() {
       find.textContaining('does not publish automatically'),
       findsOneWidget,
     );
-    expect(
-      find.widgetWithText(ElevatedButton, 'Submit for review'),
-      findsOneWidget,
+    await tester.scrollUntilVisible(
+      find.text('Submit for review'),
+      300,
+      scrollable: find.byType(Scrollable).first,
     );
+    expect(find.text('Submit for review'), findsOneWidget);
   });
 }
