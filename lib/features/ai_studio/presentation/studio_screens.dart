@@ -9,18 +9,161 @@ import '../../movies/presentation/providers/movie_providers.dart';
 import 'studio_providers.dart';
 
 class StudioPage extends StatelessWidget {
-  const StudioPage({required this.title, required this.child, super.key});
+  const StudioPage({
+    required this.title,
+    required this.child,
+    this.showTitle = true,
+    super.key,
+  });
   final String title;
   final Widget child;
+  final bool showTitle;
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
     body: CinematicBackground(
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: child,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  if (showTitle)
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  IconButton(
+                    tooltip: 'Close',
+                    iconSize: 34,
+                    onPressed: () {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      } else {
+                        context.go('/');
+                      }
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              child,
+            ],
+          ),
         ),
+      ),
+    ),
+  );
+}
+
+const _studioArtwork = <String>[
+  'assets/images/home1.png',
+  'assets/images/home3.png',
+  'assets/images/home5.png',
+];
+
+class _StudioHeading extends StatelessWidget {
+  const _StudioHeading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 40),
+  );
+}
+
+class _StudioPanel extends StatelessWidget {
+  const _StudioPanel({
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: AppColors.surface.withValues(alpha: .72),
+      borderRadius: BorderRadius.circular(AppRadii.xl),
+      border: Border.all(color: AppColors.lavender.withValues(alpha: .72)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x22000000),
+          blurRadius: 24,
+          offset: Offset(0, 12),
+        ),
+      ],
+    ),
+    child: child,
+  );
+}
+
+class _StudioArtwork extends StatelessWidget {
+  const _StudioArtwork({required this.asset, this.aspectRatio = 1.05});
+  final String asset;
+  final double aspectRatio;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(AppRadii.xl),
+    child: AspectRatio(
+      aspectRatio: aspectRatio,
+      child: Image.asset(asset, fit: BoxFit.cover),
+    ),
+  );
+}
+
+class _StudioGradientButton extends StatelessWidget {
+  const _StudioGradientButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: onPressed == null ? .55 : 1,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: AppGradients.cinematic,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        boxShadow: const [
+          BoxShadow(color: AppColors.primaryGlow, blurRadius: 22),
+        ],
+      ),
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size.fromHeight(64),
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+        ),
+        onPressed: loading ? null : onPressed,
+        icon: loading
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(icon ?? Icons.arrow_forward),
+        label: Text(label, style: const TextStyle(fontSize: 18)),
       ),
     ),
   );
@@ -38,25 +181,31 @@ class CreatorDashboardScreen extends ConsumerWidget {
   const CreatorDashboardScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => StudioPage(
-    title: 'Creation Studio',
+    title: 'Creator Dashboard',
+    showTitle: false,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Your stories', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.sm),
-        const Text(
-          'Develop original movies from script to moderated publication.',
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
-          label: 'Create a story',
-          icon: Icons.add,
-          onPressed: () => context.push('/studio/projects/new'),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SecondaryButton(
-          label: 'AI Credit Wallet',
-          onPressed: () => context.push('/credits/wallet'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const Expanded(child: _StudioHeading('Creator\nDashboard')),
+            Container(
+              width: 82,
+              height: 82,
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: AppGradients.cinematic,
+              ),
+              child: const ClipOval(
+                child: Image(
+                  image: AssetImage('assets/images/home5.png'),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         ref
@@ -65,34 +214,146 @@ class CreatorDashboardScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) =>
                   StatusPanel(message: studioError(error), error: true),
-              data: (projects) => projects.isEmpty
-                  ? const StatusPanel(
-                      message:
-                          'No projects yet. Start with an original story concept.',
-                    )
-                  : Column(
-                      children: projects
-                          .map(
-                            (project) => Card(
-                              child: ListTile(
-                                leading: const Icon(
-                                  Icons.movie_creation_outlined,
-                                ),
-                                title: Text(project.title),
-                                subtitle: Text(
-                                  '${project.genreName} • ${project.status.replaceAll('_', ' ')}',
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => context.push(
-                                  '/studio/projects/${project.id}/script',
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
+              data: (projects) {
+                final published = projects
+                    .where((p) => p.status == 'published')
+                    .length;
+                final active = projects.length - published;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StudioPanel(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _Metric(
+                            value: '${projects.length}',
+                            label: 'Projects',
+                          ),
+                          _Metric(value: '$active', label: 'In progress'),
+                          _Metric(value: '$published', label: 'Published'),
+                        ],
+                      ),
                     ),
+                    const SizedBox(height: AppSpacing.lg),
+                    _StudioGradientButton(
+                      label: 'Create New Movie',
+                      icon: Icons.add,
+                      onPressed: () => context.push('/studio/projects/new'),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Recent Projects',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (projects.isEmpty)
+                      const StatusPanel(
+                        message:
+                            'No projects yet. Start with an original story concept.',
+                      )
+                    else
+                      ...projects.take(3).toList().asMap().entries.map((entry) {
+                        final project = entry.value;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: _ProjectCard(
+                            title: project.title,
+                            subtitle: project.genreName,
+                            status: project.status,
+                            asset:
+                                _studioArtwork[entry.key %
+                                    _studioArtwork.length],
+                            onTap: () => context.push(
+                              '/studio/projects/${project.id}/script',
+                            ),
+                          ),
+                        );
+                      }),
+                    const SizedBox(height: AppSpacing.sm),
+                    SecondaryButton(
+                      label: 'AI Credit Wallet',
+                      onPressed: () => context.push('/credits/wallet'),
+                    ),
+                  ],
+                );
+              },
             ),
       ],
+    ),
+  );
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.label});
+  final String value;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(value, style: Theme.of(context).textTheme.headlineSmall),
+      Text(label, style: Theme.of(context).textTheme.bodyMedium),
+    ],
+  );
+}
+
+class _ProjectCard extends StatelessWidget {
+  const _ProjectCard({
+    required this.title,
+    required this.subtitle,
+    required this.status,
+    required this.asset,
+    required this.onTap,
+  });
+  final String title;
+  final String subtitle;
+  final String status;
+  final String asset;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => _StudioPanel(
+    padding: EdgeInsets.zero,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(AppRadii.xl),
+      onTap: onTap,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(AppRadii.xl),
+            ),
+            child: Image.asset(
+              asset,
+              width: 130,
+              height: 104,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(subtitle.isEmpty ? 'Original story' : subtitle),
+                  const SizedBox(height: 6),
+                  Text(
+                    status.replaceAll('_', ' '),
+                    style: const TextStyle(color: AppColors.lavender),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -109,6 +370,7 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
       description = TextEditingController(),
       concept = TextEditingController();
   String? selectedGenre;
+  String selectedMode = 'idea';
   bool saving = false;
   String? error;
   @override
@@ -147,9 +409,57 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
 
   @override
   Widget build(BuildContext context) => StudioPage(
-    title: 'Create Story',
+    title: 'Create New Story',
+    showTitle: false,
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const _StudioHeading('Create\nNew Story'),
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          'Start Your Story',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ...[
+          (
+            'idea',
+            Icons.lightbulb_outline,
+            'From an Idea',
+            'Turn your imagination into a story.',
+          ),
+          (
+            'prompt',
+            Icons.auto_awesome,
+            'From a Prompt',
+            'Describe your movie and shape its direction.',
+          ),
+          (
+            'template',
+            Icons.description_outlined,
+            'From a Template',
+            'Begin with a guided story structure.',
+          ),
+          (
+            'upload',
+            Icons.upload_file_outlined,
+            'Upload a Script',
+            'Script import is not available yet.',
+          ),
+        ].map(
+          (mode) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: _CreationModeCard(
+              icon: mode.$2,
+              title: mode.$3,
+              subtitle: mode.$4,
+              selected: selectedMode == mode.$1,
+              enabled: mode.$1 != 'upload',
+              onTap: () => setState(() => selectedMode = mode.$1),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         AppTextField(controller: title, label: 'Story title'),
         const SizedBox(height: AppSpacing.md),
         AppTextField(controller: description, label: 'Short description'),
@@ -181,12 +491,63 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
           StatusPanel(message: error!, error: true),
         ],
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
+        _StudioGradientButton(
           label: 'Create project',
           loading: saving,
+          icon: Icons.auto_awesome,
           onPressed: save,
         ),
       ],
+    ),
+  );
+}
+
+class _CreationModeCard extends StatelessWidget {
+  const _CreationModeCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: enabled ? 1 : .55,
+    child: _StudioPanel(
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Row(
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                gradient: selected ? AppGradients.cinematic : null,
+                color: selected ? null : AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+              ),
+              child: Icon(icon, size: 36),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(subtitle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }
@@ -201,6 +562,7 @@ class ScriptEditorScreen extends ConsumerStatefulWidget {
 class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
   final content = TextEditingController();
   bool initialized = false;
+  bool saving = false;
   String? notice;
   @override
   void dispose() {
@@ -224,38 +586,80 @@ class _ScriptEditorScreenState extends ConsumerState<ScriptEditorScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Version ${value.version} • edits are revisioned'),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: content,
-                minLines: 14,
-                maxLines: 24,
-                decoration: const InputDecoration(labelText: 'Screenplay'),
+              const _StudioHeading('AI Script Kingdom'),
+              const SizedBox(height: AppSpacing.lg),
+              _StudioPanel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Screenplay • Version ${value.version}',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: content,
+                      minLines: 18,
+                      maxLines: 28,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        color: AppColors.lavender,
+                        height: 1.65,
+                      ),
+                      decoration: const InputDecoration(
+                        hintText: 'Write your screenplay…',
+                        border: InputBorder.none,
+                        filled: false,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (notice != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 StatusPanel(message: notice!),
               ],
               const SizedBox(height: AppSpacing.md),
-              PrimaryButton(
-                label: 'Save revision',
-                onPressed: () async {
-                  try {
-                    await ref
-                        .read(studioRepositoryProvider)
-                        .saveScript(widget.projectId, content.text);
-                    ref.invalidate(studioScriptProvider(widget.projectId));
-                    setState(() => notice = 'Revision saved.');
-                  } catch (e) {
-                    setState(() => notice = studioError(e));
-                  }
-                },
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Save revision',
+                      onPressed: () async {
+                        setState(() => saving = true);
+                        try {
+                          await ref
+                              .read(studioRepositoryProvider)
+                              .saveScript(widget.projectId, content.text);
+                          ref.invalidate(
+                            studioScriptProvider(widget.projectId),
+                          );
+                          setState(() => notice = 'Revision saved.');
+                        } catch (e) {
+                          setState(() => notice = studioError(e));
+                        } finally {
+                          if (mounted) setState(() => saving = false);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _StudioGradientButton(
+                      label: saving ? 'Saving' : 'Next',
+                      onPressed: saving
+                          ? null
+                          : () => context.push(
+                              '/studio/projects/${widget.projectId}/characters',
+                            ),
+                    ),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () => context.push(
-                  '/studio/projects/${widget.projectId}/characters',
-                ),
-                child: const Text('Continue to characters'),
+              const SizedBox(height: AppSpacing.sm),
+              const Text(
+                'AI improvement remains unavailable until an approved provider and credit reservation are configured.',
+                textAlign: TextAlign.center,
               ),
             ],
           );
@@ -278,10 +682,28 @@ class _CharacterState extends ConsumerState<CharacterCreationScreen> {
       biography = TextEditingController();
   String? notice;
   @override
+  void dispose() {
+    name.dispose();
+    role.dispose();
+    biography.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => StudioPage(
     title: 'Character Creation',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const _StudioHeading('Create Characters'),
+        const SizedBox(height: AppSpacing.lg),
+        const _StudioArtwork(
+          asset: 'assets/images/home5.png',
+          aspectRatio: 1.08,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const _StudioTabs(labels: ['Appearance', 'Personality', 'Voice']),
+        const SizedBox(height: AppSpacing.lg),
         AppTextField(controller: name, label: 'Character name'),
         const SizedBox(height: AppSpacing.md),
         AppTextField(controller: role, label: 'Role'),
@@ -292,8 +714,9 @@ class _CharacterState extends ConsumerState<CharacterCreationScreen> {
           StatusPanel(message: notice!),
         ],
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
-          label: 'Add character',
+        _StudioGradientButton(
+          label: 'Save Character',
+          icon: Icons.person_add_alt_1,
           onPressed: () async {
             try {
               await ref
@@ -333,10 +756,31 @@ class _SceneState extends ConsumerState<SceneEditorScreen> {
       prompt = TextEditingController();
   String? notice;
   @override
+  void dispose() {
+    title.dispose();
+    description.dispose();
+    prompt.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => StudioPage(
     title: 'Scene Editor',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Center(
+          child: Text(
+            'Scene 1',
+            style: Theme.of(context).textTheme.displaySmall,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const _StudioArtwork(
+          asset: 'assets/images/home5.png',
+          aspectRatio: 1.05,
+        ),
+        const SizedBox(height: AppSpacing.lg),
         AppTextField(controller: title, label: 'Scene title'),
         const SizedBox(height: AppSpacing.md),
         AppTextField(controller: description, label: 'Action'),
@@ -347,8 +791,9 @@ class _SceneState extends ConsumerState<SceneEditorScreen> {
           StatusPanel(message: notice!),
         ],
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(
-          label: 'Add scene',
+        _StudioGradientButton(
+          label: 'Save Scene',
+          icon: Icons.auto_awesome,
           onPressed: () async {
             try {
               await ref
@@ -384,24 +829,96 @@ class GenerationScreen extends StatelessWidget {
   Widget build(BuildContext context) => StudioPage(
     title: 'AI Video Generation',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CinematicArtwork(
-          icon: Icons.auto_awesome,
-          semanticLabel: 'AI generation preview',
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          'Generation is not configured',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.displaySmall,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.xxl),
+        Center(
+          child: SizedBox.square(
+            dimension: 240,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: 0,
+                    strokeWidth: 22,
+                    backgroundColor: AppColors.surfaceElevated,
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(
+                      Icons.lock_outline,
+                      size: 54,
+                      color: AppColors.lavender,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      '0%',
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xxl),
         const StatusPanel(
           message:
               'Paid generation is unavailable until credit reservation and an approved provider are configured.',
         ),
         const SizedBox(height: AppSpacing.lg),
-        PrimaryButton(label: 'Generation unavailable', onPressed: null),
+        _StudioGradientButton(
+          label: 'Generation unavailable',
+          icon: Icons.auto_awesome,
+          onPressed: null,
+        ),
         TextButton(
           onPressed: () => context.push('/studio/projects/$projectId/preview'),
           child: const Text('Continue to preview'),
         ),
       ],
     ),
+  );
+}
+
+class _StudioTabs extends StatelessWidget {
+  const _StudioTabs({required this.labels});
+  final List<String> labels;
+  @override
+  Widget build(BuildContext context) => Row(
+    children: labels
+        .asMap()
+        .entries
+        .map(
+          (entry) => Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                gradient: entry.key == 0 ? AppGradients.cinematic : null,
+                border: Border.all(color: AppColors.lavender),
+                borderRadius: BorderRadius.circular(AppRadii.xl),
+              ),
+              child: Text(
+                entry.value,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        )
+        .toList(),
   );
 }
 
