@@ -21,7 +21,7 @@ class SubscriptionPlansScreen extends ConsumerWidget {
   const SubscriptionPlansScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => FinancialPage(
-    title: 'Choose your plan',
+    title: 'Subscription Plans',
     child: ref
         .watch(plansProvider)
         .when(
@@ -31,7 +31,8 @@ class SubscriptionPlansScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Watch. Enter. Create.',
+                'Choose your next adventure.',
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -43,39 +44,27 @@ class SubscriptionPlansScreen extends ConsumerWidget {
                 const StatusPanel(
                   message: 'No subscription plans are currently available.',
                 ),
-              ...plans.map(
-                (plan) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            plan['name'].toString(),
-                            style: Theme.of(context).textTheme.headlineSmall,
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
+                alignment: WrapAlignment.center,
+                children: plans
+                    .map(
+                      (plan) => SizedBox(
+                        width: 300,
+                        child: _PlanCard(
+                          plan: plan,
+                          onPressed: () => context.push(
+                            '/billing/checkout/subscription/${plan['id']}',
                           ),
-                          Text(
-                            '${plan['price']} ${plan['currency']} / ${plan['billing_interval']}',
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          ...(plan['benefits'] as List<dynamic>? ?? []).map(
-                            (item) => Text('• $item'),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          PrimaryButton(
-                            label: 'Continue',
-                            onPressed: () => context.push(
-                              '/billing/checkout/subscription/${plan['id']}',
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                ),
+                    )
+                    .toList(),
               ),
+              const SizedBox(height: AppSpacing.xl),
+              const DanivixWordmark(compact: true),
+              const Text('Cancel anytime.', textAlign: TextAlign.center),
               TextButton(
                 onPressed: () => context.push('/billing/subscription'),
                 child: const Text('Manage current subscription'),
@@ -234,11 +223,17 @@ class CreditWalletScreen extends ConsumerWidget {
   );
 }
 
-class CreditPackagesScreen extends ConsumerWidget {
+class CreditPackagesScreen extends ConsumerStatefulWidget {
   const CreditPackagesScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FinancialPage(
-    title: 'Credit packages',
+  ConsumerState<CreditPackagesScreen> createState() => _CreditPackagesState();
+}
+
+class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
+  int selected = 0;
+  @override
+  Widget build(BuildContext context) => FinancialPage(
+    title: 'Buy AI Credits',
     child: ref
         .watch(packagesProvider)
         .when(
@@ -249,29 +244,94 @@ class CreditPackagesScreen extends ConsumerWidget {
                   message: 'No credit packages are currently available.',
                 )
               : Column(
-                  children: items
-                      .map(
-                        (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: Card(
-                            child: ListTile(
-                              title: Text(item['name'].toString()),
-                              subtitle: Text(
-                                '${item['credit_amount']} credits • ${item['expiration_terms']}',
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Image.asset('assets/images/d_logo.png', height: 150),
+                    const Text(
+                      'Use credits to bring your stories to life.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ...items.asMap().entries.map((entry) {
+                      final item = entry.value;
+                      final active = selected == entry.key;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppRadii.lg),
+                          onTap: () => setState(() => selected = entry.key),
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface.withValues(alpha: .72),
+                              borderRadius: BorderRadius.circular(AppRadii.lg),
+                              border: Border.all(
+                                color: active
+                                    ? AppColors.primary
+                                    : AppColors.surfaceElevated,
+                                width: active ? 2 : 1,
                               ),
-                              trailing: TextButton(
-                                onPressed: () => context.push(
-                                  '/billing/checkout/credits/${item['id']}',
+                            ),
+                            child: Row(
+                              children: [
+                                const CircleAvatar(
+                                  radius: 30,
+                                  backgroundColor: AppColors.surfaceElevated,
+                                  child: Icon(
+                                    Icons.toll,
+                                    color: AppColors.lavender,
+                                  ),
                                 ),
-                                child: Text(
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${item['credit_amount']} Credits',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.headlineSmall,
+                                      ),
+                                      Text(item['expiration_terms'].toString()),
+                                    ],
+                                  ),
+                                ),
+                                Text(
                                   '${item['price']} ${item['currency']}',
+                                  style: Theme.of(context).textTheme.labelLarge,
                                 ),
-                              ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Icon(
+                                  active
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_off,
+                                  color: active
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      )
-                      .toList(),
+                      );
+                    }),
+                    const SizedBox(height: AppSpacing.md),
+                    PrimaryButton(
+                      label: 'Continue to Payment',
+                      icon: Icons.arrow_forward,
+                      onPressed: () => context.push(
+                        '/billing/checkout/credits/${items[selected]['id']}',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    const DanivixWordmark(compact: true),
+                  ],
                 ),
         ),
   );
@@ -281,7 +341,7 @@ class BillingHistoryScreen extends ConsumerWidget {
   const BillingHistoryScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => FinancialPage(
-    title: 'Billing history',
+    title: 'Payment History',
     child: ref
         .watch(billingHistoryProvider)
         .when(
@@ -290,6 +350,7 @@ class BillingHistoryScreen extends ConsumerWidget {
           data: (items) => items.isEmpty
               ? const StatusPanel(message: 'No billing transactions yet.')
               : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: items
                       .map(
                         (item) => FinancialListTile(
@@ -301,6 +362,58 @@ class BillingHistoryScreen extends ConsumerWidget {
                       .toList(),
                 ),
         ),
+  );
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.plan, required this.onPressed});
+  final Map<String, dynamic> plan;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    decoration: BoxDecoration(
+      color: AppColors.surface.withValues(alpha: .78),
+      borderRadius: BorderRadius.circular(AppRadii.xl),
+      border: Border.all(color: AppColors.primary, width: 2),
+      boxShadow: const [
+        BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          plan['name'].toString(),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '${plan['price']} ${plan['currency']} / ${plan['billing_interval']}',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ...(plan['benefits'] as List<dynamic>? ?? []).map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline,
+                  color: AppColors.lavender,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text('• $item')),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        PrimaryButton(label: 'Continue', onPressed: onPressed),
+      ],
+    ),
   );
 }
 
