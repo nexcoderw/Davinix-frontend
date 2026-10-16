@@ -104,6 +104,13 @@ void main() {
       ]),
     );
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('0.0 out of 5'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.byTooltip('4 stars'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('4 stars'));
     await tester.pump();
     expect(find.bySemanticsLabel('4 out of 5 stars'), findsOneWidget);
