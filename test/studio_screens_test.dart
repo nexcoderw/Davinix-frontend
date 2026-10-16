@@ -14,11 +14,22 @@ void main() {
   ) async {
     await tester.pumpWidget(app(const GenerationScreen(projectId: 'project')));
     expect(find.text('AI Video Generation'), findsOneWidget);
+    expect(find.text('Generation is not configured'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
     expect(find.textContaining('credit reservation'), findsOneWidget);
-    expect(
-      find.widgetWithText(ElevatedButton, 'Generation unavailable'),
-      findsOneWidget,
+    await tester.scrollUntilVisible(
+      find.text('Generation unavailable'),
+      240,
+      scrollable: find.byType(Scrollable).first,
     );
+    expect(find.text('Generation unavailable'), findsOneWidget);
+    final button = tester.widget<ElevatedButton>(
+      find.ancestor(
+        of: find.text('Generation unavailable'),
+        matching: find.byWidgetPredicate((widget) => widget is ElevatedButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('publication requires rights and explains moderation', (
