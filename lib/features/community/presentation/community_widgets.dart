@@ -10,66 +10,51 @@ class CreatorProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       Container(
-        height: 150,
+        width: 190,
+        height: 190,
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           gradient: AppGradients.cinematic,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-          image: profile.coverUrl == null
-              ? null
-              : DecorationImage(
-                  image: NetworkImage(profile.coverUrl!),
-                  fit: BoxFit.cover,
-                ),
-        ),
-      ),
-      Transform.translate(
-        offset: const Offset(0, -38),
-        child: CircleAvatar(
-          radius: 46,
-          backgroundColor: AppColors.primaryDark,
-          backgroundImage: profile.avatarUrl == null
-              ? null
-              : NetworkImage(profile.avatarUrl!),
-          child: profile.avatarUrl == null
-              ? Text(
-                  profile.displayName.characters.first.toUpperCase(),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                )
-              : null,
-        ),
-      ),
-      Transform.translate(
-        offset: const Offset(0, -28),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  profile.displayName,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                if (profile.isVerified)
-                  const Padding(
-                    padding: EdgeInsets.only(left: AppSpacing.xs),
-                    child: Icon(
-                      Icons.verified,
-                      color: AppColors.lavender,
-                      size: 20,
-                    ),
-                  ),
-              ],
-            ),
-            Text(
-              '@${profile.username}',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (profile.publicRegion.isNotEmpty) Text(profile.publicRegion),
-            const SizedBox(height: AppSpacing.sm),
-            Text(profile.biography, textAlign: TextAlign.center),
+          shape: BoxShape.circle,
+          boxShadow: const [
+            BoxShadow(color: AppColors.primaryGlow, blurRadius: 26),
           ],
         ),
+        child: ClipOval(
+          child: profile.avatarUrl == null
+              ? Image.asset('assets/images/home5.png', fit: BoxFit.cover)
+              : Image.network(
+                  profile.avatarUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) =>
+                      Image.asset('assets/images/home5.png', fit: BoxFit.cover),
+                ),
+        ),
       ),
+      const SizedBox(height: AppSpacing.md),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              '@${profile.username}',
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          if (profile.isVerified)
+            const Padding(
+              padding: EdgeInsets.only(left: AppSpacing.xs),
+              child: Icon(Icons.verified, color: AppColors.lavender, size: 20),
+            ),
+        ],
+      ),
+      Text(profile.displayName, style: Theme.of(context).textTheme.bodyLarge),
+      if (profile.publicRegion.isNotEmpty) Text(profile.publicRegion),
+      if (profile.biography.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Text(profile.biography, textAlign: TextAlign.center),
+      ],
     ],
   );
 }
@@ -99,38 +84,80 @@ class CommentCard extends StatelessWidget {
   final VoidCallback? onReply;
   final VoidCallback? onReport;
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            comment.author.displayName.isEmpty
-                ? '@${comment.author.username}'
-                : comment.author.displayName,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(comment.content),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _AvatarRing(author: comment.author),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '@${comment.author.username}',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                  Text(
+                    _relativeTime(comment.createdAt),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
               Text(
-                '${comment.replyCount} replies',
-                style: Theme.of(context).textTheme.bodyMedium,
+                comment.content,
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Report comment',
-                onPressed: onReport,
-                icon: const Icon(Icons.flag_outlined),
+              Row(
+                children: [
+                  const Icon(Icons.favorite_border, color: AppColors.lavender),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text('${comment.replyCount} replies'),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Report comment',
+                    onPressed: onReport,
+                    icon: const Icon(Icons.flag_outlined, size: 20),
+                  ),
+                  TextButton(onPressed: onReply, child: const Text('Reply')),
+                ],
               ),
-              TextButton(onPressed: onReply, child: const Text('Reply')),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AvatarRing extends StatelessWidget {
+  const _AvatarRing({required this.author});
+  final CommunityAuthor author;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 68,
+    height: 68,
+    padding: const EdgeInsets.all(3),
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: AppGradients.cinematic,
+      boxShadow: [BoxShadow(color: AppColors.primaryGlow, blurRadius: 16)],
+    ),
+    child: ClipOval(
+      child: author.avatarUrl == null
+          ? Image.asset('assets/images/home5.png', fit: BoxFit.cover)
+          : Image.network(
+              author.avatarUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  Image.asset('assets/images/home5.png', fit: BoxFit.cover),
+            ),
     ),
   );
 }
@@ -194,20 +221,86 @@ class NotificationTile extends StatelessWidget {
   final CommunityNotification notification;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Card(
-    color: notification.isRead ? AppColors.surface : AppColors.surfaceElevated,
-    child: ListTile(
-      leading: Icon(
-        notification.isRead
-            ? Icons.notifications_none
-            : Icons.notifications_active,
-        color: AppColors.lavender,
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(AppRadii.lg),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary, width: 3),
+              boxShadow: const [
+                BoxShadow(color: AppColors.primaryGlow, blurRadius: 18),
+              ],
+            ),
+            child: Icon(
+              _notificationIcon(notification.title),
+              color: AppColors.lavender,
+              size: 34,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  notification.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  notification.message,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                _relativeTime(notification.createdAt),
+                style: const TextStyle(color: AppColors.lavender),
+              ),
+              if (!notification.isRead) ...[
+                const SizedBox(height: AppSpacing.md),
+                const CircleAvatar(
+                  radius: 5,
+                  backgroundColor: AppColors.primary,
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
-      title: Text(notification.title),
-      subtitle: Text(notification.message),
-      onTap: onTap,
     ),
   );
+}
+
+IconData _notificationIcon(String title) {
+  final value = title.toLowerCase();
+  if (value.contains('follow')) return Icons.person;
+  if (value.contains('comment')) return Icons.chat_bubble_outline;
+  if (value.contains('feature')) return Icons.star;
+  if (value.contains('view') || value.contains('milestone')) {
+    return Icons.bar_chart;
+  }
+  return Icons.notifications_none;
+}
+
+String _relativeTime(DateTime value) {
+  final difference = DateTime.now().difference(value);
+  if (difference.isNegative || difference.inMinutes < 1) return 'now';
+  if (difference.inMinutes < 60) return '${difference.inMinutes}m ago';
+  if (difference.inHours < 24) return '${difference.inHours}h ago';
+  return '${difference.inDays}d ago';
 }
 
 class NotificationBadge extends StatelessWidget {
