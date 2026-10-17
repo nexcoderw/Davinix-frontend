@@ -115,8 +115,9 @@ class CommunityNotification {
     required this.destinationPath,
     required this.isRead,
     required this.createdAt,
+    this.notificationType = '',
   });
-  final String id, title, message, destinationPath;
+  final String id, title, message, destinationPath, notificationType;
   final bool isRead;
   final DateTime createdAt;
   factory CommunityNotification.fromJson(Map<String, dynamic> json) =>
@@ -125,9 +126,53 @@ class CommunityNotification {
         title: json['title'] as String,
         message: json['message'] as String,
         destinationPath: json['destination_path'] as String? ?? '',
+        notificationType: json['notification_type'] as String? ?? '',
         isRead: json['is_read'] as bool,
         createdAt: DateTime.parse(json['created_at'] as String),
       );
+}
+
+class NotificationPreferences {
+  const NotificationPreferences({
+    required this.newFollowerEnabled,
+    required this.commentReplyEnabled,
+    required this.creatorReleaseEnabled,
+    required this.publicationUpdatesEnabled,
+  });
+
+  final bool newFollowerEnabled;
+  final bool commentReplyEnabled;
+  final bool creatorReleaseEnabled;
+  final bool publicationUpdatesEnabled;
+
+  factory NotificationPreferences.fromJson(Map<String, dynamic> json) =>
+      NotificationPreferences(
+        newFollowerEnabled: json['new_follower_enabled'] as bool? ?? true,
+        commentReplyEnabled: json['comment_reply_enabled'] as bool? ?? true,
+        creatorReleaseEnabled: json['creator_release_enabled'] as bool? ?? true,
+        publicationUpdatesEnabled:
+            json['publication_updates_enabled'] as bool? ?? true,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'new_follower_enabled': newFollowerEnabled,
+    'comment_reply_enabled': commentReplyEnabled,
+    'creator_release_enabled': creatorReleaseEnabled,
+    'publication_updates_enabled': publicationUpdatesEnabled,
+  };
+
+  NotificationPreferences copyWith({
+    bool? newFollowerEnabled,
+    bool? commentReplyEnabled,
+    bool? creatorReleaseEnabled,
+    bool? publicationUpdatesEnabled,
+  }) => NotificationPreferences(
+    newFollowerEnabled: newFollowerEnabled ?? this.newFollowerEnabled,
+    commentReplyEnabled: commentReplyEnabled ?? this.commentReplyEnabled,
+    creatorReleaseEnabled: creatorReleaseEnabled ?? this.creatorReleaseEnabled,
+    publicationUpdatesEnabled:
+        publicationUpdatesEnabled ?? this.publicationUpdatesEnabled,
+  );
 }
 
 String? _text(Object? value) {
