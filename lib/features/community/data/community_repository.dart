@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../../movies/domain/entities/movie.dart';
 import '../domain/community_models.dart';
 
 class CommunityRepository {
@@ -21,6 +22,9 @@ class CommunityRepository {
       client.dio.post<void>('/creators/$id/follow/');
   Future<void> unfollow(String id) =>
       client.dio.delete<void>('/creators/$id/follow/');
+  Future<List<Movie>> creatorMovies(String id) async => _results(
+    (await client.dio.get<Map<String, dynamic>>('/creators/$id/movies/')).data,
+  ).map(Movie.fromJson).toList();
   Future<void> reportProfile(String id, Map<String, String> data) =>
       client.dio.post<void>('/creators/$id/report/', data: data);
   Future<List<CreatorProfile>> following(
@@ -92,6 +96,20 @@ class CommunityRepository {
       client.dio.post<void>('/me/notifications/$id/read/');
   Future<void> markAllRead() =>
       client.dio.post<void>('/me/notifications/mark-all-read/');
+  Future<NotificationPreferences> notificationPreferences() async =>
+      NotificationPreferences.fromJson(
+        (await client.dio.get<Map<String, dynamic>>(
+          '/me/notification-preferences/',
+        )).data!,
+      );
+  Future<NotificationPreferences> updateNotificationPreferences(
+    NotificationPreferences preferences,
+  ) async => NotificationPreferences.fromJson(
+    (await client.dio.patch<Map<String, dynamic>>(
+      '/me/notification-preferences/',
+      data: preferences.toJson(),
+    )).data!,
+  );
   List<CreatorProfile> _profiles(Map<String, dynamic>? data) =>
       _results(data).map(CreatorProfile.fromJson).toList();
   List<Map<String, dynamic>> _results(Map<String, dynamic>? data) =>
