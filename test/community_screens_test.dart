@@ -5,6 +5,8 @@ import 'package:danivix/features/community/domain/community_models.dart';
 import 'package:danivix/features/community/presentation/community_providers.dart';
 import 'package:danivix/features/community/presentation/community_screens.dart';
 import 'package:danivix/features/community/presentation/community_widgets.dart';
+import 'package:danivix/features/movies/domain/entities/movie.dart';
+import 'package:danivix/features/movies/presentation/providers/movie_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +26,15 @@ const author = CommunityAuthor(
   id: 'viewer',
   username: 'mika',
   displayName: 'Mika',
+);
+const movie = Movie(
+  id: 'movie',
+  title: 'API Movie',
+  synopsis: '',
+  contentType: 'movie',
+  sourceType: 'creator',
+  ageRating: 'PG',
+  genres: [],
 );
 
 Widget app(Widget child, [List<Override> overrides = const []]) =>
@@ -53,6 +64,7 @@ void main() {
     await tester.pumpWidget(
       app(const CreatorProfileScreen(profileId: 'creator'), [
         creatorProfileProvider('creator').overrideWith((ref) async => creator),
+        creatorMoviesProvider('creator').overrideWith((ref) async => [movie]),
       ]),
     );
     await tester.pump();
@@ -101,6 +113,7 @@ void main() {
         reviewsProvider('movie').overrideWith(
           (ref) async => const ReviewPage(reviews: [], average: 0, count: 0),
         ),
+        movieProvider('movie').overrideWith((ref) async => movie),
       ]),
     );
     await tester.pump();
