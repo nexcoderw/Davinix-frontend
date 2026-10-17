@@ -22,12 +22,12 @@ class CreatorProfileHeader extends StatelessWidget {
         ),
         child: ClipOval(
           child: profile.avatarUrl == null
-              ? Image.asset('assets/images/home5.png', fit: BoxFit.cover)
+              ? _AvatarPlaceholder(name: profile.displayName)
               : Image.network(
                   profile.avatarUrl!,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) =>
-                      Image.asset('assets/images/home5.png', fit: BoxFit.cover),
+                      _AvatarPlaceholder(name: profile.displayName),
                 ),
         ),
       ),
@@ -151,12 +151,12 @@ class _AvatarRing extends StatelessWidget {
     ),
     child: ClipOval(
       child: author.avatarUrl == null
-          ? Image.asset('assets/images/home5.png', fit: BoxFit.cover)
+          ? _AvatarPlaceholder(name: author.displayName)
           : Image.network(
               author.avatarUrl!,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) =>
-                  Image.asset('assets/images/home5.png', fit: BoxFit.cover),
+                  _AvatarPlaceholder(name: author.displayName),
             ),
     ),
   );
@@ -240,7 +240,7 @@ class NotificationTile extends StatelessWidget {
               ],
             ),
             child: Icon(
-              _notificationIcon(notification.title),
+              _notificationIcon(notification.notificationType),
               color: AppColors.lavender,
               size: 34,
             ),
@@ -284,8 +284,8 @@ class NotificationTile extends StatelessWidget {
   );
 }
 
-IconData _notificationIcon(String title) {
-  final value = title.toLowerCase();
+IconData _notificationIcon(String type) {
+  final value = type.toLowerCase();
   if (value.contains('follow')) return Icons.person;
   if (value.contains('comment')) return Icons.chat_bubble_outline;
   if (value.contains('feature')) return Icons.star;
@@ -293,6 +293,21 @@ IconData _notificationIcon(String title) {
     return Icons.bar_chart;
   }
   return Icons.notifications_none;
+}
+
+class _AvatarPlaceholder extends StatelessWidget {
+  const _AvatarPlaceholder({required this.name});
+  final String name;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    child: Center(
+      child: Text(
+        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+    ),
+  );
 }
 
 String _relativeTime(DateTime value) {
