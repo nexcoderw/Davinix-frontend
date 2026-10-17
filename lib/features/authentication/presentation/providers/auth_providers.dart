@@ -31,11 +31,13 @@ class AuthController extends StateNotifier<AuthState> {
   AuthController(this._repository) : super(const AuthState.unknown());
   final AuthRepository _repository;
 
-  Future<void> restore() async {
+  Future<bool> restore() async {
     try {
       state = AuthState.authenticated(await _repository.profile());
+      return true;
     } catch (_) {
       state = const AuthState.unauthenticated();
+      return false;
     }
   }
 
@@ -47,6 +49,19 @@ class AuthController extends StateNotifier<AuthState> {
     state = AuthState.authenticated(
       await _repository.register(fullName, email, password),
     );
+  }
+
+  Future<void> updateProfile({
+    required String displayName,
+    required String bio,
+    required String avatarUrl,
+  }) async {
+    final user = await _repository.updateProfile(
+      displayName: displayName,
+      bio: bio,
+      avatarUrl: avatarUrl,
+    );
+    state = AuthState.authenticated(user);
   }
 
   Future<void> logout() async {
