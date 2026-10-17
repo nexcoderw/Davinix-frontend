@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
 import '../domain/community_models.dart';
+import '../../movies/presentation/providers/movie_providers.dart';
 import 'community_providers.dart';
 import 'community_widgets.dart';
 
@@ -127,10 +128,44 @@ class CreatorProfileScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.md),
-              const StatusPanel(
-                message:
-                    'Published movie artwork will appear when the creator profile API includes its catalog.',
-              ),
+              ref
+                  .watch(creatorMoviesProvider(profile.id))
+                  .when(
+                    loading: () =>
+                        const AppLoadingIndicator(label: 'Loading movies'),
+                    error: (_, _) => AppErrorState(
+                      message: 'Creator movies could not be loaded.',
+                      onRetry: () =>
+                          ref.invalidate(creatorMoviesProvider(profile.id)),
+                    ),
+                    data: (movies) => movies.isEmpty
+                        ? const AppEmptyState(
+                            title: 'No published movies',
+                            message: 'Published work will appear here.',
+                          )
+                        : GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  childAspectRatio: 2 / 3,
+                                  crossAxisSpacing: AppSpacing.md,
+                                  mainAxisSpacing: AppSpacing.md,
+                                ),
+                            itemCount: movies.length,
+                            itemBuilder: (context, index) {
+                              final movie = movies[index];
+                              return MoviePosterCard(
+                                title: movie.title,
+                                imageUrl: movie.posterUrl,
+                                subtitle: movie.metadata,
+                                onTap: () =>
+                                    context.push('/movies/${movie.id}'),
+                              );
+                            },
+                          ),
+                  ),
             ],
           ),
         ),
@@ -241,17 +276,12 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                         ),
                         child: ClipOval(
                           child: avatarUrl == null
-                              ? Image.asset(
-                                  'assets/images/home5.png',
-                                  fit: BoxFit.cover,
-                                )
+                              ? _InitialAvatar(name: name)
                               : Image.network(
                                   avatarUrl,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Image.asset(
-                                    'assets/images/home5.png',
-                                    fit: BoxFit.cover,
-                                  ),
+                                  errorBuilder: (_, _, _) =>
+                                      _InitialAvatar(name: name),
                                 ),
                         ),
                       ),
@@ -306,87 +336,89 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => _CommunityScaffold(
-    title: 'Comments & Reviews',
-    child: Column(
-      children: [
-        Expanded(
-          child: ref
-              .watch(commentsProvider(widget.movieId))
-              .when(
-                loading: () => const AppLoadingIndicator(),
-                error: (_, _) => const AppErrorState(
-                  message: 'Comments could not be loaded.',
-                ),
-                data: (comments) => comments.isEmpty
-                    ? const AppEmptyState(
-                        title: 'Start the conversation',
-                        message: 'Be the first to comment on this movie.',
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        itemCount: comments.length + 1,
-                        separatorBuilder: (_, _) =>
-                            const Divider(color: AppColors.surfaceElevated),
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return Text(
-                              'Comments (${comments.length})',
-                              style: Theme.of(context).textTheme.displaySmall,
-                            );
-                          }
-                          final comment = comments[index - 1];
-                          return CommentCard(
-                            comment: comment,
-                            onReply: () =>
-                                setState(() => replyingTo = comment.id),
-                            onReport: () async {
-                              final report = await showReportContentDialog(
-                                context,
+  Widget build(BuildContext context) {
+    return _CommunityScaffold(
+      title: 'Comments & Reviews',
+      child: Column(
+        children: [
+          Expanded(
+            child: ref
+                .watch(commentsProvider(widget.movieId))
+                .when(
+                  loading: () => const AppLoadingIndicator(),
+                  error: (_, _) => const AppErrorState(
+                    message: 'Comments could not be loaded.',
+                  ),
+                  data: (comments) => comments.isEmpty
+                      ? const AppEmptyState(
+                          title: 'Start the conversation',
+                          message: 'Be the first to comment on this movie.',
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          itemCount: comments.length + 1,
+                          separatorBuilder: (_, _) =>
+                              const Divider(color: AppColors.surfaceElevated),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return Text(
+                                'Comments (${comments.length})',
+                                style: Theme.of(context).textTheme.displaySmall,
                               );
-                              if (report != null) {
-                                await ref
-                                    .read(communityRepositoryProvider)
-                                    .reportComment(comment.id, report);
-                              }
-                            },
-                          );
-                        },
-                      ),
-              ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: composer,
-                  maxLength: 2000,
-                  decoration: InputDecoration(
-                    labelText: replyingTo == null
-                        ? 'Add a comment'
-                        : 'Write a reply',
+                            }
+                            final comment = comments[index - 1];
+                            return CommentCard(
+                              comment: comment,
+                              onReply: () =>
+                                  setState(() => replyingTo = comment.id),
+                              onReport: () async {
+                                final report = await showReportContentDialog(
+                                  context,
+                                );
+                                if (report != null) {
+                                  await ref
+                                      .read(communityRepositoryProvider)
+                                      .reportComment(comment.id, report);
+                                }
+                              },
+                            );
+                          },
+                        ),
+                ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: composer,
+                    maxLength: 2000,
+                    decoration: InputDecoration(
+                      labelText: replyingTo == null
+                          ? 'Add a comment'
+                          : 'Write a reply',
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppGradients.cinematic,
+                Container(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGradients.cinematic,
+                  ),
+                  child: IconButton(
+                    tooltip: 'Send',
+                    onPressed: submit,
+                    icon: const Icon(Icons.arrow_upward, color: AppColors.text),
+                  ),
                 ),
-                child: IconButton(
-                  tooltip: 'Send',
-                  onPressed: submit,
-                  icon: const Icon(Icons.arrow_upward, color: AppColors.text),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class MovieReviewsScreen extends ConsumerStatefulWidget {
@@ -415,81 +447,108 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => _CommunityScaffold(
-    title: 'Movie Ratings',
-    child: ref
-        .watch(reviewsProvider(widget.movieId))
-        .when(
-          loading: () => const AppLoadingIndicator(),
-          error: (_, _) =>
-              const AppErrorState(message: 'Reviews could not be loaded.'),
-          data: (page) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              Text(
-                'Rate This Movie',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                child: AspectRatio(
-                  aspectRatio: .82,
-                  child: Image.asset(
-                    'assets/images/home1.png',
-                    fit: BoxFit.cover,
+  Widget build(BuildContext context) {
+    final movie = ref.watch(movieProvider(widget.movieId));
+    return _CommunityScaffold(
+      title: 'Movie Ratings',
+      child: ref
+          .watch(reviewsProvider(widget.movieId))
+          .when(
+            loading: () => const AppLoadingIndicator(),
+            error: (_, _) =>
+                const AppErrorState(message: 'Reviews could not be loaded.'),
+            data: (page) => ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                Text(
+                  'Rate This Movie',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                movie.when(
+                  loading: () => const AspectRatio(
+                    aspectRatio: .82,
+                    child: AppLoadingIndicator(label: 'Loading movie'),
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                '${page.average.toStringAsFixed(1)} out of 5',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              Text('${page.count} ratings', textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.md),
-              StarRatingInput(
-                value: rating,
-                onChanged: (value) => setState(() => rating = value),
-              ),
-              TextField(
-                controller: review,
-                maxLength: 4000,
-                minLines: 4,
-                maxLines: 7,
-                decoration: const InputDecoration(
-                  hintText: 'Share your thoughts…',
-                ),
-              ),
-              PrimaryButton(label: 'Submit Review', onPressed: submit),
-              const SizedBox(height: AppSpacing.lg),
-              if (page.reviews.isEmpty)
-                const AppEmptyState(
-                  title: 'No reviews yet',
-                  message: 'Share the first rating for this movie.',
-                )
-              else
-                ...page.reviews.map(
-                  (value) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: ReviewCard(
-                      review: value,
-                      onReport: () async {
-                        final report = await showReportContentDialog(context);
-                        if (report != null) {
-                          await ref
-                              .read(communityRepositoryProvider)
-                              .reportReview(value.id, report);
-                        }
-                      },
+                  error: (_, _) => const AspectRatio(
+                    aspectRatio: .82,
+                    child: CinematicArtwork(
+                      icon: Icons.movie_outlined,
+                      semanticLabel: 'Movie artwork unavailable',
                     ),
                   ),
+                  data: (value) => MoviePosterCard(
+                    title: value.title,
+                    imageUrl: value.posterUrl,
+                    subtitle: value.metadata,
+                    onTap: () => context.push('/movies/${value.id}'),
+                  ),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  '${page.average.toStringAsFixed(1)} out of 5',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                Text('${page.count} ratings', textAlign: TextAlign.center),
+                const SizedBox(height: AppSpacing.md),
+                StarRatingInput(
+                  value: rating,
+                  onChanged: (value) => setState(() => rating = value),
+                ),
+                TextField(
+                  controller: review,
+                  maxLength: 4000,
+                  minLines: 4,
+                  maxLines: 7,
+                  decoration: const InputDecoration(
+                    hintText: 'Share your thoughts…',
+                  ),
+                ),
+                PrimaryButton(label: 'Submit Review', onPressed: submit),
+                const SizedBox(height: AppSpacing.lg),
+                if (page.reviews.isEmpty)
+                  const AppEmptyState(
+                    title: 'No reviews yet',
+                    message: 'Share the first rating for this movie.',
+                  )
+                else
+                  ...page.reviews.map(
+                    (value) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: ReviewCard(
+                        review: value,
+                        onReport: () async {
+                          final report = await showReportContentDialog(context);
+                          if (report != null) {
+                            await ref
+                                .read(communityRepositoryProvider)
+                                .reportReview(value.id, report);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
+    );
+  }
+}
+
+class _InitialAvatar extends StatelessWidget {
+  const _InitialAvatar({required this.name});
+  final String name;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    child: Center(
+      child: Text(
+        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+    ),
   );
 }
 
