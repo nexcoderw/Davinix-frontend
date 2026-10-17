@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../community/domain/community_models.dart';
+import '../../../community/presentation/community_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -49,15 +51,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ? Image.network(
                           user!.avatarUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Image.asset(
-                            'assets/images/home5.png',
-                            fit: BoxFit.cover,
-                          ),
+                          errorBuilder: (_, _, _) =>
+                              _ProfilePlaceholder(name: user.displayName),
                         )
-                      : Image.asset(
-                          'assets/images/home5.png',
-                          fit: BoxFit.cover,
-                        ),
+                      : _ProfilePlaceholder(name: user?.displayName ?? ''),
                 ),
               ),
             ),
@@ -73,17 +70,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.lg),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.xl),
-              child: AspectRatio(
-                aspectRatio: 3.1,
-                child: Image.asset(
-                  'assets/images/home3.png',
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
                 Expanded(
@@ -262,11 +249,67 @@ class _ProfilePage extends StatelessWidget {
   );
 }
 
-class EditProfileScreen extends ConsumerWidget {
+class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
+  final name = TextEditingController();
+  final bio = TextEditingController();
+  final avatar = TextEditingController();
+  bool initialized = false;
+  bool saving = false;
+  String? error;
+
+  @override
+  void dispose() {
+    name.dispose();
+    bio.dispose();
+    avatar.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (name.text.trim().isEmpty || saving) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await ref
+          .read(authControllerProvider.notifier)
+          .updateProfile(
+            displayName: name.text.trim(),
+            bio: bio.text.trim(),
+            avatarUrl: avatar.text.trim(),
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Profile updated.')));
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'Profile could not be updated.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => saving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).user;
+    if (!initialized && user != null) {
+      initialized = true;
+      name.text = user.displayName;
+      bio.text = user.bio;
+      avatar.text = user.avatarUrl;
+    }
     return _ProfilePage(
       title: 'Edit Profile',
       child: Column(
@@ -282,42 +325,49 @@ class EditProfileScreen extends ConsumerWidget {
                 gradient: AppGradients.cinematic,
               ),
               child: ClipOval(
-                child: Image.asset(
-                  'assets/images/home5.png',
-                  fit: BoxFit.cover,
-                ),
+                child: user?.avatarUrl.isNotEmpty == true
+                    ? Image.network(
+                        user!.avatarUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            _ProfilePlaceholder(name: name.text),
+                      )
+                    : _ProfilePlaceholder(name: name.text),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
           TextFormField(
-            initialValue: user?.displayName ?? '',
-            readOnly: true,
+            controller: name,
             decoration: const InputDecoration(labelText: 'Name'),
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
-            initialValue: user?.email.split('@').first ?? '',
+            initialValue: user?.email ?? '',
             readOnly: true,
-            decoration: const InputDecoration(
-              labelText: 'Username',
-              prefixText: '@',
-            ),
+            decoration: const InputDecoration(labelText: 'Email'),
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(
-            initialValue: user?.bio ?? '',
-            readOnly: true,
+            controller: bio,
             maxLines: 3,
             decoration: const InputDecoration(labelText: 'Bio'),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          const StatusPanel(
-            message:
-                'Profile and photo updates are unavailable until a documented account-update endpoint is added.',
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: avatar,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(labelText: 'Avatar URL'),
           ),
+          if (error != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            StatusPanel(message: error!),
+          ],
           const SizedBox(height: AppSpacing.lg),
-          const PrimaryButton(label: 'Save Changes', onPressed: null),
+          PrimaryButton(
+            label: saving ? 'Saving…' : 'Save Changes',
+            onPressed: saving ? null : save,
+          ),
         ],
       ),
     );
@@ -344,7 +394,7 @@ class SettingsScreen extends StatelessWidget {
         _SettingsTile(
           icon: Icons.notifications_none,
           title: 'Notifications',
-          onTap: () => context.push('/notifications'),
+          onTap: () => context.push('/settings/notifications'),
         ),
         const _SettingsTile(
           icon: Icons.wifi,
@@ -370,6 +420,76 @@ class SettingsScreen extends StatelessWidget {
         const DanivixWordmark(compact: true),
         const Text('Version 1.0.0', textAlign: TextAlign.center),
       ],
+    ),
+  );
+}
+
+class NotificationSettingsScreen extends ConsumerWidget {
+  const NotificationSettingsScreen({super.key});
+
+  Future<void> update(WidgetRef ref, NotificationPreferences value) async {
+    await ref
+        .read(communityRepositoryProvider)
+        .updateNotificationPreferences(value);
+    ref.invalidate(notificationPreferencesProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _ProfilePage(
+    title: 'Notifications',
+    child: ref
+        .watch(notificationPreferencesProvider)
+        .when(
+          loading: () => const AppLoadingIndicator(),
+          error: (_, _) => AppErrorState(
+            message: 'Notification preferences could not be loaded.',
+            onRetry: () => ref.invalidate(notificationPreferencesProvider),
+          ),
+          data: (value) => Column(
+            children: [
+              SwitchListTile(
+                title: const Text('New followers'),
+                value: value.newFollowerEnabled,
+                onChanged: (enabled) =>
+                    update(ref, value.copyWith(newFollowerEnabled: enabled)),
+              ),
+              SwitchListTile(
+                title: const Text('Comment replies'),
+                value: value.commentReplyEnabled,
+                onChanged: (enabled) =>
+                    update(ref, value.copyWith(commentReplyEnabled: enabled)),
+              ),
+              SwitchListTile(
+                title: const Text('Creator releases'),
+                value: value.creatorReleaseEnabled,
+                onChanged: (enabled) =>
+                    update(ref, value.copyWith(creatorReleaseEnabled: enabled)),
+              ),
+              SwitchListTile(
+                title: const Text('Publication updates'),
+                value: value.publicationUpdatesEnabled,
+                onChanged: (enabled) => update(
+                  ref,
+                  value.copyWith(publicationUpdatesEnabled: enabled),
+                ),
+              ),
+            ],
+          ),
+        ),
+  );
+}
+
+class _ProfilePlaceholder extends StatelessWidget {
+  const _ProfilePlaceholder({required this.name});
+  final String name;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    child: Center(
+      child: Text(
+        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+        style: Theme.of(context).textTheme.displayMedium,
+      ),
     ),
   );
 }
