@@ -14,6 +14,9 @@ final featuredMoviesProvider = FutureProvider<List<Movie>>(
 final trendingMoviesProvider = FutureProvider<List<Movie>>(
   (ref) => ref.watch(movieRepositoryProvider).movies(ranking: 'trending'),
 );
+final recentMoviesProvider = FutureProvider<List<Movie>>(
+  (ref) => ref.watch(movieRepositoryProvider).movies(ranking: 'recent'),
+);
 final genresProvider = FutureProvider<List<Genre>>(
   (ref) => ref.watch(movieRepositoryProvider).genres(),
 );
@@ -39,3 +42,29 @@ final searchMoviesProvider = FutureProvider.family<List<Movie>, String>((
   if (query.trim().isEmpty) return const [];
   return ref.watch(movieRepositoryProvider).movies(query: query.trim());
 });
+
+class DiscoveryQuery {
+  const DiscoveryQuery({this.query = '', this.genre});
+
+  final String query;
+  final String? genre;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DiscoveryQuery && other.query == query && other.genre == genre;
+
+  @override
+  int get hashCode => Object.hash(query, genre);
+}
+
+final discoveryMoviesProvider =
+    FutureProvider.family<List<Movie>, DiscoveryQuery>((ref, filter) {
+      final query = filter.query.trim();
+      return ref
+          .watch(movieRepositoryProvider)
+          .movies(
+            genre: filter.genre,
+            query: query.isEmpty ? null : query,
+            ranking: query.isEmpty ? 'trending' : null,
+          );
+    });

@@ -28,6 +28,7 @@ class Movie {
     this.creatorProfileId,
     this.isFeatured = false,
     this.isInteractive = false,
+    this.isPlayable = false,
     this.accessType = 'free',
   });
 
@@ -46,6 +47,7 @@ class Movie {
   final String? creatorProfileId;
   final bool isFeatured;
   final bool isInteractive;
+  final bool isPlayable;
   final String accessType;
 
   String get metadata {
@@ -74,6 +76,7 @@ class Movie {
     creatorProfileId: _optionalString(json['creator_profile_id']),
     isFeatured: json['is_featured'] as bool? ?? false,
     isInteractive: json['is_interactive'] as bool? ?? false,
+    isPlayable: json['is_playable'] as bool? ?? false,
     accessType: json['access_type'] as String? ?? 'free',
   );
 }

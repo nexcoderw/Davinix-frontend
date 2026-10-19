@@ -57,7 +57,7 @@ void main() {
     final repository = FakeAuthRepository();
     final controller = AuthController(repository);
 
-    await controller.restore();
+    expect(await controller.restore(), isTrue);
     expect(controller.state.status, AuthStatus.authenticated);
     expect(controller.state.user?.email, user.email);
 
@@ -70,7 +70,7 @@ void main() {
     final repository = FakeAuthRepository()..failProfile = true;
     final controller = AuthController(repository);
 
-    await controller.restore();
+    expect(await controller.restore(), isFalse);
     expect(controller.state.status, AuthStatus.unauthenticated);
   });
 }

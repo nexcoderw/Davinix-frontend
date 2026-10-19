@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../app/theme/app_theme.dart';
 import '../providers/movie_providers.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -37,6 +38,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Future<void> _initialize() async {
+    _progressTimer?.cancel();
+    final previousController = _controller;
+    setState(() {
+      _controller = null;
+      _error = null;
+    });
+    await previousController?.dispose();
+    VideoPlayerController? candidate;
     try {
       final source = await ref
           .read(movieRepositoryProvider)
@@ -45,6 +54,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         source.url,
         httpHeaders: source.headers,
       );
+      candidate = controller;
+      controller.addListener(_onPlaybackChanged);
       await controller.initialize();
       final progress = await ref
           .read(movieRepositoryProvider)
@@ -63,14 +74,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         (_) => _saveProgress(),
       );
     } catch (error) {
+      candidate?.removeListener(_onPlaybackChanged);
+      await candidate?.dispose();
       if (mounted) setState(() => _error = error);
     }
+  }
+
+  void _onPlaybackChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _progressTimer?.cancel();
-    _saveProgress();
+    unawaited(_saveProgress());
+    _controller?.removeListener(_onPlaybackChanged);
     _controller?.dispose();
     super.dispose();
   }
@@ -78,14 +96,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Future<void> _saveProgress() async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
-    await ref
-        .read(movieRepositoryProvider)
-        .saveMovieProgress(
-          widget.movieId,
-          controller.value.position.inSeconds,
-          controller.value.duration.inSeconds,
-        );
-    ref.invalidate(continueWatchingProvider);
+    try {
+      await ref
+          .read(movieRepositoryProvider)
+          .saveMovieProgress(
+            widget.movieId,
+            controller.value.position.inSeconds,
+            controller.value.duration.inSeconds,
+          );
+      ref.invalidate(continueWatchingProvider);
+    } catch (_) {
+      // Playback must remain usable if a progress update cannot reach the API.
+    }
   }
 
   @override
@@ -96,7 +118,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       body: Center(
         child: _error != null
             ? Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -111,6 +133,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         onPressed: () => context.go('/billing/plans'),
                         child: const Text('View subscription plans'),
                       ),
+                    if (!_premiumDenied)
+                      TextButton(
+                        onPressed: _initialize,
+                        child: const Text('Retry playback'),
+                      ),
                   ],
                 ),
               )
@@ -123,6 +150,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   children: [
                     VideoPlayer(controller),
                     VideoProgressIndicator(controller, allowScrubbing: true),
+                    if (controller.value.isBuffering)
+                      const Center(child: CircularProgressIndicator()),
                     Center(
                       child: IconButton.filled(
                         iconSize: 36,

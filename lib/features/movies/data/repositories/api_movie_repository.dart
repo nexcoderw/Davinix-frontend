@@ -1,4 +1,3 @@
-import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/movie.dart';
 import '../../domain/repositories/movie_repository.dart';
@@ -74,7 +73,7 @@ class ApiMovieRepository implements MovieRepository {
     final relative = response.data!['playback_url'] as String;
     final token = await _client.tokens.access();
     return PlaybackSource(
-      url: Uri.parse(AppConfig.apiBaseUrl).resolve(relative),
+      url: Uri.parse(_client.dio.options.baseUrl).resolve(relative),
       headers: {if (token != null) 'Authorization': 'Bearer $token'},
     );
   }
