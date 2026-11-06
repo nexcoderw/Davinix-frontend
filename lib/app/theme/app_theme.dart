@@ -17,6 +17,15 @@ abstract final class AppColors {
   static const cinematicScrim = Color(0xEE020B18);
   static const posterScrim = Color(0xE611101E);
   static const primaryGlow = Color(0x668B5CF6);
+
+  static const lightBackground = Color(0xFFFBF8FF);
+  static const lightSurface = Color(0xFFF0EAF8);
+  static const lightSurfaceElevated = Color(0xFFFFFFFF);
+  static const lightPrimary = Color(0xFF4C4580);
+  static const lightAccent = Color(0xFF8E7CC3);
+  static const lightText = Color(0xFF2F2A55);
+  static const lightTextSecondary = Color(0xFF5E5879);
+  static const lightBorder = Color(0xFF6D63A7);
 }
 
 abstract final class AppSpacing {
@@ -64,6 +73,32 @@ abstract final class AppGradients {
 }
 
 abstract final class AppTheme {
+  static TextTheme _textTheme({
+    required Color text,
+    required Color secondaryText,
+  }) => TextTheme(
+    displaySmall: TextStyle(
+      fontSize: 32,
+      height: 1.2,
+      fontWeight: FontWeight.w700,
+      color: text,
+    ),
+    headlineSmall: TextStyle(
+      fontSize: 24,
+      height: 1.25,
+      fontWeight: FontWeight.w700,
+      color: text,
+    ),
+    bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: text),
+    bodyMedium: TextStyle(fontSize: 14, height: 1.5, color: secondaryText),
+    labelLarge: TextStyle(
+      fontSize: 14,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      color: text,
+    ),
+  );
+
   static final dark = ThemeData(
     brightness: Brightness.dark,
     useMaterial3: true,
@@ -76,31 +111,9 @@ abstract final class AppTheme {
       onPrimary: AppColors.text,
       onSurface: AppColors.text,
     ),
-    textTheme: const TextTheme(
-      displaySmall: TextStyle(
-        fontSize: 32,
-        height: 1.2,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-      ),
-      headlineSmall: TextStyle(
-        fontSize: 24,
-        height: 1.25,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-      ),
-      bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: AppColors.text),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        height: 1.5,
-        color: AppColors.textSecondary,
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14,
-        height: 1.3,
-        fontWeight: FontWeight.w600,
-        color: AppColors.text,
-      ),
+    textTheme: _textTheme(
+      text: AppColors.text,
+      secondaryText: AppColors.textSecondary,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -175,6 +188,128 @@ abstract final class AppTheme {
     iconTheme: const IconThemeData(color: AppColors.text, size: 24),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.lavender,
+    ),
+  );
+
+  static final light = ThemeData(
+    brightness: Brightness.light,
+    useMaterial3: true,
+    scaffoldBackgroundColor: AppColors.lightBackground,
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.lightPrimary,
+      primaryContainer: Color(0xFFE1D7F0),
+      secondary: AppColors.lightAccent,
+      secondaryContainer: AppColors.lightSurface,
+      surface: AppColors.lightSurfaceElevated,
+      error: Color(0xFFB4233D),
+      onPrimary: Colors.white,
+      onPrimaryContainer: AppColors.lightText,
+      onSecondary: AppColors.lightText,
+      onSecondaryContainer: AppColors.lightText,
+      onSurface: AppColors.lightText,
+    ),
+    textTheme: _textTheme(
+      text: AppColors.lightText,
+      secondaryText: AppColors.lightTextSecondary,
+    ),
+    dividerColor: AppColors.lightAccent.withValues(alpha: .24),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.lightSurfaceElevated,
+      labelStyle: const TextStyle(color: AppColors.lightTextSecondary),
+      floatingLabelStyle: const TextStyle(color: AppColors.lightPrimary),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.lightBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: BorderSide(
+          color: AppColors.lightBorder.withValues(alpha: .42),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: AppColors.lightPrimary, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: Color(0xFFB4233D)),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
+        backgroundColor: AppColors.lightPrimary,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: const Color(0xFFD8D3E2),
+        disabledForegroundColor: AppColors.lightTextSecondary,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
+        foregroundColor: AppColors.lightPrimary,
+        side: const BorderSide(color: AppColors.lightPrimary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(
+          AppSizes.minTouchTarget,
+          AppSizes.minTouchTarget,
+        ),
+        foregroundColor: AppColors.lightPrimary,
+      ),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: AppColors.lightSurfaceElevated,
+      indicatorColor: Color(0xFFE1D7F0),
+      labelTextStyle: WidgetStatePropertyAll(
+        TextStyle(color: AppColors.lightText, fontWeight: FontWeight.w600),
+      ),
+    ),
+    navigationRailTheme: const NavigationRailThemeData(
+      backgroundColor: AppColors.lightSurfaceElevated,
+      indicatorColor: Color(0xFFE1D7F0),
+      selectedIconTheme: IconThemeData(color: AppColors.lightPrimary),
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.lightSurfaceElevated,
+      elevation: 2,
+      shadowColor: AppColors.lightPrimary.withValues(alpha: .12),
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: BorderSide(color: AppColors.lightAccent.withValues(alpha: .18)),
+      ),
+    ),
+    iconTheme: const IconThemeData(color: AppColors.lightText, size: 24),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.lightPrimary,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.white
+            : AppColors.lightTextSecondary,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.lightPrimary
+            : AppColors.lightSurface,
+      ),
     ),
   );
 }
