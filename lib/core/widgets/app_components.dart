@@ -17,7 +17,7 @@ class DanivixWordmark extends StatelessWidget {
                   ? Theme.of(context).textTheme.headlineSmall
                   : Theme.of(context).textTheme.displaySmall)
               ?.copyWith(
-                color: AppColors.lavender,
+                color: Theme.of(context).colorScheme.secondary,
                 fontWeight: FontWeight.w800,
                 letterSpacing: compact ? 2 : 4,
               ),
@@ -31,7 +31,18 @@ class CinematicBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: AppGradients.backgroundGlow),
+    decoration: BoxDecoration(
+      gradient: Theme.of(context).brightness == Brightness.dark
+          ? AppGradients.backgroundGlow
+          : RadialGradient(
+              center: Alignment.topRight,
+              radius: 1.25,
+              colors: [
+                Theme.of(context).colorScheme.secondary.withValues(alpha: .2),
+                Theme.of(context).scaffoldBackgroundColor,
+              ],
+            ),
+    ),
     child: child,
   );
 }
@@ -180,12 +191,16 @@ class StatusPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: (error ? AppColors.error : AppColors.surface).withValues(
-          alpha: .18,
-        ),
+        color:
+            (error
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.surface)
+                .withValues(alpha: .18),
         borderRadius: BorderRadius.circular(AppRadii.md),
         border: Border.all(
-          color: error ? AppColors.error : AppColors.surfaceElevated,
+          color: error
+              ? Theme.of(context).colorScheme.error
+              : Theme.of(context).dividerColor,
         ),
       ),
       child: Text(message),
@@ -329,10 +344,12 @@ class MovieCategoryChip extends StatelessWidget {
     label: Text(label),
     selected: selected,
     onSelected: onSelected,
-    selectedColor: AppColors.primaryDark,
-    backgroundColor: AppColors.surface,
+    selectedColor: Theme.of(context).colorScheme.primaryContainer,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     side: BorderSide(
-      color: selected ? AppColors.primary : AppColors.surfaceElevated,
+      color: selected
+          ? Theme.of(context).colorScheme.primary
+          : Theme.of(context).dividerColor,
     ),
   );
 }
@@ -398,7 +415,7 @@ class _MessageState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: AppColors.lavender),
+          Icon(icon, size: 48, color: Theme.of(context).colorScheme.secondary),
           const SizedBox(height: AppSpacing.md),
           Text(title, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: AppSpacing.xs),
