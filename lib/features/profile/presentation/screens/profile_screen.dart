@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../app/theme/theme_controller.dart';
 import '../../../../core/widgets/app_components.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/domain/community_models.dart';
@@ -126,11 +130,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             SecondaryButton(
               label: 'Subscription Plans',
               onPressed: () => context.push('/billing/plans'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SecondaryButton(
-              label: 'AI Credit Wallet',
-              onPressed: () => context.push('/credits/wallet'),
             ),
             const SizedBox(height: AppSpacing.sm),
             SecondaryButton(
@@ -258,7 +257,10 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final name = TextEditingController();
   final bio = TextEditingController();
-  final avatar = TextEditingController();
+  final picker = ImagePicker();
+  Uint8List? avatarBytes;
+  String? avatarFilename;
+  String? avatarContentType;
   bool initialized = false;
   bool saving = false;
   String? error;
@@ -267,8 +269,32 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void dispose() {
     name.dispose();
     bio.dispose();
-    avatar.dispose();
     super.dispose();
+  }
+
+  Future<void> chooseAvatar() async {
+    final selected = await picker.pickImage(source: ImageSource.gallery);
+    if (selected == null) return;
+    final bytes = await selected.readAsBytes();
+    final extension = selected.name.split('.').last.toLowerCase();
+    final contentType = switch (extension) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => null,
+    };
+    if (contentType == null || bytes.length > 5 * 1024 * 1024) {
+      setState(() {
+        error = 'Choose a JPEG, PNG, or WebP image up to 5 MB.';
+      });
+      return;
+    }
+    setState(() {
+      avatarBytes = bytes;
+      avatarFilename = selected.name;
+      avatarContentType = contentType;
+      error = null;
+    });
   }
 
   Future<void> save() async {
@@ -280,11 +306,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .updateProfile(
-            displayName: name.text.trim(),
-            bio: bio.text.trim(),
-            avatarUrl: avatar.text.trim(),
-          );
+          .updateProfile(displayName: name.text.trim(), bio: bio.text.trim());
+      if (avatarBytes != null) {
+        await ref
+            .read(authControllerProvider.notifier)
+            .uploadProfileImage(
+              bytes: avatarBytes!,
+              filename: avatarFilename!,
+              contentType: avatarContentType!,
+            );
+      }
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -308,7 +339,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       initialized = true;
       name.text = user.displayName;
       bio.text = user.bio;
-      avatar.text = user.avatarUrl;
     }
     return _ProfilePage(
       title: 'Edit Profile',
@@ -325,7 +355,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 gradient: AppGradients.cinematic,
               ),
               child: ClipOval(
-                child: user?.avatarUrl.isNotEmpty == true
+                child: avatarBytes != null
+                    ? Image.memory(avatarBytes!, fit: BoxFit.cover)
+                    : user?.avatarUrl.isNotEmpty == true
                     ? Image.network(
                         user!.avatarUrl,
                         fit: BoxFit.cover,
@@ -333,6 +365,34 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             _ProfilePlaceholder(name: name.text),
                       )
                     : _ProfilePlaceholder(name: name.text),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Semantics(
+            button: true,
+            label: 'Choose profile image from device',
+            child: InkWell(
+              onTap: saving ? null : chooseAvatar,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(Icons.cloud_upload_outlined, size: 32),
+                    SizedBox(height: AppSpacing.sm),
+                    Text('Choose profile image'),
+                    SizedBox(height: AppSpacing.xs),
+                    Text('JPEG, PNG, or WebP · up to 5 MB'),
+                  ],
+                ),
               ),
             ),
           ),
@@ -352,12 +412,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             controller: bio,
             maxLines: 3,
             decoration: const InputDecoration(labelText: 'Bio'),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: avatar,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(labelText: 'Avatar URL'),
           ),
           if (error != null) ...[
             const SizedBox(height: AppSpacing.md),
@@ -381,6 +435,36 @@ class SettingsScreen extends StatelessWidget {
     title: 'Settings',
     child: Column(
       children: [
+        Builder(
+          builder: (context) {
+            final themeController = DanivixThemeController.of(context);
+            final usesLightTheme = themeController.themeMode == ThemeMode.light;
+            return SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              secondary: Icon(
+                usesLightTheme
+                    ? Icons.light_mode_outlined
+                    : Icons.dark_mode_outlined,
+                color: Theme.of(context).colorScheme.secondary,
+                size: 32,
+              ),
+              title: const Text('Light appearance'),
+              subtitle: Text(
+                usesLightTheme
+                    ? 'Soft lavender surfaces are on'
+                    : 'Cinematic dark mode is on',
+              ),
+              value: usesLightTheme,
+              onChanged: (enabled) => themeController.onChanged(
+                enabled ? ThemeMode.light : ThemeMode.dark,
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
         _SettingsTile(
           icon: Icons.person_outline,
           title: 'Account',
@@ -554,15 +638,22 @@ class _SettingsTile extends StatelessWidget {
       minTileHeight: 82,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        side: const BorderSide(color: AppColors.surfaceElevated),
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
-      tileColor: AppColors.surface.withValues(alpha: .72),
-      leading: Icon(icon, color: AppColors.lavender, size: 34),
+      tileColor: Theme.of(context).colorScheme.surface.withValues(alpha: .82),
+      leading: Icon(
+        icon,
+        color: Theme.of(context).colorScheme.secondary,
+        size: 34,
+      ),
       title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: onTap == null
           ? null
-          : const Icon(Icons.chevron_right, color: AppColors.lavender),
+          : Icon(
+              Icons.chevron_right,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
     ),
   );
 }
