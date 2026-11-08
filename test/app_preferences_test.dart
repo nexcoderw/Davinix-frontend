@@ -11,4 +11,18 @@ void main() {
     await preferences.completeOnboarding();
     expect(await preferences.hasCompletedOnboarding(), isTrue);
   });
+
+  test(
+    'persists the selected appearance without changing the default',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = AppPreferences();
+
+      expect(await preferences.usesLightTheme(), isFalse);
+      await preferences.setUsesLightTheme(true);
+      expect(await preferences.usesLightTheme(), isTrue);
+      await preferences.setUsesLightTheme(false);
+      expect(await preferences.usesLightTheme(), isFalse);
+    },
+  );
 }
