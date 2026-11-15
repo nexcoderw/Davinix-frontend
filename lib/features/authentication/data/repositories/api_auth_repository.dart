@@ -57,6 +57,26 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser> uploadProfileImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    final response = await api.dio.post<Map<String, dynamic>>(
+      '/auth/me/profile-image/',
+      data: FormData.fromMap({
+        'kind': 'avatar',
+        'file': MultipartFile.fromBytes(
+          bytes,
+          filename: filename,
+          contentType: DioMediaType.parse(contentType),
+        ),
+      }),
+    );
+    return AuthUserModel.fromJson(response.data!);
+  }
+
+  @override
   Future<void> requestPasswordReset(String email) =>
       api.dio.post<void>('/auth/password-reset/', data: {'email': email});
 
