@@ -31,6 +31,8 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to the DANIVIX development server on your local network.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>DANIVIX lets you choose a profile image from your photo library.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
