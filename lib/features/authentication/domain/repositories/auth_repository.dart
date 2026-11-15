@@ -9,6 +9,11 @@ abstract interface class AuthRepository {
     String? bio,
     String? avatarUrl,
   });
+  Future<AuthUser> uploadProfileImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  });
   Future<void> requestPasswordReset(String email);
   Future<void> confirmPasswordReset(
     String uid,
