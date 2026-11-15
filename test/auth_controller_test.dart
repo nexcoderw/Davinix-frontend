@@ -13,6 +13,7 @@ const user = AuthUser(
 class FakeAuthRepository implements AuthRepository {
   bool loggedOut = false;
   bool failProfile = false;
+  String? uploadedFilename;
 
   @override
   Future<AuthUser> login(String email, String password) async => user;
@@ -39,6 +40,16 @@ class FakeAuthRepository implements AuthRepository {
     String? bio,
     String? avatarUrl,
   }) async => user;
+
+  @override
+  Future<AuthUser> uploadProfileImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    uploadedFilename = filename;
+    return user;
+  }
 
   @override
   Future<void> requestPasswordReset(String email) async {}
@@ -72,5 +83,19 @@ void main() {
 
     expect(await controller.restore(), isFalse);
     expect(controller.state.status, AuthStatus.unauthenticated);
+  });
+
+  test('uploads a selected profile image through the repository', () async {
+    final repository = FakeAuthRepository();
+    final controller = AuthController(repository);
+
+    await controller.uploadProfileImage(
+      bytes: [1, 2, 3],
+      filename: 'avatar.webp',
+      contentType: 'image/webp',
+    );
+
+    expect(repository.uploadedFilename, 'avatar.webp');
+    expect(controller.state.status, AuthStatus.authenticated);
   });
 }
