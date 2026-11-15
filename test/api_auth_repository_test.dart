@@ -190,6 +190,30 @@ void main() {
     expect(user.email, 'viewer@example.com');
   });
 
+  test('profile image upload sends managed multipart data', () async {
+    final adapter = QueueAdapter([StubResponse(200, userJson())]);
+    final repository = ApiAuthRepository(
+      ApiClient(
+        client: stubDio(adapter),
+        tokenStorage: FakeTokenStorage(accessToken: 'access-1'),
+        baseUrl: 'http://test/api/v1',
+      ),
+    );
+
+    await repository.uploadProfileImage(
+      bytes: [0x89, 0x50, 0x4e, 0x47],
+      filename: 'avatar.png',
+      contentType: 'image/png',
+    );
+
+    expect(adapter.requests.single.path, '/auth/me/profile-image/');
+    final form = adapter.requests.single.data as FormData;
+    expect(Map<String, String>.fromEntries(form.fields)['kind'], 'avatar');
+    expect(form.files.single.key, 'file');
+    expect(form.files.single.value.filename, 'avatar.png');
+    expect(form.files.single.value.contentType.toString(), 'image/png');
+  });
+
   test('invalid refresh clears the secure local session', () async {
     final apiAdapter = QueueAdapter([
       const StubResponse(401, {'detail': 'Token is invalid or expired'}),
