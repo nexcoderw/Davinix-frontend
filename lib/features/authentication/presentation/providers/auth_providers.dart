@@ -54,14 +54,26 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> updateProfile({
     required String displayName,
     required String bio,
-    required String avatarUrl,
   }) async {
     final user = await _repository.updateProfile(
       displayName: displayName,
       bio: bio,
-      avatarUrl: avatarUrl,
     );
     state = AuthState.authenticated(user);
+  }
+
+  Future<void> uploadProfileImage({
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    state = AuthState.authenticated(
+      await _repository.uploadProfileImage(
+        bytes: bytes,
+        filename: filename,
+        contentType: contentType,
+      ),
+    );
   }
 
   Future<void> logout() async {
