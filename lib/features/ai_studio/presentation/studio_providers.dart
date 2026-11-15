@@ -13,4 +13,3 @@ final studioProjectsProvider = FutureProvider<List<StudioProject>>(
 final studioScriptProvider = FutureProvider.family<StudioScript, String>(
   (ref, projectId) => ref.watch(studioRepositoryProvider).script(projectId),
 );
- #olivine
