@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../authentication/presentation/providers/auth_providers.dart';
+import '../data/story_repository.dart';
+import '../domain/text_story.dart';
+
+final storyRepositoryProvider = Provider<StoryRepository>(
+  (ref) => StoryRepository(ref.watch(apiClientProvider)),
+);
+
+final storiesProvider = FutureProvider<List<TextStory>>(
+  (ref) => ref.watch(storyRepositoryProvider).stories(),
+);
+
+final storyProvider = FutureProvider.family<TextStory, String>(
+  (ref, storyId) => ref.watch(storyRepositoryProvider).story(storyId),
+);
