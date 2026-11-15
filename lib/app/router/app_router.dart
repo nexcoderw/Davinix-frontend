@@ -3,7 +3,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../core/storage/token_storage.dart';
 import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
-import '../../features/ai_studio/presentation/studio_screens.dart';
 import '../../features/community/presentation/community_screens.dart';
 import '../../features/billing/presentation/billing_screens.dart';
 import '../../features/admin/presentation/admin_screens.dart';
@@ -23,6 +22,7 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
+import '../../features/writing/presentation/story_screens.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -123,19 +123,11 @@ final appRouter = GoRouter(
       builder: (_, _) => const BillingHistoryScreen(),
     ),
     GoRoute(
-      path: '/billing/checkout/:purpose/:productId',
+      path: '/billing/checkout/subscription/:productId',
       builder: (_, state) => CheckoutScreen(
-        purpose: state.pathParameters['purpose']!,
+        purpose: 'subscription',
         productId: state.pathParameters['productId']!,
       ),
-    ),
-    GoRoute(
-      path: '/credits/wallet',
-      builder: (_, _) => const CreditWalletScreen(),
-    ),
-    GoRoute(
-      path: '/credits/packages',
-      builder: (_, _) => const CreditPackagesScreen(),
     ),
     GoRoute(
       path: '/creator/earnings',
@@ -191,39 +183,11 @@ final appRouter = GoRouter(
         token: state.uri.queryParameters['token'] ?? '',
       ),
     ),
+    GoRoute(path: '/stories/new', builder: (_, _) => const CreateStoryScreen()),
     GoRoute(
-      path: '/studio/projects/new',
-      builder: (_, _) => const CreateProjectScreen(),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/script',
+      path: '/stories/:id/edit',
       builder: (_, state) =>
-          ScriptEditorScreen(projectId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/characters',
-      builder: (_, state) =>
-          CharacterCreationScreen(projectId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/scenes',
-      builder: (_, state) =>
-          SceneEditorScreen(projectId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/generate',
-      builder: (_, state) =>
-          GenerationScreen(projectId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/preview',
-      builder: (_, state) =>
-          MoviePreviewScreen(projectId: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/studio/projects/:id/publish',
-      builder: (_, state) =>
-          PublishMovieScreen(projectId: state.pathParameters['id']!),
+          StoryEditorScreen(storyId: state.pathParameters['id']!),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(
@@ -244,7 +208,7 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/create',
-              builder: (_, _) => const CreatorDashboardScreen(),
+              builder: (_, _) => const StoryDashboardScreen(),
             ),
           ],
         ),
