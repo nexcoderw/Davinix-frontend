@@ -12,6 +12,14 @@ final storiesProvider = FutureProvider<List<TextStory>>(
   (ref) => ref.watch(storyRepositoryProvider).stories(),
 );
 
+final publicStoriesProvider = FutureProvider<List<TextStory>>(
+  (ref) => ref.watch(storyRepositoryProvider).publicStories(),
+);
+
+final publicStoryProvider = FutureProvider.family<TextStory, String>(
+  (ref, storyId) => ref.watch(storyRepositoryProvider).publicStory(storyId),
+);
+
 final storyProvider = FutureProvider.family<TextStory, String>(
   (ref, storyId) => ref.watch(storyRepositoryProvider).story(storyId),
 );
