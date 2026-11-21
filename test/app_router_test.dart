@@ -11,9 +11,15 @@ void main() {
   test(
     'protects application routes and redirects authenticated auth routes',
     () {
-      expect(authRedirect(path: '/movies/id', authenticated: false), '/login');
+      expect(
+        authRedirect(path: '/stories/id/read', authenticated: false),
+        '/login',
+      );
       expect(authRedirect(path: '/signup', authenticated: true), '/');
-      expect(authRedirect(path: '/explore', authenticated: true), isNull);
+      expect(
+        authRedirect(path: '/stories/id/read', authenticated: true),
+        isNull,
+      );
     },
   );
 }
