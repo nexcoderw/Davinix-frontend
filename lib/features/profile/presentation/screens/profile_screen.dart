@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_components.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/domain/community_models.dart';
 import '../../../community/presentation/community_providers.dart';
+import '../../../writing/presentation/story_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -79,10 +80,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 Expanded(
                   child: _ProfileAction(
-                    icon: Icons.movie_outlined,
-                    title: 'My Content',
-                    subtitle: 'Watchlist and history',
-                    onTap: () => context.go('/my-list'),
+                    icon: Icons.menu_book_outlined,
+                    title: 'My Stories',
+                    subtitle: 'Drafts and published work',
+                    onTap: () => context.go('/create'),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -106,13 +107,55 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
+            Text(
+              'Stories I wrote',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ref
+                .watch(storiesProvider)
+                .when(
+                  loading: () =>
+                      const AppLoadingIndicator(label: 'Loading stories'),
+                  error: (_, _) => AppErrorState(
+                    message: 'Your stories could not be loaded.',
+                    onRetry: () => ref.invalidate(storiesProvider),
+                  ),
+                  data: (stories) => stories.isEmpty
+                      ? const AppEmptyState(
+                          title: 'Your first story is waiting',
+                          message: 'Start writing and it will appear here.',
+                        )
+                      : Column(
+                          children: stories
+                              .map(
+                                (story) => Card(
+                                  child: ListTile(
+                                    leading: const Icon(
+                                      Icons.auto_stories_outlined,
+                                    ),
+                                    title: Text(story.title),
+                                    subtitle: Text(
+                                      '${story.chapters.length} chapters · ${story.status}',
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: () => context.push(
+                                      '/stories/${story.id}/edit',
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                ),
+            const SizedBox(height: AppSpacing.lg),
+            PrimaryButton(
+              label: 'Manage Public Profile',
+              icon: Icons.person_outline,
+              onPressed: () => context.push('/creator-profile/manage'),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             if (user?.role == 'creator' || user?.role == 'administrator') ...[
-              PrimaryButton(
-                label: 'Manage Creator Profile',
-                icon: Icons.movie_creation_outlined,
-                onPressed: () => context.push('/creator-profile/manage'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
               SecondaryButton(
                 label: 'Creator Earnings',
                 onPressed: () => context.push('/creator/earnings'),
