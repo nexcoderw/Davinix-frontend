@@ -6,6 +6,8 @@ import 'package:danivix/app/theme/app_theme.dart';
 import 'package:danivix/core/network/api_client.dart';
 import 'package:danivix/core/storage/token_storage.dart';
 import 'package:danivix/features/writing/data/story_repository.dart';
+import 'package:danivix/features/home/presentation/screens/home_screen.dart';
+import 'package:danivix/features/writing/domain/text_story.dart';
 import 'package:danivix/features/writing/presentation/story_providers.dart';
 import 'package:danivix/features/writing/presentation/story_screens.dart';
 import 'package:dio/dio.dart';
@@ -58,6 +60,7 @@ Map<String, dynamic> storyJson({String status = 'draft'}) => {
   'cover_url': '',
   'status': status,
   'genre_name': 'Fantasy',
+  'owner_name': 'Aline',
   'chapters': <dynamic>[],
 };
 
@@ -73,6 +76,29 @@ StoryRepository repositoryWith(RecordingAdapter adapter) {
 }
 
 void main() {
+  test(
+    'loads published stories from the public recent-story endpoint',
+    () async {
+      final adapter = RecordingAdapter([
+        (
+          200,
+          {
+            'count': 1,
+            'next': null,
+            'previous': null,
+            'results': [storyJson(status: 'published')],
+          },
+        ),
+      ]);
+
+      final stories = await repositoryWith(adapter).publicStories();
+
+      expect(adapter.requests.single.path, '/stories/');
+      expect(stories.single.title, 'The Violet Road');
+      expect(stories.single.ownerName, 'Aline');
+    },
+  );
+
   test(
     'creates and publishes a story without credit or generation calls',
     () async {
@@ -125,5 +151,23 @@ void main() {
     expect(find.text('Start a New Story'), findsOneWidget);
     expect(find.textContaining('No credits'), findsOneWidget);
     expect(find.textContaining('AI Video Generation'), findsNothing);
+  });
+
+  testWidgets('home presents published stories for reading', (tester) async {
+    final published = TextStory.fromJson(storyJson(status: 'published'));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          publicStoriesProvider.overrideWith((ref) async => [published]),
+        ],
+        child: MaterialApp(theme: AppTheme.dark, home: const HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recent Stories'), findsOneWidget);
+    expect(find.text('The Violet Road'), findsNWidgets(2));
+    expect(find.textContaining('Movies'), findsNothing);
+    expect(find.textContaining('Series'), findsNothing);
   });
 }
