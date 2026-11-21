@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
 import '../domain/text_story.dart';
+import '../../community/presentation/story_social_screens.dart';
 import 'story_providers.dart';
 
 class StoryDashboardScreen extends ConsumerWidget {
@@ -72,6 +73,93 @@ class StoryDashboardScreen extends ConsumerWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+class StoryReaderScreen extends ConsumerWidget {
+  const StoryReaderScreen({required this.storyId, super.key});
+
+  final String storyId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(title: const Text('Read Story')),
+    body: CinematicBackground(
+      child: ref
+          .watch(publicStoryProvider(storyId))
+          .when(
+            loading: () => const AppLoadingIndicator(label: 'Opening story'),
+            error: (_, _) => AppErrorState(
+              message: 'This published story could not be opened.',
+              onRetry: () => ref.invalidate(publicStoryProvider(storyId)),
+            ),
+            data: (story) => SelectionArea(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.xxl,
+                ),
+                children: [
+                  Text(
+                    story.genreName.isEmpty
+                        ? 'DANIVIX STORY'
+                        : story.genreName.toUpperCase(),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    story.title,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  if (story.ownerName.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton(
+                      onPressed: story.ownerProfileId == null
+                          ? null
+                          : () => context.push(
+                              '/creators/${story.ownerProfileId}',
+                            ),
+                      child: Text('By ${story.ownerName}'),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    story.synopsis,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  for (final chapter in story.chapters) ...[
+                    Text(
+                      chapter.title,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      chapter.content,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(height: 1.75),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                  ],
+                  StoryEngagement(
+                    storyId: story.id,
+                    storyTitle: story.title,
+                    ownerProfileId: story.ownerProfileId,
+                    ownerUserId: story.ownerUserId,
+                  ),
+                ],
+              ),
+            ),
+          ),
     ),
   );
 }
