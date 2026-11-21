@@ -13,12 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 const creator = CreatorProfile(
   id: 'creator',
+  userId: 'viewer',
   displayName: 'Ari Films',
   username: 'ari',
   biography: 'Independent filmmaker.',
   followerCount: 12,
   followingCount: 3,
-  publishedMovieCount: 2,
+  publishedStoryCount: 2,
   isFollowing: false,
   isVerified: true,
 );
@@ -64,7 +65,7 @@ void main() {
     await tester.pumpWidget(
       app(const CreatorProfileScreen(profileId: 'creator'), [
         creatorProfileProvider('creator').overrideWith((ref) async => creator),
-        creatorMoviesProvider('creator').overrideWith((ref) async => [movie]),
+        creatorStoriesProvider('creator').overrideWith((ref) async => []),
       ]),
     );
     await tester.pump();
