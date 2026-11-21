@@ -3,6 +3,7 @@ import '../../authentication/presentation/providers/auth_providers.dart';
 import '../data/community_repository.dart';
 import '../domain/community_models.dart';
 import '../../movies/domain/entities/movie.dart';
+import '../../writing/domain/text_story.dart';
 
 final communityRepositoryProvider = Provider<CommunityRepository>(
   (ref) => CommunityRepository(ref.watch(apiClientProvider)),
@@ -12,6 +13,21 @@ final creatorProfileProvider = FutureProvider.family<CreatorProfile, String>(
 );
 final creatorMoviesProvider = FutureProvider.family<List<Movie>, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).creatorMovies(id),
+);
+final creatorStoriesProvider = FutureProvider.family<List<TextStory>, String>(
+  (ref, id) => ref.watch(communityRepositoryProvider).creatorStories(id),
+);
+final storyReactionProvider = FutureProvider.family<StoryReaction, String>(
+  (ref, id) => ref.watch(communityRepositoryProvider).storyReaction(id),
+);
+final storyCommentsProvider = FutureProvider.family<List<StoryComment>, String>(
+  (ref, id) => ref.watch(communityRepositoryProvider).storyComments(id),
+);
+final conversationsProvider = FutureProvider<List<DirectConversation>>(
+  (ref) => ref.watch(communityRepositoryProvider).conversations(),
+);
+final messagesProvider = FutureProvider.family<List<DirectMessage>, String>(
+  (ref, id) => ref.watch(communityRepositoryProvider).messages(id),
 );
 final commentsProvider = FutureProvider.family<List<MovieComment>, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).comments(id),
