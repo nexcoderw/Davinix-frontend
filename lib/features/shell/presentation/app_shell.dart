@@ -18,12 +18,7 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icon(Icons.home),
       label: 'Home',
     ),
-    NavigationDestination(icon: Icon(Icons.explore_outlined), label: 'Explore'),
-    NavigationDestination(
-      icon: Icon(Icons.add_circle_outline),
-      label: 'Create',
-    ),
-    NavigationDestination(icon: Icon(Icons.bookmark_outline), label: 'My List'),
+    NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Write'),
     NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
   ];
   @override
