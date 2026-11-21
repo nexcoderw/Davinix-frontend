@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../../movies/domain/entities/movie.dart';
+import '../../writing/domain/text_story.dart';
 import '../domain/community_models.dart';
 
 class CommunityRepository {
@@ -25,6 +26,48 @@ class CommunityRepository {
   Future<List<Movie>> creatorMovies(String id) async => _results(
     (await client.dio.get<Map<String, dynamic>>('/creators/$id/movies/')).data,
   ).map(Movie.fromJson).toList();
+  Future<List<TextStory>> creatorStories(String id) async => _results(
+    (await client.dio.get<Map<String, dynamic>>('/creators/$id/stories/')).data,
+  ).map(TextStory.fromJson).toList();
+  Future<StoryReaction> storyReaction(String id) async =>
+      StoryReaction.fromJson(
+        (await client.dio.get<Map<String, dynamic>>(
+          '/stories/$id/likes/',
+        )).data!,
+      );
+  Future<StoryReaction> likeStory(String id) async => StoryReaction.fromJson(
+    (await client.dio.post<Map<String, dynamic>>('/stories/$id/likes/')).data!,
+  );
+  Future<StoryReaction> unlikeStory(String id) async => StoryReaction.fromJson(
+    (await client.dio.delete<Map<String, dynamic>>(
+      '/stories/$id/likes/',
+    )).data!,
+  );
+  Future<List<StoryComment>> storyComments(String id) async => _results(
+    (await client.dio.get<Map<String, dynamic>>('/stories/$id/comments/')).data,
+  ).map(StoryComment.fromJson).toList();
+  Future<void> addStoryComment(String id, String content) => client.dio
+      .post<void>('/stories/$id/comments/', data: {'content': content});
+  Future<List<DirectConversation>> conversations() async => _results(
+    (await client.dio.get<Map<String, dynamic>>('/me/conversations/')).data,
+  ).map(DirectConversation.fromJson).toList();
+  Future<DirectConversation> startConversation(String recipientId) async =>
+      DirectConversation.fromJson(
+        (await client.dio.post<Map<String, dynamic>>(
+          '/me/conversations/',
+          data: {'recipient_id': recipientId},
+        )).data!,
+      );
+  Future<List<DirectMessage>> messages(String conversationId) async => _results(
+    (await client.dio.get<Map<String, dynamic>>(
+      '/me/conversations/$conversationId/messages/',
+    )).data,
+  ).map(DirectMessage.fromJson).toList();
+  Future<void> sendMessage(String conversationId, String content) =>
+      client.dio.post<void>(
+        '/me/conversations/$conversationId/messages/',
+        data: {'content': content},
+      );
   Future<void> reportProfile(String id, Map<String, String> data) =>
       client.dio.post<void>('/creators/$id/report/', data: data);
   Future<List<CreatorProfile>> following(
