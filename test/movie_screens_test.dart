@@ -6,6 +6,8 @@ import 'package:danivix/features/movies/presentation/screens/explore_screen.dart
 import 'package:danivix/features/movies/presentation/screens/movie_detail_screen.dart';
 import 'package:danivix/features/movies/presentation/screens/my_list_screen.dart';
 import 'package:danivix/features/movies/presentation/screens/player_screen.dart';
+import 'package:danivix/features/writing/domain/text_story.dart';
+import 'package:danivix/features/writing/presentation/story_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +30,19 @@ final fixtureProgress = WatchProgress(
   durationSeconds: 120,
   lastWatchedAt: DateTime(2026),
   movie: fixtureMovie,
+);
+
+const fixtureStory = TextStory(
+  id: 'story-id',
+  title: 'The Story',
+  synopsis: 'A published story fixture.',
+  coverUrl: '',
+  status: 'published',
+  genreName: 'Fantasy',
+  ownerName: 'Ari Writer',
+  ownerProfileId: 'profile-id',
+  ownerUserId: 'user-id',
+  chapters: [],
 );
 
 class FakeMovieRepository implements MovieRepository {
@@ -80,32 +95,41 @@ class FakeMovieRepository implements MovieRepository {
   Future<List<Movie>> watchlist() async => empty ? [] : [fixtureMovie];
 }
 
-Widget app(Widget child, MovieRepository repository) => ProviderScope(
-  overrides: [movieRepositoryProvider.overrideWithValue(repository)],
+Widget app(
+  Widget child,
+  MovieRepository repository, [
+  List<Override> overrides = const [],
+]) => ProviderScope(
+  overrides: [
+    movieRepositoryProvider.overrideWithValue(repository),
+    ...overrides,
+  ],
   child: MaterialApp(home: Material(child: child)),
 );
 
 void main() {
-  testWidgets('home renders API-backed featured and trending content', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(const HomeScreen(), FakeMovieRepository()));
-    await tester.pumpAndSettle();
+  testWidgets('home renders recent published stories', (tester) async {
+    await tester.pumpWidget(
+      app(const HomeScreen(), FakeMovieRepository(), [
+        publicStoriesProvider.overrideWith((ref) async => [fixtureStory]),
+      ]),
+    );
+    await tester.pump();
     expect(find.text('The Story'), findsWidgets);
-    expect(find.text('Trending Today'), findsOneWidget);
+    expect(find.text('Recent Stories'), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
   });
 
-  testWidgets('home renders progress-backed continue watching stories', (
-    tester,
-  ) async {
+  testWidgets('home renders an honest empty story state', (tester) async {
     await tester.pumpWidget(
-      app(const HomeScreen(), FakeMovieRepository(withProgress: true)),
+      app(const HomeScreen(), FakeMovieRepository(), [
+        publicStoriesProvider.overrideWith((ref) async => []),
+      ]),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    expect(find.text('Continue Watching'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('The first page is waiting'), findsOneWidget);
+    expect(find.text('Start Writing'), findsWidgets);
   });
 
   testWidgets('explore debounces search and renders results', (tester) async {
