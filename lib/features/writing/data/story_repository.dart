@@ -8,6 +8,26 @@ class StoryRepository {
 
   final ApiClient _client;
 
+  Future<List<TextStory>> publicStories() async {
+    final response = await _client.dio.get<dynamic>('/stories/');
+    final data = response.data;
+    final values = data is List<dynamic>
+        ? data
+        : data is Map<String, dynamic> && data['results'] is List<dynamic>
+        ? data['results'] as List<dynamic>
+        : const <dynamic>[];
+    return values
+        .map((value) => TextStory.fromJson(value as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<TextStory> publicStory(String storyId) async {
+    final response = await _client.dio.get<Map<String, dynamic>>(
+      '/stories/$storyId/',
+    );
+    return TextStory.fromJson(response.data!);
+  }
+
   Future<List<TextStory>> stories() async {
     final response = await _client.dio.get<List<dynamic>>('/me/stories/');
     return (response.data ?? const [])
