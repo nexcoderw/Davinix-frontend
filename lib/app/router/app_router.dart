@@ -4,6 +4,7 @@ import '../../core/storage/token_storage.dart';
 import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/community/presentation/community_screens.dart';
+import '../../features/community/presentation/story_social_screens.dart';
 import '../../features/billing/presentation/billing_screens.dart';
 import '../../features/admin/presentation/admin_screens.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -13,10 +14,8 @@ import '../../features/interactive/presentation/screens/decision_screen.dart';
 import '../../features/interactive/presentation/screens/enter_movie_screen.dart';
 import '../../features/interactive/presentation/screens/interactive_player_screen.dart';
 import '../../features/interactive/presentation/screens/story_ending_screen.dart';
-import '../../features/movies/presentation/screens/explore_screen.dart';
 import '../../features/movies/presentation/screens/continue_watching_screen.dart';
 import '../../features/movies/presentation/screens/movie_detail_screen.dart';
-import '../../features/movies/presentation/screens/my_list_screen.dart';
 import '../../features/movies/presentation/screens/player_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
@@ -95,6 +94,11 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/notifications',
       builder: (_, _) => const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/messages/:id',
+      builder: (_, state) =>
+          ConversationScreen(conversationId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/profile/edit',
@@ -185,6 +189,11 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/stories/new', builder: (_, _) => const CreateStoryScreen()),
     GoRoute(
+      path: '/stories/:id/read',
+      builder: (_, state) =>
+          StoryReaderScreen(storyId: state.pathParameters['id']!),
+    ),
+    GoRoute(
       path: '/stories/:id/edit',
       builder: (_, state) =>
           StoryEditorScreen(storyId: state.pathParameters['id']!),
@@ -201,20 +210,10 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
             GoRoute(
               path: '/create',
               builder: (_, _) => const StoryDashboardScreen(),
             ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/my-list', builder: (_, _) => const MyListScreen()),
           ],
         ),
         StatefulShellBranch(
