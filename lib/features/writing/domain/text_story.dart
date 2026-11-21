@@ -27,6 +27,9 @@ class TextStory {
     required this.coverUrl,
     required this.status,
     required this.genreName,
+    required this.ownerName,
+    required this.ownerProfileId,
+    required this.ownerUserId,
     required this.chapters,
   });
 
@@ -36,6 +39,9 @@ class TextStory {
   final String coverUrl;
   final String status;
   final String genreName;
+  final String ownerName;
+  final String? ownerProfileId;
+  final String? ownerUserId;
   final List<TextChapter> chapters;
 
   bool get isPublished => status == 'published';
@@ -47,6 +53,9 @@ class TextStory {
     coverUrl: json['cover_url'] as String? ?? '',
     status: json['status'] as String? ?? 'draft',
     genreName: json['genre_name'] as String? ?? '',
+    ownerName: json['owner_name'] as String? ?? '',
+    ownerProfileId: json['owner_profile_id'] as String?,
+    ownerUserId: json['owner_user_id'] as String?,
     chapters: (json['chapters'] as List<dynamic>? ?? const [])
         .map((value) => TextChapter.fromJson(value as Map<String, dynamic>))
         .toList(),
