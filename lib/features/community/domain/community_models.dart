@@ -1,36 +1,114 @@
 class CreatorProfile {
   const CreatorProfile({
     required this.id,
+    required this.userId,
     required this.displayName,
     required this.username,
     required this.biography,
     required this.followerCount,
     required this.followingCount,
-    required this.publishedMovieCount,
+    required this.publishedStoryCount,
     required this.isFollowing,
     required this.isVerified,
     this.avatarUrl,
     this.coverUrl,
     this.publicRegion = '',
   });
-  final String id, displayName, username, biography, publicRegion;
-  final int followerCount, followingCount, publishedMovieCount;
+  final String id, userId, displayName, username, biography, publicRegion;
+  final int followerCount, followingCount, publishedStoryCount;
   final bool isFollowing, isVerified;
   final String? avatarUrl, coverUrl;
   factory CreatorProfile.fromJson(Map<String, dynamic> json) => CreatorProfile(
     id: json['id'] as String,
+    userId: json['user_id'] as String,
     displayName: json['display_name'] as String,
     username: json['username'] as String,
     biography: json['biography'] as String? ?? '',
     publicRegion: json['public_region'] as String? ?? '',
     followerCount: json['follower_count'] as int? ?? 0,
     followingCount: json['following_count'] as int? ?? 0,
-    publishedMovieCount: json['published_movie_count'] as int? ?? 0,
+    publishedStoryCount: json['published_story_count'] as int? ?? 0,
     isFollowing: json['is_following'] as bool? ?? false,
     isVerified: json['is_verified'] as bool? ?? false,
     avatarUrl: _text(json['avatar_url']),
     coverUrl: _text(json['cover_url']),
   );
+}
+
+class StoryReaction {
+  const StoryReaction({required this.count, required this.liked});
+  final int count;
+  final bool liked;
+
+  factory StoryReaction.fromJson(Map<String, dynamic> json) => StoryReaction(
+    count: json['count'] as int? ?? 0,
+    liked: json['liked'] as bool? ?? false,
+  );
+}
+
+class StoryComment {
+  const StoryComment({
+    required this.id,
+    required this.author,
+    required this.content,
+    required this.createdAt,
+  });
+  final String id, content;
+  final CommunityAuthor author;
+  final DateTime createdAt;
+
+  factory StoryComment.fromJson(Map<String, dynamic> json) => StoryComment(
+    id: json['id'] as String,
+    author: CommunityAuthor.fromJson(json['author'] as Map<String, dynamic>),
+    content: json['content'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
+}
+
+class DirectMessage {
+  const DirectMessage({
+    required this.id,
+    required this.sender,
+    required this.content,
+    required this.createdAt,
+  });
+  final String id, content;
+  final CommunityAuthor sender;
+  final DateTime createdAt;
+
+  factory DirectMessage.fromJson(Map<String, dynamic> json) => DirectMessage(
+    id: json['id'] as String,
+    sender: CommunityAuthor.fromJson(json['sender'] as Map<String, dynamic>),
+    content: json['content'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
+}
+
+class DirectConversation {
+  const DirectConversation({
+    required this.id,
+    required this.otherMember,
+    required this.updatedAt,
+    this.lastMessage,
+  });
+  final String id;
+  final CommunityAuthor otherMember;
+  final DateTime updatedAt;
+  final DirectMessage? lastMessage;
+
+  factory DirectConversation.fromJson(Map<String, dynamic> json) =>
+      DirectConversation(
+        id: json['id'] as String,
+        otherMember: CommunityAuthor.fromJson(
+          json['other_member'] as Map<String, dynamic>,
+        ),
+        updatedAt: DateTime.parse(json['updated_at'] as String),
+        lastMessage: json['last_message'] == null
+            ? null
+            : DirectMessage.fromJson(
+                json['last_message'] as Map<String, dynamic>,
+              ),
+      );
 }
 
 class CommunityAuthor {
