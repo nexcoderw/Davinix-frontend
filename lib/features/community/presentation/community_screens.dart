@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
@@ -63,7 +64,7 @@ class CreatorProfileScreen extends ConsumerWidget {
   final String profileId;
   @override
   Widget build(BuildContext context, WidgetRef ref) => _CommunityScaffold(
-    title: 'Creator Profile',
+    title: 'Member Profile',
     action: IconButton(
       tooltip: 'Report profile',
       onPressed: () async {
@@ -79,9 +80,9 @@ class CreatorProfileScreen extends ConsumerWidget {
     child: ref
         .watch(creatorProfileProvider(profileId))
         .when(
-          loading: () => const AppLoadingIndicator(label: 'Loading creator'),
+          loading: () => const AppLoadingIndicator(label: 'Loading profile'),
           error: (_, _) => AppErrorState(
-            message: 'Creator profile could not be loaded.',
+            message: 'This profile could not be loaded.',
             onRetry: () => ref.invalidate(creatorProfileProvider(profileId)),
           ),
           data: (profile) => ListView(
@@ -92,7 +93,7 @@ class CreatorProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _Stat(label: 'Movies', value: profile.publishedMovieCount),
+                  _Stat(label: 'Stories', value: profile.publishedStoryCount),
                   InkWell(
                     onTap: () =>
                         context.push('/creators/${profile.id}/followers'),
@@ -122,48 +123,74 @@ class CreatorProfileScreen extends ConsumerWidget {
                   ref.invalidate(creatorProfileProvider(profileId));
                 },
               ),
+              const SizedBox(height: AppSpacing.sm),
+              SecondaryButton(
+                label: 'Message ${profile.displayName}',
+                onPressed: () async {
+                  final conversation = await ref
+                      .read(communityRepositoryProvider)
+                      .startConversation(profile.userId);
+                  if (context.mounted) {
+                    context.push('/messages/${conversation.id}');
+                  }
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SecondaryButton(
+                label: 'Share Profile',
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: '/creators/${profile.id}'),
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Profile link copied.')),
+                    );
+                  }
+                },
+              ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'My Movies',
+                'Published Stories',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.md),
               ref
-                  .watch(creatorMoviesProvider(profile.id))
+                  .watch(creatorStoriesProvider(profile.id))
                   .when(
                     loading: () =>
-                        const AppLoadingIndicator(label: 'Loading movies'),
+                        const AppLoadingIndicator(label: 'Loading stories'),
                     error: (_, _) => AppErrorState(
-                      message: 'Creator movies could not be loaded.',
+                      message: 'Published stories could not be loaded.',
                       onRetry: () =>
-                          ref.invalidate(creatorMoviesProvider(profile.id)),
+                          ref.invalidate(creatorStoriesProvider(profile.id)),
                     ),
-                    data: (movies) => movies.isEmpty
+                    data: (stories) => stories.isEmpty
                         ? const AppEmptyState(
-                            title: 'No published movies',
+                            title: 'No published stories',
                             message: 'Published work will appear here.',
                           )
-                        : GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  childAspectRatio: 2 / 3,
-                                  crossAxisSpacing: AppSpacing.md,
-                                  mainAxisSpacing: AppSpacing.md,
-                                ),
-                            itemCount: movies.length,
-                            itemBuilder: (context, index) {
-                              final movie = movies[index];
-                              return MoviePosterCard(
-                                title: movie.title,
-                                imageUrl: movie.posterUrl,
-                                subtitle: movie.metadata,
-                                onTap: () =>
-                                    context.push('/movies/${movie.id}'),
-                              );
-                            },
+                        : Column(
+                            children: stories
+                                .map(
+                                  (story) => Card(
+                                    child: ListTile(
+                                      leading: const Icon(
+                                        Icons.menu_book_outlined,
+                                        color: AppColors.lavender,
+                                      ),
+                                      title: Text(story.title),
+                                      subtitle: Text(
+                                        '${story.chapters.length} chapter${story.chapters.length == 1 ? '' : 's'}',
+                                      ),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () => context.push(
+                                        '/stories/${story.id}/read',
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
                           ),
                   ),
             ],
