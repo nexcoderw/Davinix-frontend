@@ -5,6 +5,7 @@ import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/community/presentation/community_screens.dart';
 import '../../features/community/presentation/call_screens.dart';
+import '../../features/community/presentation/reader_hubs.dart';
 import '../../features/community/presentation/story_social_screens.dart';
 import '../../features/billing/presentation/billing_screens.dart';
 import '../../features/admin/presentation/admin_screens.dart';
@@ -209,9 +210,14 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
+            GoRoute(path: '/stories', builder: (_, _) => const StoriesScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
             GoRoute(
-              path: '/messages',
-              builder: (_, _) => const MessagesScreen(),
+              path: '/community',
+              builder: (_, _) => const CommunitiesScreen(),
             ),
           ],
         ),
