@@ -68,14 +68,7 @@ class _MovieDetail extends ConsumerWidget {
                 fallbackAsset: 'assets/images/home5.png',
               ),
               const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, AppColors.background],
-                    stops: [0.52, 1],
-                  ),
-                ),
+                decoration: BoxDecoration(color: Color(0x33000000)),
               ),
             ],
           ),
