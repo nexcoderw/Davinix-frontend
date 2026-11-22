@@ -30,19 +30,8 @@ class CinematicBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: Theme.of(context).brightness == Brightness.dark
-          ? AppGradients.backgroundGlow
-          : RadialGradient(
-              center: Alignment.topRight,
-              radius: 1.25,
-              colors: [
-                Theme.of(context).colorScheme.secondary.withValues(alpha: .2),
-                Theme.of(context).scaffoldBackgroundColor,
-              ],
-            ),
-    ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: Theme.of(context).scaffoldBackgroundColor,
     child: child,
   );
 }
@@ -226,7 +215,7 @@ class CinematicArtwork extends StatelessWidget {
         aspectRatio: 1.18,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: AppGradients.cinematic,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadii.xl),
             border: Border.all(color: AppColors.lavender.withValues(alpha: .3)),
             boxShadow: const [
@@ -280,13 +269,7 @@ class MoviePosterCard extends StatelessWidget {
               else
                 const _PosterPlaceholder(),
               const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, AppColors.scrim],
-                  ),
-                ),
+                decoration: BoxDecoration(color: Color(0x33000000)),
               ),
               Positioned(
                 left: AppSpacing.sm,
@@ -320,7 +303,7 @@ class _PosterPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(gradient: AppGradients.cinematic),
+    decoration: BoxDecoration(color: AppColors.surfaceElevated),
     child: Center(
       child: Icon(Icons.movie_outlined, size: 32, color: AppColors.lavender),
     ),
@@ -447,9 +430,19 @@ class DanivixNavigationBar extends StatelessWidget {
   final List<NavigationDestination> destinations;
 
   @override
-  Widget build(BuildContext context) => NavigationBar(
-    selectedIndex: selectedIndex,
-    onDestinationSelected: onDestinationSelected,
-    destinations: destinations,
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).navigationBarTheme.backgroundColor,
+      border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: NavigationBar(
+        height: 68,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinations: destinations,
+      ),
+    ),
   );
 }
