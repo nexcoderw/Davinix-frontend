@@ -25,7 +25,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (loading) return;
     setState(() => loading = true);
     await ref.read(authControllerProvider.notifier).logout();
-    if (mounted) context.go('/login');
+    if (mounted) context.go('/');
   }
 
   @override
