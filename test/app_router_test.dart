@@ -8,18 +8,17 @@ void main() {
     expect(authRedirect(path: '/onboarding', authenticated: false), isNull);
   });
 
-  test(
-    'protects application routes and redirects authenticated auth routes',
-    () {
-      expect(
-        authRedirect(path: '/stories/id/read', authenticated: false),
-        '/login',
-      );
-      expect(authRedirect(path: '/signup', authenticated: true), '/');
-      expect(
-        authRedirect(path: '/stories/id/read', authenticated: true),
-        isNull,
-      );
-    },
-  );
+  test('allows guest discovery but protects social and account routes', () {
+    expect(authRedirect(path: '/', authenticated: false), isNull);
+    expect(authRedirect(path: '/stories', authenticated: false), isNull);
+    expect(
+      authRedirect(path: '/stories/id/read', authenticated: false),
+      isNull,
+    );
+    expect(authRedirect(path: '/creators/id', authenticated: false), isNull);
+    expect(authRedirect(path: '/community', authenticated: false), '/login');
+    expect(authRedirect(path: '/profile', authenticated: false), '/login');
+    expect(authRedirect(path: '/signup', authenticated: true), '/');
+    expect(authRedirect(path: '/stories/id/read', authenticated: true), isNull);
+  });
 }
