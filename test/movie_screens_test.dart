@@ -129,7 +129,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('The first page is waiting'), findsOneWidget);
-    expect(find.text('Start Writing'), findsWidgets);
+    expect(
+      find.text('Published community stories will appear here for readers.'),
+      findsOneWidget,
+    );
+    expect(find.text('Start Writing'), findsNothing);
   });
 
   testWidgets('explore debounces search and renders results', (tester) async {
