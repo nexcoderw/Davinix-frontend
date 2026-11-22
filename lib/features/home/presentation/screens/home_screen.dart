@@ -112,16 +112,7 @@ class _StoryHero extends StatelessWidget {
           coverUrl: story?.coverUrl ?? '',
           fallbackAsset: 'assets/images/home4.png',
         ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.transparent, AppColors.cinematicScrim],
-              stops: [0.25, 1],
-            ),
-          ),
-        ),
+        const DecoratedBox(decoration: BoxDecoration(color: Color(0x66000000))),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
