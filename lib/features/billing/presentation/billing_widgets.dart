@@ -114,7 +114,7 @@ class FinancialListTile extends StatelessWidget {
           height: 64,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: AppGradients.cinematic,
+            color: AppColors.surfaceElevated,
           ),
           child: const Icon(
             Icons.receipt_long_outlined,
