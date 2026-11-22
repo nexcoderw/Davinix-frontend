@@ -70,11 +70,7 @@ class _StoryHome extends StatelessWidget {
       if (stories.isEmpty) ...[
         const AppEmptyState(
           title: 'The first page is waiting',
-          message: 'Published community stories will appear here immediately.',
-        ),
-        PrimaryButton(
-          label: 'Start Writing',
-          onPressed: () => context.push('/stories/new'),
+          message: 'Published community stories will appear here for readers.',
         ),
       ] else
         ...stories.map(
@@ -91,16 +87,8 @@ class _HomeHeader extends StatelessWidget {
   const _HomeHeader();
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const Expanded(child: DanivixWordmark()),
-      IconButton(
-        tooltip: 'Write a story',
-        onPressed: () => context.push('/stories/new'),
-        icon: const Icon(Icons.edit_outlined),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) =>
+      const Row(children: [Expanded(child: DanivixWordmark())]);
 }
 
 class _StoryHero extends StatelessWidget {
@@ -166,14 +154,12 @@ class _StoryHero extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               FilledButton.icon(
                 onPressed: story == null
-                    ? () => context.push('/stories/new')
+                    ? null
                     : () => context.push('/stories/${story!.id}/read'),
-                icon: Icon(
-                  story == null
-                      ? Icons.edit_outlined
-                      : Icons.menu_book_outlined,
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(
+                  story == null ? 'Stories coming soon' : 'Read Story',
                 ),
-                label: Text(story == null ? 'Start Writing' : 'Read Story'),
               ),
             ],
           ),
