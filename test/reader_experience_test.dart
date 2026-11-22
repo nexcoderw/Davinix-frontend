@@ -1,10 +1,13 @@
 import 'package:danivix/app/theme/app_theme.dart';
+import 'package:danivix/core/auth/auth_gate.dart';
 import 'package:danivix/core/network/api_client.dart';
+import 'package:danivix/core/widgets/app_components.dart';
 import 'package:danivix/features/community/data/community_repository.dart';
 import 'package:danivix/features/community/domain/community_models.dart';
 import 'package:danivix/features/community/presentation/community_providers.dart';
 import 'package:danivix/features/community/presentation/reader_hubs.dart';
 import 'package:danivix/features/community/presentation/story_social_screens.dart';
+import 'package:danivix/features/home/presentation/screens/home_screen.dart';
 import 'package:danivix/features/shell/presentation/app_shell.dart';
 import 'package:danivix/features/writing/domain/text_story.dart';
 import 'package:danivix/features/writing/presentation/story_providers.dart';
@@ -59,6 +62,49 @@ void main() {
     ]);
   });
 
+  testWidgets('home uses story data in a layered glass layout', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          publicStoriesProvider.overrideWith((ref) async => const [story]),
+        ],
+        child: MaterialApp(theme: AppTheme.dark, home: const HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your next world'), findsOneWidget);
+    expect(find.text('The Letter from Tomorrow'), findsOneWidget);
+    expect(find.text('Start reading'), findsOneWidget);
+    expect(find.byType(GlassPanel), findsWidgets);
+    expect(find.byTooltip('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('guest social actions request authentication', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () =>
+                    requireAuthentication(context, ref, action: 'like stories'),
+                child: const Text('Like'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Like'));
+    await tester.pumpAndSettle();
+    expect(find.text('Join the conversation'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
+  });
+
   testWidgets('story reader presents chapters as swipeable book pages', (
     tester,
   ) async {
@@ -78,8 +124,15 @@ void main() {
 
     expect(find.byType(PageView), findsOneWidget);
     expect(find.text('The Letter'), findsOneWidget);
-    expect(find.text('Swipe pages'), findsOneWidget);
-    expect(find.text('Only you here'), findsOneWidget);
+    expect(
+      find.text(
+        'Swipe or scroll sideways to turn chapters. Arrow keys also work.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Meet readers'), findsOneWidget);
+    expect(find.text('DANIVIX'), findsWidgets);
+    expect(find.byType(DropdownButton<int>), findsOneWidget);
 
     final pageView = tester.widget<PageView>(find.byType(PageView));
     pageView.controller!.jumpToPage(1);
