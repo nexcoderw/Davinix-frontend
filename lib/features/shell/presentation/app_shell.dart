@@ -18,7 +18,11 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icon(Icons.home),
       label: 'Home',
     ),
-    NavigationDestination(icon: Icon(Icons.add_circle_outline), label: 'Write'),
+    NavigationDestination(
+      icon: Icon(Icons.forum_outlined),
+      selectedIcon: Icon(Icons.forum),
+      label: 'Messages',
+    ),
     NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
   ];
   @override
