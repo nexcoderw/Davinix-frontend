@@ -4,6 +4,7 @@ import '../../core/storage/token_storage.dart';
 import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/community/presentation/community_screens.dart';
+import '../../features/community/presentation/call_screens.dart';
 import '../../features/community/presentation/story_social_screens.dart';
 import '../../features/billing/presentation/billing_screens.dart';
 import '../../features/admin/presentation/admin_screens.dart';
@@ -187,16 +188,14 @@ final appRouter = GoRouter(
         token: state.uri.queryParameters['token'] ?? '',
       ),
     ),
-    GoRoute(path: '/stories/new', builder: (_, _) => const CreateStoryScreen()),
     GoRoute(
       path: '/stories/:id/read',
       builder: (_, state) =>
           StoryReaderScreen(storyId: state.pathParameters['id']!),
     ),
     GoRoute(
-      path: '/stories/:id/edit',
-      builder: (_, state) =>
-          StoryEditorScreen(storyId: state.pathParameters['id']!),
+      path: '/calls/:id',
+      builder: (_, state) => CallScreen(callId: state.pathParameters['id']!),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(
@@ -211,8 +210,8 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/create',
-              builder: (_, _) => const StoryDashboardScreen(),
+              path: '/messages',
+              builder: (_, _) => const MessagesScreen(),
             ),
           ],
         ),
