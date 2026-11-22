@@ -116,13 +116,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.45),
-          radius: 1.15,
-          colors: [Color(0x332E1065), Color(0xFF020B18)],
-        ),
-      ),
+      decoration: const BoxDecoration(color: Color(0xFF020B18)),
       child: SafeArea(
         child: Stack(
           children: [
