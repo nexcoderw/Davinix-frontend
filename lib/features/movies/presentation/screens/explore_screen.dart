@@ -295,13 +295,7 @@ class _GenreGrid extends StatelessWidget {
                 children: [
                   MovieArtwork(fallbackAsset: cinematicPosterFor(index)),
                   const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.center,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, AppColors.posterScrim],
-                      ),
-                    ),
+                    decoration: BoxDecoration(color: Color(0x33000000)),
                   ),
                   Align(
                     alignment: Alignment.bottomLeft,
