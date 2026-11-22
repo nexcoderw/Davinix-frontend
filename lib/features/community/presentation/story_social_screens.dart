@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/auth/auth_gate.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
@@ -43,6 +44,9 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
   }
 
   Future<void> toggleLike(StoryReaction reaction) async {
+    if (!await requireAuthentication(context, ref, action: 'like stories')) {
+      return;
+    }
     final repository = ref.read(communityRepositoryProvider);
     reaction.liked
         ? await repository.unlikeStory(widget.storyId)
@@ -51,6 +55,9 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
   }
 
   Future<void> comment() async {
+    if (!await requireAuthentication(context, ref, action: 'post comments')) {
+      return;
+    }
     final content = composer.text.trim();
     if (content.isEmpty || sending) return;
     setState(() => sending = true);
@@ -66,6 +73,9 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
   }
 
   Future<void> toggleFollow(CreatorProfile profile) async {
+    if (!await requireAuthentication(context, ref, action: 'follow readers')) {
+      return;
+    }
     final repository = ref.read(communityRepositoryProvider);
     profile.isFollowing
         ? await repository.unfollow(profile.id)
@@ -74,6 +84,9 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
   }
 
   Future<void> messageAuthor() async {
+    if (!await requireAuthentication(context, ref, action: 'send messages')) {
+      return;
+    }
     final ownerId = widget.ownerUserId;
     if (ownerId == null) return;
     final conversation = await ref
@@ -92,11 +105,20 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
     );
   }
 
+  Future<void> focusComment() async {
+    if (await requireAuthentication(context, ref, action: 'write comments')) {
+      commentFocus.requestFocus();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final reaction = ref.watch(storyReactionProvider(widget.storyId));
     final comments = ref.watch(storyCommentsProvider(widget.storyId));
     final viewerId = ref.watch(authControllerProvider).user?.id;
+    final authenticated = viewerId != null;
+    final reaction = authenticated
+        ? ref.watch(storyReactionProvider(widget.storyId))
+        : null;
     final isOwnStory = viewerId != null && viewerId == widget.ownerUserId;
     final author = widget.ownerProfileId == null
         ? null
@@ -109,19 +131,27 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            reaction.when(
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => const Text('Likes are unavailable.'),
-              data: (value) => TextButton.icon(
-                onPressed: () => toggleLike(value),
-                icon: Icon(
-                  value.liked ? Icons.favorite : Icons.favorite_border,
-                ),
-                label: Text(
-                  '${value.count} ${value.count == 1 ? 'like' : 'likes'}',
+            if (!authenticated)
+              TextButton.icon(
+                onPressed: () =>
+                    requireAuthentication(context, ref, action: 'like stories'),
+                icon: const Icon(Icons.favorite_border),
+                label: const Text('Like'),
+              )
+            else
+              reaction!.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const Text('Likes are unavailable.'),
+                data: (value) => TextButton.icon(
+                  onPressed: () => toggleLike(value),
+                  icon: Icon(
+                    value.liked ? Icons.favorite : Icons.favorite_border,
+                  ),
+                  label: Text(
+                    '${value.count} ${value.count == 1 ? 'like' : 'likes'}',
+                  ),
                 ),
               ),
-            ),
             if (!isOwnStory && author != null)
               author.when(
                 loading: () => const SizedBox.shrink(),
@@ -133,7 +163,7 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
                 ),
               ),
             TextButton.icon(
-              onPressed: commentFocus.requestFocus,
+              onPressed: focusComment,
               icon: const Icon(Icons.chat_bubble_outline),
               label: const Text('Comment'),
             ),
@@ -160,6 +190,8 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
               child: TextField(
                 controller: composer,
                 focusNode: commentFocus,
+                readOnly: !authenticated,
+                onTap: authenticated ? null : focusComment,
                 minLines: 1,
                 maxLines: 4,
                 decoration: const InputDecoration(
@@ -231,6 +263,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
   @override
   void initState() {
     super.initState();
+    if (ref.read(authControllerProvider).user == null) return;
     heartbeat();
     timer = Timer.periodic(const Duration(seconds: 25), (_) => heartbeat());
   }
@@ -238,6 +271,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
   @override
   void didUpdateWidget(covariant ChapterReaderPresence oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (ref.read(authControllerProvider).user == null) return;
     if (oldWidget.chapterId != widget.chapterId) {
       setState(() {
         loading = true;
@@ -426,6 +460,17 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(authControllerProvider).user == null) {
+      return ActionChip(
+        avatar: const Icon(Icons.people_outline, size: 18),
+        label: const Text('Meet readers'),
+        onPressed: () => requireAuthentication(
+          context,
+          ref,
+          action: 'meet readers on this chapter',
+        ),
+      );
+    }
     if (error != null) return Text(error!);
     final count = snapshot?.activeCount ?? 0;
     return ActionChip(
