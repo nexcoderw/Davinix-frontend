@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -33,6 +35,38 @@ class CinematicBackground extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: Theme.of(context).scaffoldBackgroundColor,
     child: child,
+  );
+}
+
+class GlassPanel extends StatelessWidget {
+  const GlassPanel({
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.borderRadius = AppRadii.lg,
+    this.blur = 18,
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+  final double blur;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(borderRadius),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: .76),
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: AppColors.text.withValues(alpha: .12)),
+        ),
+        child: child,
+      ),
+    ),
   );
 }
 
