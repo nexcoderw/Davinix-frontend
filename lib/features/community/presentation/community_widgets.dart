@@ -14,7 +14,8 @@ class CreatorProfileHeader extends StatelessWidget {
         height: 190,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          gradient: AppGradients.cinematic,
+          color: AppColors.surfaceElevated,
+          border: Border.all(color: AppColors.primary, width: 3),
           shape: BoxShape.circle,
           boxShadow: const [
             BoxShadow(color: AppColors.primaryGlow, blurRadius: 26),
@@ -144,10 +145,10 @@ class _AvatarRing extends StatelessWidget {
     width: 68,
     height: 68,
     padding: const EdgeInsets.all(3),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: AppGradients.cinematic,
-      boxShadow: [BoxShadow(color: AppColors.primaryGlow, blurRadius: 16)],
+      color: AppColors.surfaceElevated,
+      border: Border.all(color: AppColors.primary, width: 2),
     ),
     child: ClipOval(
       child: author.avatarUrl == null
@@ -300,7 +301,7 @@ class _AvatarPlaceholder extends StatelessWidget {
   final String name;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
     child: Center(
       child: Text(
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
