@@ -138,7 +138,7 @@ void main() {
     pageView.controller!.jumpToPage(1);
     await tester.pumpAndSettle();
     expect(find.text('Tomorrow'), findsOneWidget);
-    expect(find.text('Chapter 2 of 2'), findsOneWidget);
+    expect(find.text('Chapter 2 of 2 · Tomorrow'), findsOneWidget);
   });
 
   testWidgets('stories and communities are first-class reader destinations', (
