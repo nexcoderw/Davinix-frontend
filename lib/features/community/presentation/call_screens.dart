@@ -91,7 +91,7 @@ class _IncomingCallMonitorState extends ConsumerState<IncomingCallMonitor> {
               margin: const EdgeInsets.all(AppSpacing.lg),
               padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
-                gradient: AppGradients.backgroundGlow,
+                color: AppColors.surface,
                 border: Border.all(color: AppColors.primary),
                 borderRadius: BorderRadius.circular(AppRadii.xl),
                 boxShadow: const [
