@@ -29,8 +29,6 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   redirect: (context, state) async {
     final path = state.uri.path;
-    const alwaysPublic = {'/splash', '/forgot-password', '/reset-password'};
-    if (alwaysPublic.contains(path)) return null;
     final refresh = await const TokenStorage(FlutterSecureStorage()).refresh();
     return authRedirect(path: path, authenticated: refresh != null);
   },
@@ -232,9 +230,22 @@ final appRouter = GoRouter(
 );
 
 String? authRedirect({required String path, required bool authenticated}) {
-  const guestRoutes = {'/onboarding', '/login', '/signup'};
-  if (guestRoutes.contains(path)) {
+  const authRoutes = {'/onboarding', '/login', '/signup'};
+  if (authRoutes.contains(path)) {
     return authenticated ? '/' : null;
   }
-  return authenticated ? null : '/login';
+  if (authenticated) return null;
+
+  const publicRoutes = {
+    '/',
+    '/splash',
+    '/stories',
+    '/forgot-password',
+    '/reset-password',
+  };
+  final publicStory = path.startsWith('/stories/') && path.endsWith('/read');
+  final publicCreator = path.startsWith('/creators/');
+  return publicRoutes.contains(path) || publicStory || publicCreator
+      ? null
+      : '/login';
 }
