@@ -111,6 +111,109 @@ class DirectConversation {
       );
 }
 
+class ReaderPresenceMember extends CommunityAuthor {
+  const ReaderPresenceMember({
+    required super.id,
+    required super.username,
+    required super.displayName,
+    required this.creatorProfileId,
+    required this.isFollowing,
+    required this.followsYou,
+    required this.canMessage,
+    super.avatarUrl,
+  });
+
+  final String creatorProfileId;
+  final bool isFollowing;
+  final bool followsYou;
+  final bool canMessage;
+
+  factory ReaderPresenceMember.fromJson(Map<String, dynamic> json) =>
+      ReaderPresenceMember(
+        id: json['id'] as String,
+        username: json['username'] as String,
+        displayName: json['display_name'] as String? ?? '',
+        avatarUrl: _text(json['avatar_url']),
+        creatorProfileId: json['creator_profile_id'] as String,
+        isFollowing: json['is_following'] as bool? ?? false,
+        followsYou: json['follows_you'] as bool? ?? false,
+        canMessage: json['can_message'] as bool? ?? false,
+      );
+}
+
+class ReaderPresenceSnapshot {
+  const ReaderPresenceSnapshot({
+    required this.activeCount,
+    required this.readers,
+  });
+
+  final int activeCount;
+  final List<ReaderPresenceMember> readers;
+
+  factory ReaderPresenceSnapshot.fromJson(Map<String, dynamic> json) =>
+      ReaderPresenceSnapshot(
+        activeCount: json['active_count'] as int? ?? 0,
+        readers: (json['readers'] as List<dynamic>? ?? const [])
+            .map(
+              (value) =>
+                  ReaderPresenceMember.fromJson(value as Map<String, dynamic>),
+            )
+            .toList(),
+      );
+}
+
+class DirectCall {
+  const DirectCall({
+    required this.id,
+    required this.mode,
+    required this.status,
+    required this.isCaller,
+    required this.otherMember,
+    required this.iceServers,
+  });
+
+  final String id;
+  final String mode;
+  final String status;
+  final bool isCaller;
+  final CommunityAuthor otherMember;
+  final List<Map<String, dynamic>> iceServers;
+
+  bool get isFinished => const {'ended', 'rejected', 'missed'}.contains(status);
+
+  factory DirectCall.fromJson(Map<String, dynamic> json) => DirectCall(
+    id: json['id'] as String,
+    mode: json['mode'] as String,
+    status: json['status'] as String,
+    isCaller: json['is_caller'] as bool? ?? false,
+    otherMember: CommunityAuthor.fromJson(
+      json['other_member'] as Map<String, dynamic>,
+    ),
+    iceServers: (json['ice_servers'] as List<dynamic>? ?? const [])
+        .map((value) => Map<String, dynamic>.from(value as Map))
+        .toList(),
+  );
+}
+
+class DirectCallSignal {
+  const DirectCallSignal({
+    required this.id,
+    required this.kind,
+    required this.payload,
+  });
+
+  final String id;
+  final String kind;
+  final Map<String, dynamic> payload;
+
+  factory DirectCallSignal.fromJson(Map<String, dynamic> json) =>
+      DirectCallSignal(
+        id: json['id'] as String,
+        kind: json['kind'] as String,
+        payload: Map<String, dynamic>.from(json['payload'] as Map),
+      );
+}
+
 class CommunityAuthor {
   const CommunityAuthor({
     required this.id,
