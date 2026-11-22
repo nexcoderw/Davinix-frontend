@@ -77,89 +77,279 @@ class StoryDashboardScreen extends ConsumerWidget {
   );
 }
 
-class StoryReaderScreen extends ConsumerWidget {
+class StoryReaderScreen extends ConsumerStatefulWidget {
   const StoryReaderScreen({required this.storyId, super.key});
 
   final String storyId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Read Story')),
+  ConsumerState<StoryReaderScreen> createState() => _StoryReaderScreenState();
+}
+
+class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
+  final pages = PageController();
+  int chapterIndex = 0;
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  void showDiscussion(TextStory story) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .78,
+        minChildSize: .45,
+        maxChildSize: .94,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: [
+            Text(
+              'Story community',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StoryEngagement(
+              storyId: story.id,
+              storyTitle: story.title,
+              ownerProfileId: story.ownerProfileId,
+              ownerUserId: story.ownerUserId,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
     body: CinematicBackground(
       child: ref
-          .watch(publicStoryProvider(storyId))
+          .watch(publicStoryProvider(widget.storyId))
           .when(
             loading: () => const AppLoadingIndicator(label: 'Opening story'),
             error: (_, _) => AppErrorState(
               message: 'This published story could not be opened.',
-              onRetry: () => ref.invalidate(publicStoryProvider(storyId)),
+              onRetry: () =>
+                  ref.invalidate(publicStoryProvider(widget.storyId)),
             ),
-            data: (story) => SelectionArea(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.xxl,
+            data: (story) => _BookReader(
+              story: story,
+              pages: pages,
+              chapterIndex: chapterIndex,
+              onChapterChanged: (value) => setState(() => chapterIndex = value),
+              onDiscussion: () => showDiscussion(story),
+            ),
+          ),
+    ),
+  );
+}
+
+class _BookReader extends StatelessWidget {
+  const _BookReader({
+    required this.story,
+    required this.pages,
+    required this.chapterIndex,
+    required this.onChapterChanged,
+    required this.onDiscussion,
+  });
+
+  final TextStory story;
+  final PageController pages;
+  final int chapterIndex;
+  final ValueChanged<int> onChapterChanged;
+  final VoidCallback onDiscussion;
+
+  @override
+  Widget build(BuildContext context) {
+    if (story.chapters.isEmpty) {
+      return const SafeArea(
+        child: AppEmptyState(
+          title: 'No chapters yet',
+          message: 'This published story has no readable chapters.',
+        ),
+      );
+    }
+    final chapter = story.chapters[chapterIndex];
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Close story',
+                  onPressed: () => context.pop(),
+                  icon: const Icon(Icons.close),
                 ),
-                children: [
-                  Text(
-                    story.genreName.isEmpty
-                        ? 'DANIVIX STORY'
-                        : story.genreName.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
-                      letterSpacing: 1.4,
-                    ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        story.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Text(
+                        'Chapter ${chapterIndex + 1} of ${story.chapters.length}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    story.title,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  if (story.ownerName.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    TextButton(
-                      onPressed: story.ownerProfileId == null
-                          ? null
-                          : () => context.push(
-                              '/creators/${story.ownerProfileId}',
-                            ),
-                      child: Text('By ${story.ownerName}'),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    story.synopsis,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  for (final chapter in story.chapters) ...[
-                    Text(
-                      chapter.title,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      chapter.content,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyLarge?.copyWith(height: 1.75),
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
-                  ],
-                  StoryEngagement(
-                    storyId: story.id,
-                    storyTitle: story.title,
-                    ownerProfileId: story.ownerProfileId,
-                    ownerUserId: story.ownerUserId,
-                  ),
-                ],
+                ),
+                IconButton(
+                  tooltip: 'Story community',
+                  onPressed: onDiscussion,
+                  icon: const Icon(Icons.forum_outlined),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView.builder(
+              controller: pages,
+              itemCount: story.chapters.length,
+              onPageChanged: onChapterChanged,
+              itemBuilder: (context, index) => _ChapterPage(
+                story: story,
+                chapter: story.chapters[index],
+                chapterNumber: index + 1,
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ChapterReaderPresence(
+                    key: ValueKey(chapter.id),
+                    storyId: story.id,
+                    chapterId: chapter.id,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    'Swipe pages',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                SizedBox(
+                  width: 48,
+                  child: LinearProgressIndicator(
+                    value: (chapterIndex + 1) / story.chapters.length,
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChapterPage extends StatelessWidget {
+  const _ChapterPage({
+    required this.story,
+    required this.chapter,
+    required this.chapterNumber,
+  });
+
+  final TextStory story;
+  final TextChapter chapter;
+  final int chapterNumber;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.readerPaper,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black54,
+            blurRadius: 28,
+            offset: Offset(0, 14),
+          ),
+        ],
+      ),
+      child: SelectionArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(28, 36, 28, 52),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'CHAPTER $chapterNumber',
+                style: const TextStyle(
+                  color: AppColors.readerMuted,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.6,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                chapter.title,
+                style: const TextStyle(
+                  color: AppColors.readerInk,
+                  fontSize: 30,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '${story.title} · ${story.ownerName}',
+                style: const TextStyle(color: AppColors.readerMuted),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(color: AppColors.readerMuted),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                chapter.content,
+                style: const TextStyle(
+                  color: AppColors.readerInk,
+                  fontFamily: 'serif',
+                  fontSize: 18,
+                  height: 1.8,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }
