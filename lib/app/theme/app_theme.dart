@@ -43,6 +43,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadii {
+  static const xs = 4.0;
   static const sm = 8.0;
   static const md = 12.0;
   static const lg = 16.0;
@@ -61,19 +62,6 @@ abstract final class AppMotion {
   static const quick = Duration(milliseconds: 200);
   static const standard = Duration(milliseconds: 300);
   static const ambient = Duration(milliseconds: 1600);
-}
-
-abstract final class AppGradients {
-  static const cinematic = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [AppColors.primary, AppColors.primaryDark, AppColors.surface],
-  );
-  static const backgroundGlow = RadialGradient(
-    center: Alignment.topRight,
-    radius: 1.25,
-    colors: [Color(0x4D8B5CF6), AppColors.background],
-  );
 }
 
 abstract final class AppTheme {
