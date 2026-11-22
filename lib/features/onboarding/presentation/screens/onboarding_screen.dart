@@ -46,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } catch (_) {
       // A preference failure must not trap the viewer in onboarding.
     }
-    if (mounted) context.go('/signup');
+    if (mounted) context.go('/');
   }
 
   void _next() {
