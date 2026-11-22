@@ -68,6 +68,55 @@ class CommunityRepository {
         '/me/conversations/$conversationId/messages/',
         data: {'content': content},
       );
+  Future<ReaderPresenceSnapshot> readerPresence(
+    String storyId,
+    String chapterId,
+  ) async => ReaderPresenceSnapshot.fromJson(
+    (await client.dio.post<Map<String, dynamic>>(
+      '/stories/$storyId/chapters/$chapterId/presence/',
+    )).data!,
+  );
+  Future<DirectCall> startCall(String recipientId, String mode) async =>
+      DirectCall.fromJson(
+        (await client.dio.post<Map<String, dynamic>>(
+          '/me/calls/',
+          data: {'recipient_id': recipientId, 'mode': mode},
+        )).data!,
+      );
+  Future<DirectCall?> incomingCall() async {
+    final response = await client.dio.get<Map<String, dynamic>>(
+      '/me/calls/incoming/',
+    );
+    return response.statusCode == 204 || response.data == null
+        ? null
+        : DirectCall.fromJson(response.data!);
+  }
+
+  Future<DirectCall> call(String id) async => DirectCall.fromJson(
+    (await client.dio.get<Map<String, dynamic>>('/me/calls/$id/')).data!,
+  );
+  Future<DirectCall> callAction(String id, String action) async =>
+      DirectCall.fromJson(
+        (await client.dio.post<Map<String, dynamic>>(
+          '/me/calls/$id/$action/',
+          data: const <String, dynamic>{},
+        )).data!,
+      );
+  Future<List<DirectCallSignal>> callSignals(String id) async =>
+      ((await client.dio.get<List<dynamic>>('/me/calls/$id/signals/')).data ??
+              const [])
+          .map(
+            (value) => DirectCallSignal.fromJson(value as Map<String, dynamic>),
+          )
+          .toList();
+  Future<void> sendCallSignal(
+    String id,
+    String kind,
+    Map<String, dynamic> payload,
+  ) => client.dio.post<void>(
+    '/me/calls/$id/signals/',
+    data: {'kind': kind, 'payload': payload},
+  );
   Future<void> reportProfile(String id, Map<String, String> data) =>
       client.dio.post<void>('/creators/$id/report/', data: data);
   Future<List<CreatorProfile>> following(
