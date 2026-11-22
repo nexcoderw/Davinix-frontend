@@ -144,7 +144,7 @@ class _StudioGradientButton extends StatelessWidget {
     opacity: onPressed == null ? .55 : 1,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: AppGradients.cinematic,
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadii.lg),
         boxShadow: const [
           BoxShadow(color: AppColors.primaryGlow, blurRadius: 22),
@@ -196,7 +196,7 @@ class CreatorDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(4),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: AppGradients.cinematic,
+                color: AppColors.surfaceElevated,
               ),
               child: const ClipOval(
                 child: Image(
@@ -529,8 +529,9 @@ class _CreationModeCard extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                gradient: selected ? AppGradients.cinematic : null,
-                color: selected ? null : AppColors.surfaceElevated,
+                color: selected
+                    ? AppColors.primaryDark
+                    : AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(AppRadii.lg),
               ),
               child: Icon(icon, size: 36),
@@ -906,7 +907,9 @@ class _StudioTabs extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                gradient: entry.key == 0 ? AppGradients.cinematic : null,
+                color: entry.key == 0
+                    ? AppColors.primaryDark
+                    : AppColors.surface,
                 border: Border.all(color: AppColors.lavender),
                 borderRadius: BorderRadius.circular(AppRadii.xl),
               ),
