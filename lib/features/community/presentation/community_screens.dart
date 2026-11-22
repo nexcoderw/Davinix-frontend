@@ -297,9 +297,13 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                         width: 64,
                         height: 64,
                         padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: AppGradients.cinematic,
+                          color: AppColors.surfaceElevated,
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 2,
+                          ),
                         ),
                         child: ClipOval(
                           child: avatarUrl == null
@@ -431,7 +435,7 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                 Container(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: AppGradients.cinematic,
+                    color: AppColors.primary,
                   ),
                   child: IconButton(
                     tooltip: 'Send',
@@ -569,7 +573,7 @@ class _InitialAvatar extends StatelessWidget {
   final String name;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
     child: Center(
       child: Text(
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
