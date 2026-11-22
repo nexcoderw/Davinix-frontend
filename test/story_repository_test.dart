@@ -165,8 +165,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Recent Stories'), findsOneWidget);
-    expect(find.text('The Violet Road'), findsNWidgets(2));
+    expect(find.text('Find your next world'), findsOneWidget);
+    expect(find.text('The Violet Road'), findsOneWidget);
+    expect(find.text('Start reading'), findsOneWidget);
     expect(find.textContaining('Movies'), findsNothing);
     expect(find.textContaining('Series'), findsNothing);
   });
