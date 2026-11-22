@@ -154,7 +154,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 child: IconButton(
                   tooltip: 'Close',
-                  onPressed: loading ? null : () => context.go('/onboarding'),
+                  onPressed: loading ? null : () => context.go('/'),
                   color: AppColors.text,
                   iconSize: 34,
                   icon: const Icon(Icons.close_rounded),
