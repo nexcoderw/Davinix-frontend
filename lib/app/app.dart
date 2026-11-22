@@ -4,6 +4,7 @@ import '../core/storage/app_preferences.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_controller.dart';
+import '../features/community/presentation/call_screens.dart';
 
 class DanivixApp extends StatefulWidget {
   const DanivixApp({super.key});
@@ -45,6 +46,12 @@ class _DanivixAppState extends State<DanivixApp> {
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
       routerConfig: appRouter,
+      builder: (context, child) => Stack(
+        children: [
+          child ?? const SizedBox.shrink(),
+          const IncomingCallMonitor(),
+        ],
+      ),
     ),
   );
 }
