@@ -3,6 +3,8 @@ import 'package:danivix/core/network/api_client.dart';
 import 'package:danivix/features/community/data/community_repository.dart';
 import 'package:danivix/features/community/domain/community_models.dart';
 import 'package:danivix/features/community/presentation/community_providers.dart';
+import 'package:danivix/features/community/presentation/reader_hubs.dart';
+import 'package:danivix/features/community/presentation/story_social_screens.dart';
 import 'package:danivix/features/shell/presentation/app_shell.dart';
 import 'package:danivix/features/writing/domain/text_story.dart';
 import 'package:danivix/features/writing/presentation/story_providers.dart';
@@ -51,7 +53,8 @@ void main() {
   test('mobile navigation is reader-only', () {
     expect(AppShell.destinations.map((item) => item.label), [
       'Home',
-      'Messages',
+      'Stories',
+      'Communities',
       'Profile',
     ]);
   });
@@ -83,5 +86,97 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tomorrow'), findsOneWidget);
     expect(find.text('Chapter 2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('stories and communities are first-class reader destinations', (
+    tester,
+  ) async {
+    final conversation = DirectConversation(
+      id: 'conversation',
+      otherMember: const CommunityAuthor(
+        id: 'reader',
+        username: 'mika',
+        displayName: 'Mika',
+      ),
+      updatedAt: DateTime.utc(2026),
+      lastMessage: DirectMessage(
+        id: 'message',
+        sender: const CommunityAuthor(
+          id: 'reader',
+          username: 'mika',
+          displayName: 'Mika',
+        ),
+        content: 'Let us discuss chapter two.',
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          publicStoriesProvider.overrideWith((ref) async => const [story]),
+          conversationsProvider.overrideWith((ref) async => [conversation]),
+        ],
+        child: MaterialApp(theme: AppTheme.dark, home: const StoriesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Stories'), findsOneWidget);
+    expect(find.text('The Letter from Tomorrow'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          publicStoriesProvider.overrideWith((ref) async => const [story]),
+          conversationsProvider.overrideWith((ref) async => [conversation]),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: const CommunitiesScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Communities'), findsOneWidget);
+    expect(find.text('Mika'), findsOneWidget);
+    expect(find.text('Let us discuss chapter two.'), findsOneWidget);
+  });
+
+  testWidgets('conversation uses a focused chat layout', (tester) async {
+    final member = const CommunityAuthor(
+      id: 'reader',
+      username: 'mika',
+      displayName: 'Mika',
+    );
+    final conversation = DirectConversation(
+      id: 'conversation',
+      otherMember: member,
+      updatedAt: DateTime.utc(2026),
+    );
+    final message = DirectMessage(
+      id: 'message',
+      sender: member,
+      content: 'The ending surprised me.',
+      createdAt: DateTime.utc(2026),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          conversationsProvider.overrideWith((ref) async => [conversation]),
+          messagesProvider(
+            'conversation',
+          ).overrideWith((ref) async => [message]),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: const ConversationScreen(conversationId: 'conversation'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mika'), findsWidgets);
+    expect(find.text('The ending surprised me.'), findsOneWidget);
+    expect(find.byTooltip('Voice call'), findsOneWidget);
+    expect(find.byTooltip('Video call'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Write a message…'), findsOneWidget);
   });
 }
