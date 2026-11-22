@@ -114,9 +114,10 @@ void main() {
         publicStoriesProvider.overrideWith((ref) async => [fixtureStory]),
       ]),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('The Story'), findsWidgets);
-    expect(find.text('Recent Stories'), findsOneWidget);
+    expect(find.text('Find your next world'), findsOneWidget);
+    expect(find.text('Start reading'), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
   });
 
@@ -126,11 +127,13 @@ void main() {
         publicStoriesProvider.overrideWith((ref) async => []),
       ]),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
 
     expect(find.text('The first page is waiting'), findsOneWidget);
     expect(
-      find.text('Published community stories will appear here for readers.'),
+      find.text('Published community stories will appear here.'),
       findsOneWidget,
     );
     expect(find.text('Start Writing'), findsNothing);
