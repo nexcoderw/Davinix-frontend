@@ -42,7 +42,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         return restored ? '/' : '/login';
       }
       if (await AppPreferences().hasCompletedOnboarding()) {
-        return '/login';
+        return '/';
       }
     } catch (_) {
       // A storage failure must not trap the user on the splash screen.
