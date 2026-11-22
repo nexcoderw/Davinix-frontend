@@ -11,7 +11,6 @@ import '../../../../core/widgets/app_components.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/domain/community_models.dart';
 import '../../../community/presentation/community_providers.dart';
-import '../../../writing/presentation/story_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -32,157 +31,139 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).user;
+    final profile = ref.watch(myCreatorProfileProvider);
     return CinematicBackground(
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.zero,
           children: [
-            Text('My Profile', style: Theme.of(context).textTheme.displaySmall),
-            const SizedBox(height: AppSpacing.lg),
-            Center(
-              child: Container(
-                width: 170,
-                height: 170,
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppGradients.cinematic,
-                  boxShadow: [
-                    BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primaryDark,
+                    AppColors.surface,
+                    AppColors.background,
                   ],
                 ),
-                child: ClipOval(
-                  child: user?.avatarUrl.isNotEmpty == true
-                      ? Image.network(
-                          user!.avatarUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              _ProfilePlaceholder(name: user.displayName),
-                        )
-                      : _ProfilePlaceholder(name: user?.displayName ?? ''),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(AppRadii.xl),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              user?.displayName ?? 'DANIVIX viewer',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text(
-              user?.email.split('@').first ?? '',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: _ProfileAction(
-                    icon: Icons.menu_book_outlined,
-                    title: 'My Stories',
-                    subtitle: 'Drafts and published work',
-                    onTap: () => context.go('/create'),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(child: DanivixWordmark(compact: true)),
+                      IconButton(
+                        tooltip: 'Notifications',
+                        onPressed: () => context.push('/notifications'),
+                        icon: const Icon(Icons.notifications_none),
+                      ),
+                      IconButton(
+                        tooltip: 'Settings',
+                        onPressed: () => context.push('/settings'),
+                        icon: const Icon(Icons.settings_outlined),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _ProfileAction(
-                    icon: Icons.person_outline,
-                    title: 'Edit Profile',
-                    subtitle: 'Name and biography',
-                    onTap: () => context.push('/profile/edit'),
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(
+                    width: 124,
+                    height: 124,
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: AppGradients.cinematic,
+                      boxShadow: [
+                        BoxShadow(color: AppColors.primaryGlow, blurRadius: 30),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: user?.avatarUrl.isNotEmpty == true
+                          ? Image.network(
+                              user!.avatarUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  _ProfilePlaceholder(name: user.displayName),
+                            )
+                          : _ProfilePlaceholder(name: user?.displayName ?? ''),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _ProfileAction(
-                    icon: Icons.settings_outlined,
-                    title: 'Settings',
-                    subtitle: 'Account and privacy',
-                    onTap: () => context.push('/settings'),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    user?.displayName ?? 'DANIVIX reader',
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Stories I wrote',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ref
-                .watch(storiesProvider)
-                .when(
-                  loading: () =>
-                      const AppLoadingIndicator(label: 'Loading stories'),
-                  error: (_, _) => AppErrorState(
-                    message: 'Your stories could not be loaded.',
-                    onRetry: () => ref.invalidate(storiesProvider),
+                  Text(
+                    user?.email ?? '',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  data: (stories) => stories.isEmpty
-                      ? const AppEmptyState(
-                          title: 'Your first story is waiting',
-                          message: 'Start writing and it will appear here.',
-                        )
-                      : Column(
-                          children: stories
-                              .map(
-                                (story) => Card(
-                                  child: ListTile(
-                                    leading: const Icon(
-                                      Icons.auto_stories_outlined,
-                                    ),
-                                    title: Text(story.title),
-                                    subtitle: Text(
-                                      '${story.chapters.length} chapters · ${story.status}',
-                                    ),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () => context.push(
-                                      '/stories/${story.id}/edit',
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                ),
-            const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(
-              label: 'Manage Public Profile',
-              icon: Icons.person_outline,
-              onPressed: () => context.push('/creator-profile/manage'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            if (user?.role == 'creator' || user?.role == 'administrator') ...[
-              SecondaryButton(
-                label: 'Creator Earnings',
-                onPressed: () => context.push('/creator/earnings'),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/profile/edit'),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit profile'),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            if (user?.role == 'administrator' || user?.role == 'moderator') ...[
-              PrimaryButton(
-                label: 'Administration',
-                icon: Icons.admin_panel_settings_outlined,
-                onPressed: () => context.push('/admin'),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  profile.when(
+                    loading: () =>
+                        const AppLoadingIndicator(label: 'Loading profile'),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (value) => _ProfileStats(profile: value),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'Your DANIVIX',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _AccountTile(
+                    icon: Icons.forum_outlined,
+                    title: 'Messages',
+                    subtitle: 'Conversations with readers and authors',
+                    onTap: () => context.go('/messages'),
+                  ),
+                  _AccountTile(
+                    icon: Icons.notifications_none,
+                    title: 'Notifications',
+                    subtitle: 'Follows, replies and story updates',
+                    onTap: () => context.push('/notifications'),
+                  ),
+                  _AccountTile(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'Subscription',
+                    subtitle: 'Plans and membership',
+                    onTap: () => context.push('/billing/plans'),
+                  ),
+                  _AccountTile(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Payment history',
+                    onTap: () => context.push('/billing/history'),
+                  ),
+                  _AccountTile(
+                    icon: Icons.help_outline,
+                    title: 'Help and support',
+                    onTap: () => context.push('/help'),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  OutlinedButton.icon(
+                    onPressed: loading ? null : logout,
+                    icon: const Icon(Icons.logout),
+                    label: Text(loading ? 'Signing out…' : 'Sign out'),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            SecondaryButton(
-              label: 'Subscription Plans',
-              onPressed: () => context.push('/billing/plans'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SecondaryButton(
-              label: 'Billing History',
-              onPressed: () => context.push('/billing/history'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SecondaryButton(
-              label: loading ? 'Signing out…' : 'Logout',
-              onPressed: loading ? null : logout,
             ),
           ],
         ),
@@ -191,56 +172,73 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-class _ProfileAction extends StatelessWidget {
-  const _ProfileAction({
+class _ProfileStats extends StatelessWidget {
+  const _ProfileStats({required this.profile});
+  final CreatorProfile profile;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          _ProfileStat(value: profile.followingCount, label: 'Following'),
+          const VerticalDivider(),
+          _ProfileStat(value: profile.followerCount, label: 'Followers'),
+          const VerticalDivider(),
+          _ProfileStat(value: profile.publishedStoryCount, label: 'Stories'),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat({required this.value, required this.label});
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        Text('$value', style: Theme.of(context).textTheme.titleLarge),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ),
+  );
+}
+
+class _AccountTile extends StatelessWidget {
+  const _AccountTile({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
+    this.subtitle,
   });
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(AppRadii.lg),
-    child: Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.md,
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: ListTile(
+      minTileHeight: 72,
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+        child: Icon(icon, color: AppColors.lavender),
       ),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: .72),
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.surfaceElevated),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary, width: 2),
-            ),
-            child: Icon(icon, color: AppColors.lavender),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
-      ),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     ),
   );
 }
