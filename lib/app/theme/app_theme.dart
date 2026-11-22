@@ -17,6 +17,10 @@ abstract final class AppColors {
   static const cinematicScrim = Color(0xEE020B18);
   static const posterScrim = Color(0xE611101E);
   static const primaryGlow = Color(0x668B5CF6);
+  static const readerPaper = Color(0xFFF4EFE6);
+  static const readerPaperAlt = Color(0xFFEBE2D4);
+  static const readerInk = Color(0xFF241D2E);
+  static const readerMuted = Color(0xFF6C6073);
 
   static const lightBackground = Color(0xFFFBF8FF);
   static const lightSurface = Color(0xFFF0EAF8);
