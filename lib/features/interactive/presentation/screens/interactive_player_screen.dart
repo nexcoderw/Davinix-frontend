@@ -131,7 +131,7 @@ class _InteractivePlayerScreenState
                   child: Container(
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      gradient: AppGradients.cinematic,
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(AppRadii.xl),
                       border: Border.all(color: AppColors.primary),
                     ),
