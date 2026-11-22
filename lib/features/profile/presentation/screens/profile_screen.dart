@@ -40,15 +40,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primaryDark,
-                    AppColors.surface,
-                    AppColors.background,
-                  ],
-                ),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(AppRadii.xl),
                 ),
@@ -75,12 +67,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     width: 124,
                     height: 124,
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: AppGradients.cinematic,
-                      boxShadow: [
-                        BoxShadow(color: AppColors.primaryGlow, blurRadius: 30),
-                      ],
+                      color: AppColors.surfaceElevated,
+                      border: Border.all(color: AppColors.primary, width: 3),
                     ),
                     child: ClipOval(
                       child: user?.avatarUrl.isNotEmpty == true
@@ -132,7 +122,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     icon: Icons.forum_outlined,
                     title: 'Messages',
                     subtitle: 'Conversations with readers and authors',
-                    onTap: () => context.go('/messages'),
+                    onTap: () => context.go('/community'),
                   ),
                   _AccountTile(
                     icon: Icons.notifications_none,
@@ -391,9 +381,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               width: 180,
               height: 180,
               padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: AppGradients.cinematic,
+                color: AppColors.surfaceElevated,
+                border: Border.all(color: AppColors.primary, width: 3),
               ),
               child: ClipOval(
                 child: avatarBytes != null
@@ -609,7 +600,7 @@ class _ProfilePlaceholder extends StatelessWidget {
   final String name;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: AppGradients.cinematic),
+    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
     child: Center(
       child: Text(
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
