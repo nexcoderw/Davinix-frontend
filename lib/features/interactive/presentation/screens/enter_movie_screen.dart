@@ -28,14 +28,7 @@ class EnterMovieScreen extends ConsumerWidget {
           children: [
             const MovieArtwork(fallbackAsset: 'assets/images/home7.png'),
             const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, AppColors.cinematicScrim],
-                  stops: [0.4, 0.78],
-                ),
-              ),
+              decoration: BoxDecoration(color: Color(0x66000000)),
             ),
             SafeArea(
               child: Padding(
