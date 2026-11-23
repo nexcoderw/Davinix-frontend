@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -138,7 +139,7 @@ class _DiscoveryPrompt extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: .2),
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
-          child: const Icon(Icons.auto_awesome, color: AppColors.lavender),
+          child: const AppIcon(AppIcons.autoAwesome, color: AppColors.lavender),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -159,7 +160,7 @@ class _DiscoveryPrompt extends StatelessWidget {
         IconButton(
           tooltip: 'Browse all stories',
           onPressed: () => context.go('/stories'),
-          icon: const Icon(Icons.arrow_outward_rounded),
+          icon: const AppIcon(AppIcons.arrowOutwardRounded),
         ),
       ],
     ),
@@ -239,7 +240,7 @@ class _StoryHero extends StatelessWidget {
                   onPressed: story == null
                       ? null
                       : () => context.push('/stories/${story!.id}/read'),
-                  icon: const Icon(Icons.menu_book_rounded),
+                  icon: const AppIcon(AppIcons.menuBookRounded),
                   label: Text(story == null ? 'Coming soon' : 'Start reading'),
                 ),
               ],
@@ -265,7 +266,7 @@ class _GenreChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ActionChip(
     onPressed: onTap,
-    avatar: selected ? const Icon(Icons.explore_outlined, size: 18) : null,
+    avatar: selected ? const AppIcon(AppIcons.exploreOutlined, size: 18) : null,
     label: Text(label),
     backgroundColor: selected
         ? AppColors.primary.withValues(alpha: .24)
@@ -363,7 +364,7 @@ class _RecentStoryCard extends StatelessWidget {
             ),
             const Padding(
               padding: EdgeInsets.only(right: AppSpacing.xs),
-              child: Icon(Icons.arrow_forward_ios_rounded, size: 16),
+              child: AppIcon(AppIcons.arrowForwardIosRounded, size: 16),
             ),
           ],
         ),
