@@ -374,7 +374,7 @@ class _StoryIdentity extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: 'serif',
+                  fontFamily: 'Outfit',
                   fontWeight: FontWeight.w800,
                   height: 1.05,
                 ),
@@ -423,7 +423,7 @@ class _ReaderControls extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 40,
+              height: 72,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               decoration: BoxDecoration(
                 color: AppColors.readerPaper,
@@ -433,19 +433,11 @@ class _ReaderControls extends StatelessWidget {
                 ),
               ),
               child: DropdownButtonHideUnderline(
-                child: DropdownButton<int>(
+                child: AppSelectField<int>(
+                  key: ValueKey(chapterIndex),
+                  label: 'Chapter',
                   value: chapterIndex,
-                  isExpanded: true,
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.readerInk,
-                  ),
-                  dropdownColor: AppColors.readerPaper,
-                  style: const TextStyle(
-                    color: AppColors.readerInk,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  icon: Icons.menu_book_outlined,
                   onChanged: (value) {
                     if (value != null) onChapterSelected(value);
                   },
@@ -543,7 +535,7 @@ class _ChapterPage extends StatelessWidget {
                 chapter.title,
                 style: const TextStyle(
                   color: AppColors.readerInk,
-                  fontFamily: 'serif',
+                  fontFamily: 'Outfit',
                   fontSize: 28,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
@@ -613,7 +605,7 @@ class _DropCapBody extends StatelessWidget {
             text: normalized.substring(0, 1),
             style: const TextStyle(
               color: AppColors.primary,
-              fontFamily: 'serif',
+              fontFamily: 'Outfit',
               fontSize: 52,
               height: .75,
               fontWeight: FontWeight.w800,
@@ -623,7 +615,7 @@ class _DropCapBody extends StatelessWidget {
             text: normalized.substring(1),
             style: const TextStyle(
               color: AppColors.readerInk,
-              fontFamily: 'serif',
+              fontFamily: 'Outfit',
               fontSize: 16,
               height: 1.75,
             ),
@@ -758,8 +750,8 @@ class StoryEditorScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Story Editor'),
+    appBar: AppTopBar(
+      title: 'Story Editor',
       actions: [
         IconButton(
           tooltip: 'Back to stories',
