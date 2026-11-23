@@ -117,9 +117,7 @@ abstract final class AppTheme {
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        shape: const StadiumBorder(),
       ),
     ),
     scaffoldBackgroundColor: AppColors.background,
@@ -168,10 +166,12 @@ abstract final class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.text,
         disabledBackgroundColor: AppColors.disabled,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
+        textStyle: const TextStyle(
+          fontFamily: 'Outfit',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
         ),
+        shape: const StadiumBorder(),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -179,9 +179,7 @@ abstract final class AppTheme {
         minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
         foregroundColor: AppColors.lavender,
         side: const BorderSide(color: AppColors.primary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        shape: const StadiumBorder(),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -269,10 +267,12 @@ abstract final class AppTheme {
         foregroundColor: Colors.white,
         disabledBackgroundColor: const Color(0xFFD8D3E2),
         disabledForegroundColor: AppColors.lightTextSecondary,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
+        textStyle: const TextStyle(
+          fontFamily: 'Outfit',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
         ),
+        shape: const StadiumBorder(),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -280,9 +280,7 @@ abstract final class AppTheme {
         minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
         foregroundColor: AppColors.lightPrimary,
         side: const BorderSide(color: AppColors.lightPrimary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        shape: const StadiumBorder(),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
