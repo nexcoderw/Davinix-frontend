@@ -15,25 +15,17 @@ class OnboardingPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              constraints.maxHeight > 400
+                  ? constraints.maxHeight * .38
+                  : AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadii.xl),
-                  child: SizedBox(
-                    height: constraints.maxHeight * .44,
-                    child: Image.asset(
-                      index == 0
-                          ? 'assets/images/introduction1.png'
-                          : 'assets/images/introduction2.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      excludeFromSemantics: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
                 AppReveal(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +33,7 @@ class OnboardingPage extends StatelessWidget {
                       Text(
                         index == 0 ? 'YOUR NEXT CHAPTER' : 'READ TOGETHER',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: AppColors.onArtwork,
                           letterSpacing: 1,
                         ),
                       ),
@@ -51,6 +43,7 @@ class OnboardingPage extends StatelessWidget {
                             ? 'Stories\nWithout Limits'
                             : 'Originals.\nCreators. You.',
                         style: theme.textTheme.displaySmall?.copyWith(
+                          color: AppColors.onArtwork,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -59,7 +52,9 @@ class OnboardingPage extends StatelessWidget {
                         index == 0
                             ? 'Find an original story. Open a chapter and read at your own pace.'
                             : 'Meet the readers on your chapter. Share a thought, follow an author, or start a conversation.',
-                        style: theme.textTheme.bodyLarge,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: AppColors.onArtwork,
+                        ),
                       ),
                     ],
                   ),
@@ -79,8 +74,8 @@ class OnboardingPage extends StatelessWidget {
                         margin: const EdgeInsets.only(right: AppSpacing.xs),
                         decoration: BoxDecoration(
                           color: step == index
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant,
+                              ? AppColors.onArtwork
+                              : AppColors.onArtwork.withValues(alpha: .35),
                           borderRadius: BorderRadius.circular(AppRadii.xl),
                         ),
                       ),
