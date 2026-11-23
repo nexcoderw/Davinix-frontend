@@ -386,6 +386,7 @@ class _FeaturedCommunityStory extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: AppColors.onArtwork,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
