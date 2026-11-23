@@ -163,11 +163,26 @@ void main() {
         createdAt: DateTime.utc(2026),
       ),
     );
+    const communityMember = CreatorProfile(
+      id: 'reader-profile',
+      userId: 'reader',
+      displayName: 'Mika',
+      username: 'mika',
+      biography: 'Mystery reader',
+      followerCount: 4,
+      followingCount: 2,
+      publishedStoryCount: 1,
+      isFollowing: false,
+      isVerified: true,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           publicStoriesProvider.overrideWith((ref) async => const [story]),
           conversationsProvider.overrideWith((ref) async => [conversation]),
+          creatorsProvider(
+            '',
+          ).overrideWith((ref) async => const [communityMember]),
         ],
         child: MaterialApp(theme: AppTheme.dark, home: const StoriesScreen()),
       ),
@@ -181,6 +196,9 @@ void main() {
         overrides: [
           publicStoriesProvider.overrideWith((ref) async => const [story]),
           conversationsProvider.overrideWith((ref) async => [conversation]),
+          creatorsProvider(
+            '',
+          ).overrideWith((ref) async => const [communityMember]),
         ],
         child: MaterialApp(
           theme: AppTheme.dark,
@@ -189,9 +207,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Communities'), findsOneWidget);
+    expect(find.text('For You'), findsOneWidget);
+    expect(find.text('Members'), findsOneWidget);
+    expect(find.text('FEATURED STORY'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Members to Follow'), findsOneWidget);
     expect(find.text('Mika'), findsOneWidget);
-    expect(find.text('Let us discuss chapter two.'), findsOneWidget);
   });
 
   testWidgets('conversation uses a focused chat layout', (tester) async {
