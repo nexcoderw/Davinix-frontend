@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -128,8 +129,8 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
                         label: entry.$2.text,
                         selected: entry.$1 == 0,
                         icon: entry.$1.isEven
-                            ? Icons.handshake_outlined
-                            : Icons.visibility_off_outlined,
+                            ? AppIcons.handshakeOutlined
+                            : AppIcons.visibilityOffOutlined,
                         onPressed: _submitting
                             ? null
                             : () => _submit(decision.id, entry.$2.id),
@@ -165,13 +166,13 @@ class _ChoiceButton extends StatelessWidget {
   });
   final String label;
   final bool selected;
-  final IconData icon;
+  final AppIconData icon;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: onPressed,
-    icon: Icon(icon, size: 32),
+    icon: AppIcon(icon, size: 32),
     label: Align(
       alignment: Alignment.centerLeft,
       child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
