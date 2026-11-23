@@ -1,4 +1,6 @@
 import 'package:danivix/app/theme/app_theme.dart';
+import 'dart:ui' show PointerDeviceKind;
+import 'package:danivix/app/router/app_router.dart';
 import 'package:danivix/core/widgets/navigation/app_bottom_navigation.dart';
 import 'package:danivix/features/shell/presentation/app_shell.dart';
 import 'package:flutter/material.dart';
@@ -35,10 +37,13 @@ void main() {
       Rect region(int index) =>
           tester.getRect(find.byKey(ValueKey('dock-hit-$index')));
       final homeWidth = region(0).width;
-      await tester.tap(
-        find.descendant(
-          of: find.byTooltip('Communities'),
-          matching: find.byType(AppIcon),
+      // Visual children ignore pointers; the full tab handles this coordinate.
+      await tester.tapAt(
+        tester.getCenter(
+          find.descendant(
+            of: find.byTooltip('Communities'),
+            matching: find.byType(AppIcon),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -63,6 +68,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final router = GoRouter(
+      redirect: (context, state) => resolveAuthRedirect(
+        path: state.uri.path,
+        readSession: () async => throw Exception('Storage unavailable'),
+      ),
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => AppShell(
@@ -91,19 +100,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final entry in {
-      'Stories': '/stories',
-      'Communities': '/community',
-      'Home': '/',
-    }.entries) {
-      final icon = find.descendant(
-        of: find.byTooltip(entry.key),
-        matching: find.byType(AppIcon),
-      );
-      await tester.tap(icon);
-      await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, entry.value);
-      expect(find.text('Page ${entry.value}'), findsOneWidget);
+    for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+      for (final entry in {
+        'Stories': '/stories',
+        'Communities': '/community',
+        'Home': '/',
+      }.entries) {
+        final icon = find.descendant(
+          of: find.byTooltip(entry.key),
+          matching: find.byType(AppIcon),
+        );
+        await tester.tapAt(tester.getCenter(icon), kind: kind);
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, entry.value);
+        expect(find.text('Page ${entry.value}'), findsOneWidget);
+      }
     }
   });
   testWidgets('bookmark travels to the selected destination', (tester) async {
