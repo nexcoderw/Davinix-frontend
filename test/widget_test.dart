@@ -31,7 +31,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.image(const AssetImage('assets/images/d_logo.png')),
+      find.image(const AssetImage('assets/images/logo.png')),
       findsOneWidget,
     );
     await tester.pump(const Duration(seconds: 1));
