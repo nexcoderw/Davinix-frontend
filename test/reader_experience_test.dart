@@ -132,7 +132,7 @@ void main() {
     );
     expect(find.text('Meet readers'), findsOneWidget);
     expect(find.text('DANIVIX'), findsWidgets);
-    expect(find.byType(DropdownButton<int>), findsOneWidget);
+    expect(find.byType(AppSelectField<int>), findsOneWidget);
 
     final pageView = tester.widget<PageView>(find.byType(PageView));
     pageView.controller!.jumpToPage(1);
