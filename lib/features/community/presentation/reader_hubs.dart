@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/navigation/brand_top_bar.dart';
 import '../../../core/widgets/motion/app_reveal.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../../writing/domain/text_story.dart';
@@ -219,30 +220,11 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
 class _CommunityHeader extends StatelessWidget {
   const _CommunityHeader({required this.authenticated});
   final bool authenticated;
-
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 34),
-      const SizedBox(width: AppSpacing.xxs),
-      const Expanded(child: DanivixWordmark(compact: true)),
-      IconButton.filledTonal(
-        tooltip: authenticated ? 'Notifications' : 'Sign in',
-        onPressed: () =>
-            context.push(authenticated ? '/notifications' : '/login'),
-        icon: Icon(
-          authenticated
-              ? Icons.notifications_none_rounded
-              : Icons.login_rounded,
-        ),
-      ),
-      const SizedBox(width: AppSpacing.xs),
-      IconButton.filledTonal(
-        tooltip: authenticated ? 'Open profile' : 'Create account',
-        onPressed: () => context.push(authenticated ? '/profile' : '/signup'),
-        icon: const Icon(Icons.person_outline_rounded),
-      ),
-    ],
+  Widget build(BuildContext context) => BrandTopBar(
+    signedIn: authenticated,
+    onHome: () => context.go('/'),
+    onAction: () => context.push(authenticated ? '/profile' : '/login'),
   );
 }
 
