@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +49,7 @@ class _MovieDetail extends ConsumerWidget {
         leading: IconButton(
           tooltip: 'Close',
           onPressed: () => context.pop(),
-          icon: const Icon(Icons.close_rounded),
+          icon: const AppIcon(AppIcons.closeRounded),
         ),
         actions: [
           IconButton(
@@ -56,7 +57,7 @@ class _MovieDetail extends ConsumerWidget {
             onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Casting is not available yet.')),
             ),
-            icon: const Icon(Icons.cast_rounded),
+            icon: const AppIcon(AppIcons.castRounded),
           ),
         ],
         flexibleSpace: FlexibleSpaceBar(
@@ -105,7 +106,7 @@ class _MovieDetail extends ConsumerWidget {
                 Expanded(
                   child: PrimaryButton(
                     label: movie.isPlayable ? 'Play' : 'Processing',
-                    icon: Icons.play_arrow_rounded,
+                    icon: AppIcons.playArrowRounded,
                     onPressed: movie.isPlayable
                         ? () => context.push('/movies/${movie.id}/play')
                         : null,
@@ -148,11 +149,11 @@ class _MovieDetail extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const CircleAvatar(
-                  child: Icon(Icons.movie_creation_outlined),
+                  child: AppIcon(AppIcons.movieCreationOutlined),
                 ),
                 title: Text(movie.creatorName ?? 'DANIVIX creator'),
                 subtitle: const Text('View creator profile'),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const AppIcon(AppIcons.chevronRightRounded),
                 onTap: () =>
                     context.push('/creators/${movie.creatorProfileId}'),
               ),
@@ -167,7 +168,7 @@ class _MovieDetail extends ConsumerWidget {
                       style: Theme.of(context).textTheme.displaySmall,
                     ),
                   ),
-                  const Icon(Icons.format_list_bulleted_rounded),
+                  const AppIcon(AppIcons.formatListBulletedRounded),
                 ],
               ),
               Text(
@@ -209,7 +210,7 @@ class _MovieActions extends ConsumerWidget {
     mainAxisAlignment: MainAxisAlignment.spaceAround,
     children: [
       _ActionItem(
-        icon: Icons.add_circle_outline_rounded,
+        icon: AppIcons.addCircleOutlineRounded,
         label: 'My List',
         onPressed: () async {
           try {
@@ -232,17 +233,17 @@ class _MovieActions extends ConsumerWidget {
         },
       ),
       _ActionItem(
-        icon: Icons.thumb_up_alt_outlined,
+        icon: AppIcons.thumbUpAltOutlined,
         label: 'Rate',
         onPressed: () => context.push('/movies/${movie.id}/reviews'),
       ),
       _ActionItem(
-        icon: Icons.forum_outlined,
+        icon: AppIcons.forumOutlined,
         label: 'Comments',
         onPressed: () => context.push('/movies/${movie.id}/comments'),
       ),
       _ActionItem(
-        icon: Icons.download_outlined,
+        icon: AppIcons.downloadOutlined,
         label: 'Download',
         onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Offline downloads are not available.')),
@@ -258,13 +259,13 @@ class _ActionItem extends StatelessWidget {
     required this.label,
     required this.onPressed,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      IconButton(iconSize: 32, onPressed: onPressed, icon: Icon(icon)),
+      IconButton(iconSize: 32, onPressed: onPressed, icon: AppIcon(icon)),
       Text(label, style: const TextStyle(color: AppColors.lavender)),
     ],
   );
@@ -361,7 +362,7 @@ class _EpisodeRow extends StatelessWidget {
         IconButton(
           tooltip: 'Downloads unavailable',
           onPressed: null,
-          icon: const Icon(Icons.download_outlined),
+          icon: const AppIcon(AppIcons.downloadOutlined),
         ),
       ],
     ),
