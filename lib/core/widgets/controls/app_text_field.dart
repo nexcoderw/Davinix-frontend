@@ -38,6 +38,9 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) => TextFormField(
+    style: Theme.of(
+      context,
+    ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
     controller: widget.controller,
     minLines: widget.obscureText ? 1 : widget.minLines,
     maxLines: widget.obscureText ? 1 : widget.maxLines,
