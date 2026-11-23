@@ -28,9 +28,11 @@ import '../../features/writing/presentation/story_screens.dart';
 final appRouter = GoRouter(
   initialLocation: '/splash',
   redirect: (context, state) async {
-    final path = state.uri.path;
-    final refresh = await const TokenStorage(FlutterSecureStorage()).refresh();
-    return authRedirect(path: path, authenticated: refresh != null);
+    return resolveAuthRedirect(
+      path: state.uri.path,
+      readSession: () async =>
+          await const TokenStorage(FlutterSecureStorage()).refresh() != null,
+    );
   },
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
@@ -236,6 +238,10 @@ String? authRedirect({required String path, required bool authenticated}) {
   }
   if (authenticated) return null;
 
+  return isPublicRoute(path) ? null : '/login';
+}
+
+bool isPublicRoute(String path) {
   const publicRoutes = {
     '/',
     '/splash',
@@ -246,7 +252,21 @@ String? authRedirect({required String path, required bool authenticated}) {
   };
   final publicStory = path.startsWith('/stories/') && path.endsWith('/read');
   final publicCreator = path.startsWith('/creators/');
-  return publicRoutes.contains(path) || publicStory || publicCreator
-      ? null
-      : '/login';
+  return publicRoutes.contains(path) || publicStory || publicCreator;
+}
+
+/// Public reading must not wait for browser or native credential storage.
+Future<String?> resolveAuthRedirect({
+  required String path,
+  required Future<bool> Function() readSession,
+}) async {
+  if (isPublicRoute(path)) return null;
+  bool authenticated;
+  try {
+    authenticated = await readSession();
+  } on Exception {
+    // A storage failure must still deny private routes and allow sign-in.
+    authenticated = false;
+  }
+  return authRedirect(path: path, authenticated: authenticated);
 }
