@@ -71,6 +71,14 @@ abstract final class AppMotion {
   static const ambient = Duration(milliseconds: 1600);
 }
 
+abstract final class AppNavigation {
+  static const height = 80.0;
+  static const iconSlot = 44.0;
+  static const bookmarkWidth = 44.0;
+  static const bookmarkHeight = 40.0;
+  static const widthFraction = .7;
+}
+
 abstract final class AppTheme {
   static TextTheme _textTheme({
     required Color text,
