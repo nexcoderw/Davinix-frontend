@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/motion/app_reveal.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../../writing/domain/text_story.dart';
 import '../../writing/presentation/story_providers.dart';
@@ -117,29 +118,19 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
             children: [
               _CommunityHeader(authenticated: authenticated),
               const SizedBox(height: AppSpacing.md),
-              TextField(
+              AppTextField(
                 controller: search,
+                label: 'Search members',
+                hint: 'Search writers and readers…',
+                icon: Icons.search,
                 textInputAction: TextInputAction.search,
-                onSubmitted: (_) => submitSearch(),
-                decoration: InputDecoration(
-                  hintText: 'Search writers and readers…',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: search.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          onPressed: () {
-                            search.clear();
-                            setState(() => query = '');
-                          },
-                          icon: const Icon(Icons.close),
-                        ),
-                ),
+                onFieldSubmitted: (_) => submitSearch(),
               ),
               const SizedBox(height: AppSpacing.xs),
-              FilledButton(
+              PrimaryButton(
                 onPressed: submitSearch,
-                child: const Text('Search'),
+                label: 'Search',
+                icon: Icons.search,
               ),
               const SizedBox(height: AppSpacing.lg),
               _CommunityTabs(
@@ -161,7 +152,9 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
                           title: 'No featured story yet',
                           message: 'Published stories will appear here.',
                         )
-                      : _FeaturedCommunityStory(story: items.first),
+                      : AppReveal(
+                          child: _FeaturedCommunityStory(story: items.first),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 members.when(
@@ -320,108 +313,101 @@ class _FeaturedCommunityStory extends StatelessWidget {
   final TextStory story;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'FEATURED STORY',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.lavender,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.push('/stories/${story.id}/read'),
-                child: const Text('Read story'),
-              ),
-            ],
-          ),
-          Text(
-            story.synopsis,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          InkWell(
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            onTap: () => context.push('/stories/${story.id}/read'),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.md),
-              child: SizedBox(
-                height: 180,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    story.coverUrl.isEmpty
-                        ? const ColoredBox(
-                            color: AppColors.surfaceElevated,
-                            child: Icon(
-                              Icons.auto_stories,
-                              color: AppColors.lavender,
-                              size: 52,
-                            ),
-                          )
-                        : Image.network(
-                            story.coverUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const ColoredBox(
-                              color: AppColors.surfaceElevated,
-                              child: Icon(Icons.auto_stories),
-                            ),
-                          ),
-                    const Align(
-                      alignment: Alignment.bottomCenter,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 76,
-                        child: ColoredBox(color: Color(0xB311101E)),
-                      ),
-                    ),
-                    Positioned(
-                      left: AppSpacing.sm,
-                      right: AppSpacing.sm,
-                      bottom: AppSpacing.sm,
-                      child: Text(
-                        story.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
+  Widget build(BuildContext context) => AppCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'FEATURED STORY',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.lavender,
+                  letterSpacing: 1.5,
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  story.genreName,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+            TextButton(
+              onPressed: () => context.push('/stories/${story.id}/read'),
+              child: const Text('Read story'),
+            ),
+          ],
+        ),
+        Text(
+          story.synopsis,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          onTap: () => context.push('/stories/${story.id}/read'),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            child: SizedBox(
+              height: 180,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  story.coverUrl.isEmpty
+                      ? const ColoredBox(
+                          color: AppColors.surfaceElevated,
+                          child: Icon(
+                            Icons.auto_stories,
+                            color: AppColors.lavender,
+                            size: 52,
+                          ),
+                        )
+                      : Image.network(
+                          story.coverUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: AppColors.surfaceElevated,
+                            child: Icon(Icons.auto_stories),
+                          ),
+                        ),
+                  const Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 76,
+                      child: ColoredBox(color: Color(0xB311101E)),
+                    ),
+                  ),
+                  Positioned(
+                    left: AppSpacing.sm,
+                    right: AppSpacing.sm,
+                    bottom: AppSpacing.sm,
+                    child: Text(
+                      story.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                story.ownerName,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                story.genreName,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+            Text(story.ownerName, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ],
     ),
   );
 }
