@@ -1,5 +1,6 @@
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
+import '../../../app/theme/app_theme.dart';
 
 /// A form-compatible select with the same decoration as text inputs.
 class AppSelectField<T> extends StatelessWidget {
@@ -25,14 +26,18 @@ class AppSelectField<T> extends StatelessWidget {
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
     initialValue: value,
-    icon: const AppIcon(AppIcons.unfoldMoreRounded, size: 18),
+    icon: const AppIcon(AppIcons.unfoldMoreRounded, size: AppSizes.inputIcon),
     items: items,
     isExpanded: true,
     onChanged: onChanged,
     validator: validator,
     decoration: InputDecoration(
       labelText: label,
-      prefixIcon: AppIcon(icon, size: 18),
+      prefixIcon: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AppIcon(icon, size: AppSizes.inputIcon),
+      ),
     ),
   );
 }
