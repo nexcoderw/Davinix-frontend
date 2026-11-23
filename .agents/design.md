@@ -64,6 +64,11 @@ headings, a constrained form width, keyboard scrolling, and consistent spacing.
   larger text. Keep animation finite and respect reduced motion. Guests see
   Home, Stories, and Communities; Profile appears only
   after sign-in, including in the reader and wide-screen navigation rail.
+  Expanded dock tabs measure the active label using the rendered Outfit style
+  and text scale. Do not reserve the longest label's width for every selection.
+  Decorative overlap must not overlap tap regions; painting and highlights
+  ignore pointer events. Keep inactive targets at least 48 pixels wide, with
+  ellipsis only when the available screen width cannot fit the full label.
 - `core/widgets/cards/`: reusable card surfaces; feature card content stays in
   the feature's `presentation/widgets/` directory.
 - `core/widgets/motion/`: short transitions that honor reduced motion.
