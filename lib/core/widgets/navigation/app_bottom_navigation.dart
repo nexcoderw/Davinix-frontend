@@ -241,7 +241,7 @@ class _DanivixNavigationBarState extends State<DanivixNavigationBar>
             ),
         ];
 
-      // Row 2: the selected item grows into a label pill, others overlap.
+      // The selected label pill and inactive circles have visible gutters.
       case DockStyle.expanded:
         final lefts = <double>[];
         final widths = <double>[];
@@ -250,7 +250,7 @@ class _DanivixNavigationBarState extends State<DanivixNavigationBar>
           final w = i == sel ? m.circle + m.room : m.circle;
           lefts.add(x);
           widths.add(w);
-          x += w - AppNavigation.overlap;
+          x += w + AppNavigation.gap;
         }
         Widget animated(int i, Widget child, {bool hitRegion = false}) =>
             AnimatedPositioned(
@@ -261,9 +261,7 @@ class _DanivixNavigationBarState extends State<DanivixNavigationBar>
               curve: curve,
               left: lefts[i],
               top: pad,
-              width:
-                  widths[i] -
-                  (hitRegion && i < count - 1 ? AppNavigation.overlap : 0),
+              width: widths[i],
               height: m.circle,
               child: child,
             );
@@ -328,10 +326,10 @@ _Metrics _measure(
   }
 
   if (style == DockStyle.expanded) {
-    double base(double c) => pad * 2 + c * n - AppNavigation.overlap * (n - 1);
+    double base(double c) => pad * 2 + c * n + AppNavigation.gap * (n - 1);
     var c = circle;
-    final minimumCircle = AppSizes.minTouchTarget + AppNavigation.overlap;
-    final wanted = labelWidth + AppNavigation.overlap + AppSpacing.md;
+    final minimumCircle = AppSizes.minTouchTarget;
+    final wanted = labelWidth + AppSpacing.md;
     while (base(c) + wanted > available && c > minimumCircle) {
       c -= 2;
     }
