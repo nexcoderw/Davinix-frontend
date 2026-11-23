@@ -11,6 +11,10 @@ final communityRepositoryProvider = Provider<CommunityRepository>(
 final creatorProfileProvider = FutureProvider.family<CreatorProfile, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).creator(id),
 );
+final creatorsProvider = FutureProvider.family<List<CreatorProfile>, String>(
+  (ref, search) =>
+      ref.watch(communityRepositoryProvider).creators(search: search),
+);
 final myCreatorProfileProvider = FutureProvider<CreatorProfile>(
   (ref) => ref.watch(communityRepositoryProvider).myCreatorProfile(),
 );
