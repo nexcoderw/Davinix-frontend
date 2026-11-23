@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -135,7 +136,7 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
               TextButton.icon(
                 onPressed: () =>
                     requireAuthentication(context, ref, action: 'like stories'),
-                icon: const Icon(Icons.favorite_border),
+                icon: const AppIcon(AppIcons.favoriteBorder),
                 label: const Text('Like'),
               )
             else
@@ -144,8 +145,8 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
                 error: (_, _) => const Text('Likes are unavailable.'),
                 data: (value) => TextButton.icon(
                   onPressed: () => toggleLike(value),
-                  icon: Icon(
-                    value.liked ? Icons.favorite : Icons.favorite_border,
+                  icon: AppIcon(
+                    value.liked ? AppIcons.favorite : AppIcons.favoriteBorder,
                   ),
                   label: Text(
                     '${value.count} ${value.count == 1 ? 'like' : 'likes'}',
@@ -158,24 +159,24 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
                 error: (_, _) => const SizedBox.shrink(),
                 data: (profile) => TextButton.icon(
                   onPressed: () => toggleFollow(profile),
-                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  icon: const AppIcon(AppIcons.personAddAlt1Outlined),
                   label: Text(profile.isFollowing ? 'Following' : 'Follow'),
                 ),
               ),
             TextButton.icon(
               onPressed: focusComment,
-              icon: const Icon(Icons.chat_bubble_outline),
+              icon: const AppIcon(AppIcons.chatBubbleOutline),
               label: const Text('Comment'),
             ),
             if (!isOwnStory && widget.ownerUserId != null)
               TextButton.icon(
                 onPressed: messageAuthor,
-                icon: const Icon(Icons.mail_outline),
+                icon: const AppIcon(AppIcons.mailOutline),
                 label: const Text('Message'),
               ),
             TextButton.icon(
               onPressed: shareStory,
-              icon: const Icon(Icons.share_outlined),
+              icon: const AppIcon(AppIcons.shareOutlined),
               label: const Text('Share'),
             ),
           ],
@@ -202,7 +203,7 @@ class _StoryEngagementState extends ConsumerState<StoryEngagement> {
             IconButton(
               tooltip: 'Post comment',
               onPressed: sending ? null : comment,
-              icon: const Icon(Icons.send_outlined),
+              icon: const AppIcon(AppIcons.sendOutlined),
             ),
           ],
         ),
@@ -413,7 +414,9 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
                                         Navigator.pop(context);
                                         startCall(reader, 'voice');
                                       },
-                                      icon: const Icon(Icons.call_outlined),
+                                      icon: const AppIcon(
+                                        AppIcons.callOutlined,
+                                      ),
                                     ),
                                     IconButton(
                                       tooltip: 'Video call',
@@ -421,7 +424,9 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
                                         Navigator.pop(context);
                                         startCall(reader, 'video');
                                       },
-                                      icon: const Icon(Icons.videocam_outlined),
+                                      icon: const AppIcon(
+                                        AppIcons.videocamOutlined,
+                                      ),
                                     ),
                                     IconButton(
                                       tooltip: 'Message',
@@ -429,7 +434,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
                                         Navigator.pop(context);
                                         message(reader);
                                       },
-                                      icon: const Icon(Icons.mail_outline),
+                                      icon: const AppIcon(AppIcons.mailOutline),
                                     ),
                                   ],
                                 )
@@ -462,7 +467,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
   Widget build(BuildContext context) {
     if (ref.watch(authControllerProvider).user == null) {
       return ActionChip(
-        avatar: const Icon(Icons.people_outline, size: 18),
+        avatar: const AppIcon(AppIcons.peopleOutline, size: 18),
         label: const Text('Meet readers'),
         onPressed: () => requireAuthentication(
           context,
@@ -479,7 +484,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
               dimension: 14,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.people_outline, size: 18),
+          : const AppIcon(AppIcons.peopleOutline, size: 18),
       label: Text(
         loading
             ? 'Checking readers…'
@@ -538,7 +543,7 @@ class MessagesScreen extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          trailing: const Icon(Icons.chevron_right),
+                          trailing: const AppIcon(AppIcons.chevronRight),
                           onTap: () => context.push('/messages/${item.id}'),
                         ),
                       ),
@@ -664,12 +669,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             IconButton(
               tooltip: 'Voice call',
               onPressed: () => startCall(conversation, 'voice'),
-              icon: const Icon(Icons.call_outlined),
+              icon: const AppIcon(AppIcons.callOutlined),
             ),
             IconButton(
               tooltip: 'Video call',
               onPressed: () => startCall(conversation, 'video'),
-              icon: const Icon(Icons.videocam_outlined),
+              icon: const AppIcon(AppIcons.videocamOutlined),
             ),
           ],
         ],
@@ -744,7 +749,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             : IconButton(
                                 tooltip: 'Clear message',
                                 onPressed: composer.clear,
-                                icon: const Icon(Icons.close, size: 18),
+                                icon: const AppIcon(AppIcons.close, size: 18),
                               ),
                       ),
                       onSubmitted: (_) => send(),
@@ -759,7 +764,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.arrow_upward),
+                        : const AppIcon(AppIcons.arrowUpward),
                   ),
                 ],
               ),
