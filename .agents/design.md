@@ -69,6 +69,10 @@ headings, a constrained form width, keyboard scrolling, and consistent spacing.
   Decorative overlap must not overlap tap regions; painting and highlights
   ignore pointer events. Keep inactive targets at least 48 pixels wide, with
   ellipsis only when the available screen width cannot fit the full label.
+  Use focusable Flutter tap controls for the full destination region; visual
+  SVGs and animations must not receive pointer events. Public tab routing must
+  not wait for credential storage; private routes must still deny access when
+  credential storage is unavailable.
 - `core/widgets/cards/`: reusable card surfaces; feature card content stays in
   the feature's `presentation/widgets/` directory.
 - `core/widgets/motion/`: short transitions that honor reduced motion.
