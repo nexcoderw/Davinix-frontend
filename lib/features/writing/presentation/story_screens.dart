@@ -161,7 +161,9 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
         const destinations = ['/', '/stories', '/community', '/profile'];
         context.go(destinations[index]);
       },
-      destinations: AppShell.destinations,
+      destinations: ref.watch(authControllerProvider).user == null
+          ? AppShell.destinations.take(3).toList()
+          : AppShell.destinations,
     ),
   );
 }
