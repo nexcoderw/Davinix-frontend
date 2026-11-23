@@ -45,6 +45,7 @@ dependencies:
   video_player: ^2.11.1
   flutter_webrtc: ^1.6.3
   share_plus: ^12.0.2
+  hugeicons: 4.4.0
 
 # Xcode 14.1 ships Swift 5.7, while newer AVFoundation implementations use
 # Swift 5.9 expressions. Keep this compatible with the Monterey iOS toolchain.
