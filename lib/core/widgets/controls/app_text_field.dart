@@ -64,13 +64,18 @@ class _AppTextFieldState extends State<AppTextField> {
         horizontal: AppSpacing.lg,
         vertical: 22,
       ),
-      prefixIcon: AppIcon(
-        widget.obscureText ? AppIcons.lockOutline : widget.icon,
-        size: AppSizes.inputIcon,
+      prefixIcon: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AppIcon(
+          widget.obscureText ? AppIcons.lockOutline : widget.icon,
+          size: AppSizes.inputIcon,
+        ),
       ),
       hintText: widget.hint,
       suffixIcon: widget.obscureText
           ? IconButton(
+              iconSize: AppSizes.inputIcon,
               tooltip: _obscured ? 'Show password' : 'Hide password',
               onPressed: widget.enabled
                   ? () => setState(() => _obscured = !_obscured)
