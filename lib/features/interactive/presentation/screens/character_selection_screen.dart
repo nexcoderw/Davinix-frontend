@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -166,7 +167,7 @@ class _CharacterCard extends StatelessWidget {
             const Positioned(
               top: AppSpacing.sm,
               right: AppSpacing.sm,
-              child: Icon(Icons.check_circle, color: AppColors.primary),
+              child: AppIcon(AppIcons.checkCircle, color: AppColors.primary),
             ),
         ],
       ),
