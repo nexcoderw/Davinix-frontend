@@ -38,7 +38,8 @@ All application icons use the free Hugeicons stroke-rounded library through
 `core/widgets/icons/app_icon.dart` and the semantic `AppIcons` catalog. Do not
 introduce Material/Cupertino glyphs, text characters as icons, or runtime SVG
 downloads. Keep icon color and disabled opacity inherited from IconTheme.
-Use 18-pixel input icons within at least 48-pixel interactive targets.
+Use 16-pixel input icons within at least 48-pixel interactive targets. Center
+prefix artwork inside its slot so minimum slot constraints do not stretch it.
 Single-line inputs use a full pill border and a minimum 64-pixel field height;
 validation messages may expand the form rather than clipping text.
 Login, signup, forgot-password, and password-reset screens share
