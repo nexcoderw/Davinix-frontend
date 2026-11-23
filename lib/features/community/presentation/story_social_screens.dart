@@ -822,14 +822,19 @@ class _MessageBubble extends StatelessWidget {
                   ),
                 ),
               ),
-            Text(message.content, style: Theme.of(context).textTheme.bodyLarge),
+            Text(
+              message.content,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: own ? AppColors.onArtwork : AppColors.text,
+              ),
+            ),
             const SizedBox(height: AppSpacing.xxs),
             Align(
               alignment: Alignment.centerRight,
               child: Text(
                 time,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: own ? AppColors.onArtwork : AppColors.textSecondary,
                 ),
               ),
             ),
