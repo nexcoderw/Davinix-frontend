@@ -218,11 +218,13 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
   }
 }
 
-class _CommunityHeader extends StatelessWidget {
+class _CommunityHeader extends ConsumerWidget {
   const _CommunityHeader({required this.authenticated});
   final bool authenticated;
   @override
-  Widget build(BuildContext context) => BrandTopBar(
+  Widget build(BuildContext context, WidgetRef ref) => BrandTopBar(
+    avatarUrl: ref.watch(authControllerProvider).user?.avatarUrl ?? '',
+    displayName: ref.watch(authControllerProvider).user?.displayName ?? '',
     signedIn: authenticated,
     onHome: () => context.go('/'),
     onAction: () => context.push(authenticated ? '/profile' : '/login'),
