@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -46,7 +47,7 @@ class _CommunityScaffold extends StatelessWidget {
                     onPressed: () => Navigator.of(context).canPop()
                         ? Navigator.of(context).pop()
                         : context.go('/'),
-                    icon: const Icon(Icons.close),
+                    icon: const AppIcon(AppIcons.close),
                   ),
                 ],
               ),
@@ -75,7 +76,7 @@ class CreatorProfileScreen extends ConsumerWidget {
               .reportProfile(profileId, report);
         }
       },
-      icon: const Icon(Icons.flag_outlined),
+      icon: const AppIcon(AppIcons.flagOutlined),
     ),
     child: ref
         .watch(creatorProfileProvider(profileId))
@@ -175,15 +176,17 @@ class CreatorProfileScreen extends ConsumerWidget {
                                 .map(
                                   (story) => Card(
                                     child: ListTile(
-                                      leading: const Icon(
-                                        Icons.menu_book_outlined,
+                                      leading: const AppIcon(
+                                        AppIcons.menuBookOutlined,
                                         color: AppColors.lavender,
                                       ),
                                       title: Text(story.title),
                                       subtitle: Text(
                                         '${story.chapters.length} chapter${story.chapters.length == 1 ? '' : 's'}',
                                       ),
-                                      trailing: const Icon(Icons.chevron_right),
+                                      trailing: const AppIcon(
+                                        AppIcons.chevronRight,
+                                      ),
                                       onTap: () => context.push(
                                         '/stories/${story.id}/read',
                                       ),
@@ -252,7 +255,7 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
               labelText: 'Search',
               suffixIcon: IconButton(
                 onPressed: () => setState(() {}),
-                icon: const Icon(Icons.search),
+                icon: const AppIcon(AppIcons.search),
               ),
             ),
           ),
@@ -321,8 +324,8 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       subtitle: Text('@$username'),
-                      trailing: const Icon(
-                        Icons.chevron_right,
+                      trailing: const AppIcon(
+                        AppIcons.chevronRight,
                         color: AppColors.lavender,
                       ),
                       onTap: value is CreatorProfile
@@ -440,7 +443,10 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                   child: IconButton(
                     tooltip: 'Send',
                     onPressed: submit,
-                    icon: const Icon(Icons.arrow_upward, color: AppColors.text),
+                    icon: const AppIcon(
+                      AppIcons.arrowUpward,
+                      color: AppColors.text,
+                    ),
                   ),
                 ),
               ],
@@ -505,7 +511,7 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
                   error: (_, _) => const AspectRatio(
                     aspectRatio: .82,
                     child: CinematicArtwork(
-                      icon: Icons.movie_outlined,
+                      icon: AppIcons.movieOutlined,
                       semanticLabel: 'Movie artwork unavailable',
                     ),
                   ),
