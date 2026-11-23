@@ -70,7 +70,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 image: true,
                 label: 'DANIVIX — Beyond Watching',
                 child: Image(
-                  image: AssetImage('assets/images/d_logo.png'),
+                  image: AssetImage('assets/images/logo.png'),
                   fit: BoxFit.contain,
                 ),
               ),
