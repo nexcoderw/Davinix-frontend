@@ -46,6 +46,8 @@ dependencies:
   flutter_webrtc: ^1.6.3
   share_plus: ^12.0.2
   hugeicons: 4.4.0
+  # Compatible with this project's Monterey/Xcode 14 native toolchain.
+  flutter_contacts: 1.1.9+2
 
 # Xcode 14.1 ships Swift 5.7, while newer AVFoundation implementations use
 # Swift 5.9 expressions. Keep this compatible with the Monterey iOS toolchain.
@@ -81,7 +83,7 @@ flutter:
         - asset: assets/fonts/Outfit.ttf
 
   assets:
-    - assets/images/d_logo.png
+    - assets/images/logo.png
     - assets/images/home1.png
     - assets/images/home2.png
     - assets/images/home3.png
@@ -93,7 +95,6 @@ flutter:
     - assets/images/introduction2.png
     - assets/images/login_logo.png
     - assets/images/moon_background.png
-    - assets/images/signuo_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
