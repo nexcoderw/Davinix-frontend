@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
@@ -46,7 +47,11 @@ class CreatorProfileHeader extends StatelessWidget {
           if (profile.isVerified)
             const Padding(
               padding: EdgeInsets.only(left: AppSpacing.xs),
-              child: Icon(Icons.verified, color: AppColors.lavender, size: 20),
+              child: AppIcon(
+                AppIcons.verified,
+                color: AppColors.lavender,
+                size: 20,
+              ),
             ),
         ],
       ),
@@ -117,14 +122,17 @@ class CommentCard extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Icon(Icons.favorite_border, color: AppColors.lavender),
+                  const AppIcon(
+                    AppIcons.favoriteBorder,
+                    color: AppColors.lavender,
+                  ),
                   const SizedBox(width: AppSpacing.xs),
                   Text('${comment.replyCount} replies'),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Report comment',
                     onPressed: onReport,
-                    icon: const Icon(Icons.flag_outlined, size: 20),
+                    icon: const AppIcon(AppIcons.flagOutlined, size: 20),
                   ),
                   TextButton(onPressed: onReply, child: const Text('Reply')),
                 ],
@@ -181,8 +189,8 @@ class StarRatingInput extends StatelessWidget {
         (index) => IconButton(
           tooltip: '${index + 1} stars',
           onPressed: () => onChanged(index + 1),
-          icon: Icon(
-            index < value ? Icons.star : Icons.star_border,
+          icon: AppIcon(
+            index < value ? AppIcons.star : AppIcons.starBorder,
             color: AppColors.warning,
           ),
         ),
@@ -207,7 +215,7 @@ class ReviewCard extends StatelessWidget {
       trailing: IconButton(
         tooltip: 'Report review',
         onPressed: onReport,
-        icon: const Icon(Icons.flag_outlined),
+        icon: const AppIcon(AppIcons.flagOutlined),
       ),
     ),
   );
@@ -240,7 +248,7 @@ class NotificationTile extends StatelessWidget {
                 BoxShadow(color: AppColors.primaryGlow, blurRadius: 18),
               ],
             ),
-            child: Icon(
+            child: AppIcon(
               _notificationIcon(notification.notificationType),
               color: AppColors.lavender,
               size: 34,
@@ -285,15 +293,15 @@ class NotificationTile extends StatelessWidget {
   );
 }
 
-IconData _notificationIcon(String type) {
+AppIconData _notificationIcon(String type) {
   final value = type.toLowerCase();
-  if (value.contains('follow')) return Icons.person;
-  if (value.contains('comment')) return Icons.chat_bubble_outline;
-  if (value.contains('feature')) return Icons.star;
+  if (value.contains('follow')) return AppIcons.person;
+  if (value.contains('comment')) return AppIcons.chatBubbleOutline;
+  if (value.contains('feature')) return AppIcons.star;
   if (value.contains('view') || value.contains('milestone')) {
-    return Icons.bar_chart;
+    return AppIcons.barChart;
   }
-  return Icons.notifications_none;
+  return AppIcons.notificationsNone;
 }
 
 class _AvatarPlaceholder extends StatelessWidget {
