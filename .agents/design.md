@@ -58,6 +58,10 @@ headings, a constrained form width, keyboard scrolling, and consistent spacing.
   controls. Bottom navigation uses a floating capsule, a pill for the selected
   tab, and icons for other destinations; retain tooltips and semantic labels.
   Transitions honor reduced motion and preserve 48-pixel touch targets.
+  Center the compact capsule at 70% width, expanding only when needed to keep
+  touch targets accessible on narrow screens. Use 48-pixel tab height and small
+  outer insets. Guests see Home, Stories, and Communities; Profile appears only
+  after sign-in, including in the reader and wide-screen navigation rail.
 - `core/widgets/cards/`: reusable card surfaces; feature card content stays in
   the feature's `presentation/widgets/` directory.
 - `core/widgets/motion/`: short transitions that honor reduced motion.
