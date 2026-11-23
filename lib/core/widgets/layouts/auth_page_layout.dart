@@ -36,7 +36,7 @@ class AuthPageLayout extends StatelessWidget {
                     Row(
                       children: [
                         Image.asset(
-                          'assets/images/d_logo.png',
+                          'assets/images/logo.png',
                           width: 56,
                           height: 56,
                           fit: BoxFit.contain,
