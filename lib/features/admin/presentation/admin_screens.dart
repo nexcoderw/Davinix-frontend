@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,28 +41,28 @@ class AdminShell extends StatelessWidget {
           const DanivixWordmark(compact: true),
           const SizedBox(height: AppSpacing.lg),
           ListTile(
-            leading: const Icon(Icons.dashboard_outlined),
+            leading: const AppIcon(AppIcons.dashboardOutlined),
             title: const Text('Overview'),
             onTap: () => context.go('/admin'),
           ),
           ListTile(
-            leading: const Icon(Icons.gavel_outlined),
+            leading: const AppIcon(AppIcons.gavelOutlined),
             title: const Text('Moderation'),
             onTap: () => context.go('/admin/moderation'),
           ),
           ListTile(
-            leading: const Icon(Icons.receipt_long_outlined),
+            leading: const AppIcon(AppIcons.receiptLongOutlined),
             title: const Text('Audit logs'),
             onTap: () => context.go('/admin/audit'),
           ),
           ListTile(
-            leading: const Icon(Icons.monitor_heart_outlined),
+            leading: const AppIcon(AppIcons.monitorHeartOutlined),
             title: const Text('System health'),
             onTap: () => context.go('/admin/system'),
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.arrow_back),
+            leading: const AppIcon(AppIcons.arrowBack),
             title: const Text('Return to DANIVIX'),
             onTap: () => context.go('/'),
           ),
