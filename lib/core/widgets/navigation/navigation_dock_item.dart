@@ -64,77 +64,82 @@ class _NavigationDockItemState extends State<NavigationDockItem> {
       excludeSemantics: true,
       child: Tooltip(
         message: destination.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          onTapDown: (_) => _setPressed(true),
-          onTapUp: (_) => _setPressed(false),
-          onTapCancel: () => _setPressed(false),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: widget.selected ? 1.0 : 0.0),
-            duration: widget.duration,
-            curve: Curves.easeOutBack,
-            builder: (context, v, _) {
-              final t = v.clamp(0.0, 1.0);
-              final icon = AnimatedScale(
-                scale: _pressed ? .86 : 1,
-                duration: pressDuration,
-                curve: Curves.easeOut,
-                child: Transform.scale(
-                  scale: 1 + .1 * v,
-                  child: IconTheme(
-                    data: IconThemeData(
-                      size: 24,
-                      color: Color.lerp(
-                        widget.iconColor,
-                        widget.selectedIconColor,
-                        t,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: widget.onTap,
+            onHighlightChanged: _setPressed,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            child: SizedBox.expand(
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: widget.selected ? 1.0 : 0.0),
+                  duration: widget.duration,
+                  curve: Curves.easeOutBack,
+                  builder: (context, v, _) {
+                    final t = v.clamp(0.0, 1.0);
+                    final icon = AnimatedScale(
+                      scale: _pressed ? .86 : 1,
+                      duration: pressDuration,
+                      curve: Curves.easeOut,
+                      child: Transform.scale(
+                        scale: 1 + .1 * v,
+                        child: IconTheme(
+                          data: IconThemeData(
+                            size: 24,
+                            color: Color.lerp(
+                              widget.iconColor,
+                              widget.selectedIconColor,
+                              t,
+                            ),
+                          ),
+                          child: destination.icon,
+                        ),
                       ),
-                    ),
-                    child: destination.icon,
-                  ),
-                ),
-              );
+                    );
 
-              if (!widget.showLabel) return Center(child: icon);
+                    if (!widget.showLabel) return Center(child: icon);
 
-              return Stack(
-                children: [
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: widget.leadingExtent,
-                    child: Center(child: icon),
-                  ),
-                  if (t > 0)
-                    Positioned(
-                      left: widget.leadingExtent,
-                      right: widget.labelEndInset,
-                      top: 0,
-                      bottom: 0,
-                      child: ClipRect(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Opacity(
-                            opacity: t,
-                            child: Transform.translate(
-                              offset: Offset(-10 * (1 - t), 0),
-                              child: Text(
-                                destination.label,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
-                                style: dockLabelStyle(context),
+                    return Stack(
+                      children: [
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: widget.leadingExtent,
+                          child: Center(child: icon),
+                        ),
+                        if (t > 0)
+                          Positioned(
+                            left: widget.leadingExtent,
+                            right: widget.labelEndInset,
+                            top: 0,
+                            bottom: 0,
+                            child: ClipRect(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Opacity(
+                                  opacity: t,
+                                  child: Transform.translate(
+                                    offset: Offset(-10 * (1 - t), 0),
+                                    child: Text(
+                                      destination.label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: dockLabelStyle(context),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),
