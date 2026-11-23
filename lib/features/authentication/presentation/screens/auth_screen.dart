@@ -324,6 +324,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
 
   InputDecoration _fieldDecoration(String hint) => InputDecoration(
+    prefixIcon: Icon(
+      hint == 'Password'
+          ? Icons.lock_outline
+          : hint == 'Email'
+          ? Icons.mail_outline
+          : Icons.person_outline,
+    ),
     hintText: hint,
     hintStyle: const TextStyle(
       color: AppColors.textSecondary,
