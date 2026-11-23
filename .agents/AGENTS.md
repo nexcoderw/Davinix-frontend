@@ -1,20 +1,32 @@
 # Mobile contributor rules
 
-Apply these rules with the repository AGENTS.md. Read `docs/design/design.md`
-before UI work. Preserve user edits and keep application changes in mobile.
+These rules apply to the Flutter workspace and supplement the repository's
+AGENTS.md. Mobile-specific contributor policy lives only in `.agents/`.
+Do not recreate a mobile `docs/` directory. Shared product inventories and API
+contracts remain in the repository documentation outside this workspace.
 
-- Theme, color, typography, spacing, radius, and motion tokens belong in
-  `lib/app/theme/`. Outfit is bundled; do not fetch fonts at runtime.
-- Shared controls belong in `lib/core/widgets/controls/`; navigation in
-  `navigation/`; surfaces in `cards/`; animation helpers in `motion/`.
-- Reuse shared controls with meaningful icons. Keep screen orchestration,
-  feature widgets, data access, and domain models separate.
-- Keep feature widgets under their feature's `presentation/widgets/` folder.
-  Do not put API requests in shared UI or move domain state into widgets.
-- Preserve guest reading and server authorization. Mobile remains reader-only.
-- Run formatting, Flutter analysis, and relevant tests. Report actual outcomes.
-- Never read or print secrets. Never stage, commit, or push. Provide manual
-  one-file Conventional Commit command pairs in the handoff.
+Read the relevant documents before editing:
 
-This directory is the mobile agent entry point; design policy is maintained in
-`docs/design/` rather than duplicated here.
+- [Folder structure](folder-structure.md): ownership and dependency boundaries.
+- [File structure](file-structure.md): naming, module size, and extraction.
+- [Design](design.md): Outfit, color tokens, components, icons, and motion.
+- [Coding standards](coding-standards.md): Dart, Flutter, and state conventions.
+- [Security](security.md): authentication, privacy, uploads, and calls.
+- [Environment](environment.md): configuration and platform permissions.
+- [Testing](testing.md): verification and regression requirements.
+- [Git](git.md): repository safety and manual commit handoff.
+
+## Workflow
+
+1. Inspect the working tree and preserve unrelated changes, including existing
+   deleted files. Do not infer that existing deletions belong to the task.
+2. Keep changes inside mobile unless the user authorizes another workspace.
+3. Inspect existing components and endpoint contracts before adding code.
+4. Keep mobile reader-only and preserve public browsing with contextual sign-in.
+5. Implement loading, empty, error/retry, and success behavior where relevant.
+6. Format changed Dart, analyze, and run relevant tests; report observed results.
+7. List every changed file, summarize behavior and limitations, and provide the
+   manual one-file commit commands required by git.md. Never execute them.
+
+Keep rules concise and update the relevant file when conventions change. Avoid
+duplicating policy across files or describing planned work as implemented.
