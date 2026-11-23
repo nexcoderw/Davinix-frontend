@@ -19,6 +19,8 @@ class PrimaryButton extends StatelessWidget {
     style: ElevatedButton.styleFrom(
       shape: const StadiumBorder(),
       elevation: 0,
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.onArtwork,
       minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
