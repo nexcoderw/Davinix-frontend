@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +34,7 @@ class StoryDashboardScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: 'Start a New Story',
-              icon: Icons.edit_outlined,
+              icon: AppIcons.editOutlined,
               onPressed: () => context.push('/stories/new'),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -249,8 +250,8 @@ class _ReaderTopBar extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               children: [
-                Icon(
-                  Icons.play_arrow_rounded,
+                AppIcon(
+                  AppIcons.playArrowRounded,
                   color: AppColors.primary,
                   size: 28,
                 ),
@@ -271,7 +272,7 @@ class _ReaderTopBar extends StatelessWidget {
         IconButton.filledTonal(
           tooltip: 'Story community',
           onPressed: onCommunity,
-          icon: const Icon(Icons.forum_outlined, size: 20),
+          icon: const AppIcon(AppIcons.forumOutlined, size: 20),
         ),
         const SizedBox(width: AppSpacing.xs),
         GestureDetector(
@@ -288,14 +289,14 @@ class _ReaderTopBar extends StatelessWidget {
               child: avatarUrl.isEmpty
                   ? const ColoredBox(
                       color: AppColors.surfaceElevated,
-                      child: Icon(Icons.person_outline, size: 22),
+                      child: AppIcon(AppIcons.personOutline, size: 22),
                     )
                   : Image.network(
                       avatarUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
                         color: AppColors.surfaceElevated,
-                        child: Icon(Icons.person_outline, size: 22),
+                        child: AppIcon(AppIcons.personOutline, size: 22),
                       ),
                     ),
             ),
@@ -338,14 +339,17 @@ class _StoryIdentity extends StatelessWidget {
             child: story.coverUrl.isEmpty
                 ? const ColoredBox(
                     color: AppColors.surfaceElevated,
-                    child: Icon(Icons.auto_stories, color: AppColors.lavender),
+                    child: AppIcon(
+                      AppIcons.autoStories,
+                      color: AppColors.lavender,
+                    ),
                   )
                 : Image.network(
                     story.coverUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const ColoredBox(
                       color: AppColors.surfaceElevated,
-                      child: Icon(Icons.auto_stories),
+                      child: AppIcon(AppIcons.autoStories),
                     ),
                   ),
           ),
@@ -437,7 +441,7 @@ class _ReaderControls extends StatelessWidget {
                   key: ValueKey(chapterIndex),
                   label: 'Chapter',
                   value: chapterIndex,
-                  icon: Icons.menu_book_outlined,
+                  icon: AppIcons.menuBookOutlined,
                   onChanged: (value) {
                     if (value != null) onChapterSelected(value);
                   },
@@ -637,15 +641,15 @@ class _StoryCard extends StatelessWidget {
       minTileHeight: 84,
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-        child: Icon(
-          story.isPublished ? Icons.public : Icons.menu_book_outlined,
+        child: AppIcon(
+          story.isPublished ? AppIcons.public : AppIcons.menuBookOutlined,
         ),
       ),
       title: Text(story.title),
       subtitle: Text(
         '${story.chapters.length} chapter${story.chapters.length == 1 ? '' : 's'} · ${story.status}',
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const AppIcon(AppIcons.chevronRight),
       onTap: () => context.push('/stories/${story.id}/edit'),
     ),
   );
@@ -756,7 +760,7 @@ class StoryEditorScreen extends ConsumerWidget {
         IconButton(
           tooltip: 'Back to stories',
           onPressed: () => context.go('/create'),
-          icon: const Icon(Icons.library_books_outlined),
+          icon: const AppIcon(AppIcons.libraryBooksOutlined),
         ),
       ],
     ),
@@ -909,7 +913,7 @@ class _StoryEditorBodyState extends ConsumerState<_StoryEditorBody> {
               onSelected: (_) => setState(() => select(chapter)),
             ),
           ActionChip(
-            avatar: const Icon(Icons.add, size: 18),
+            avatar: const AppIcon(AppIcons.add, size: 18),
             label: const Text('Add chapter'),
             onPressed: widget.story.isPublished ? null : addChapter,
           ),
