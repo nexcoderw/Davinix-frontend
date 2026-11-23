@@ -4,8 +4,8 @@ abstract final class AppColors {
   static const background = Color(0xFF11101E);
   static const surface = Color(0xFF1C1930);
   static const surfaceElevated = Color(0xFF28233F);
-  static const primary = Color(0xFF8B5CF6);
-  static const primaryDark = Color(0xFF5B21B6);
+  static const primary = Color(0xFF500071);
+  static const primaryDark = Color(0xFF390051);
   static const lavender = Color(0xFFC5A3FF);
   static const text = Color(0xFFF5F3FF);
   static const textSecondary = Color(0xFFB9B4CA);
@@ -16,7 +16,7 @@ abstract final class AppColors {
   static const scrim = Color(0xB311101E);
   static const cinematicScrim = Color(0xEE020B18);
   static const posterScrim = Color(0xE611101E);
-  static const primaryGlow = Color(0x668B5CF6);
+  static const primaryGlow = Color(0x66500071);
   static const readerPaper = Color(0xFFF4EFE6);
   static const readerPaperAlt = Color(0xFFEBE2D4);
   static const readerInk = Color(0xFF241D2E);
@@ -25,7 +25,7 @@ abstract final class AppColors {
   static const lightBackground = Color(0xFFFBF8FF);
   static const lightSurface = Color(0xFFF0EAF8);
   static const lightSurfaceElevated = Color(0xFFFFFFFF);
-  static const lightPrimary = Color(0xFF4C4580);
+  static const lightPrimary = primary;
   static const lightAccent = Color(0xFF8E7CC3);
   static const lightText = Color(0xFF2F2A55);
   static const lightTextSecondary = Color(0xFF5E5879);
@@ -70,21 +70,33 @@ abstract final class AppTheme {
     required Color secondaryText,
   }) => TextTheme(
     displaySmall: TextStyle(
-      fontSize: 32,
+      fontSize: 24,
       height: 1.2,
       fontWeight: FontWeight.w700,
       color: text,
     ),
     headlineSmall: TextStyle(
-      fontSize: 24,
+      fontSize: 20,
       height: 1.25,
       fontWeight: FontWeight.w700,
       color: text,
     ),
-    bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: text),
+    titleLarge: TextStyle(
+      fontSize: 18,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      color: text,
+    ),
+    titleMedium: TextStyle(
+      fontSize: 16,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      color: text,
+    ),
+    bodyLarge: TextStyle(fontSize: 15, height: 1.6, color: text),
     bodyMedium: TextStyle(fontSize: 14, height: 1.5, color: secondaryText),
     labelLarge: TextStyle(
-      fontSize: 14,
+      fontSize: 13,
       height: 1.3,
       fontWeight: FontWeight.w600,
       color: text,
@@ -92,8 +104,24 @@ abstract final class AppTheme {
   );
 
   static final dark = ThemeData(
+    fontFamily: 'Outfit',
     brightness: Brightness.dark,
     useMaterial3: true,
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.text,
+        minimumSize: const Size(48, 48),
+        textStyle: const TextStyle(
+          fontFamily: 'Outfit',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+    ),
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.primary,
@@ -184,6 +212,7 @@ abstract final class AppTheme {
   );
 
   static final light = ThemeData(
+    fontFamily: 'Outfit',
     brightness: Brightness.light,
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.lightBackground,
