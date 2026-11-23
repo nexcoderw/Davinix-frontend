@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,7 +55,7 @@ class StudioPage extends StatelessWidget {
                         context.go('/');
                       }
                     },
-                    icon: const Icon(Icons.close),
+                    icon: const AppIcon(AppIcons.close),
                   ),
                 ],
               ),
@@ -136,7 +137,7 @@ class _StudioGradientButton extends StatelessWidget {
   });
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIconData? icon;
   final bool loading;
 
   @override
@@ -162,7 +163,7 @@ class _StudioGradientButton extends StatelessWidget {
                 dimension: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Icon(icon ?? Icons.arrow_forward),
+            : AppIcon(icon ?? AppIcons.arrowForward),
         label: Text(label, style: const TextStyle(fontSize: 18)),
       ),
     ),
@@ -238,7 +239,7 @@ class CreatorDashboardScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.lg),
                     _StudioGradientButton(
                       label: 'Create New Movie',
-                      icon: Icons.add,
+                      icon: AppIcons.add,
                       onPressed: () => context.push('/studio/projects/new'),
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -424,25 +425,25 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
         ...[
           (
             'idea',
-            Icons.lightbulb_outline,
+            AppIcons.lightbulbOutline,
             'From an Idea',
             'Turn your imagination into a story.',
           ),
           (
             'prompt',
-            Icons.auto_awesome,
+            AppIcons.autoAwesome,
             'From a Prompt',
             'Describe your movie and shape its direction.',
           ),
           (
             'template',
-            Icons.description_outlined,
+            AppIcons.descriptionOutlined,
             'From a Template',
             'Begin with a guided story structure.',
           ),
           (
             'upload',
-            Icons.upload_file_outlined,
+            AppIcons.uploadFileOutlined,
             'Upload a Script',
             'Script import is not available yet.',
           ),
@@ -494,7 +495,7 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
         _StudioGradientButton(
           label: 'Create project',
           loading: saving,
-          icon: Icons.auto_awesome,
+          icon: AppIcons.autoAwesome,
           onPressed: save,
         ),
       ],
@@ -511,7 +512,7 @@ class _CreationModeCard extends StatelessWidget {
     required this.enabled,
     required this.onTap,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -534,7 +535,7 @@ class _CreationModeCard extends StatelessWidget {
                     : AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(AppRadii.lg),
               ),
-              child: Icon(icon, size: 36),
+              child: AppIcon(icon, size: 36),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -717,7 +718,7 @@ class _CharacterState extends ConsumerState<CharacterCreationScreen> {
         const SizedBox(height: AppSpacing.lg),
         _StudioGradientButton(
           label: 'Save Character',
-          icon: Icons.person_add_alt_1,
+          icon: AppIcons.personAddAlt1,
           onPressed: () async {
             try {
               await ref
@@ -794,7 +795,7 @@ class _SceneState extends ConsumerState<SceneEditorScreen> {
         const SizedBox(height: AppSpacing.lg),
         _StudioGradientButton(
           label: 'Save Scene',
-          icon: Icons.auto_awesome,
+          icon: AppIcons.autoAwesome,
           onPressed: () async {
             try {
               await ref
@@ -855,8 +856,8 @@ class GenerationScreen extends StatelessWidget {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: const [
-                    Icon(
-                      Icons.lock_outline,
+                    AppIcon(
+                      AppIcons.lockOutline,
                       size: 54,
                       color: AppColors.lavender,
                     ),
@@ -882,7 +883,7 @@ class GenerationScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         _StudioGradientButton(
           label: 'Generation unavailable',
-          icon: Icons.auto_awesome,
+          icon: AppIcons.autoAwesome,
           onPressed: null,
         ),
         TextButton(
@@ -951,16 +952,16 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Icon(Icons.undo, color: AppColors.disabled),
-              Icon(Icons.content_cut, color: AppColors.disabled),
-              Icon(Icons.skip_previous, color: AppColors.disabled),
+              AppIcon(AppIcons.undo, color: AppColors.disabled),
+              AppIcon(AppIcons.contentCut, color: AppColors.disabled),
+              AppIcon(AppIcons.skipPrevious, color: AppColors.disabled),
               CircleAvatar(
                 radius: 30,
                 backgroundColor: AppColors.primaryDark,
-                child: Icon(Icons.play_arrow, size: 34),
+                child: AppIcon(AppIcons.playArrow, size: 34),
               ),
-              Icon(Icons.skip_next, color: AppColors.disabled),
-              Icon(Icons.redo, color: AppColors.disabled),
+              AppIcon(AppIcons.skipNext, color: AppColors.disabled),
+              AppIcon(AppIcons.redo, color: AppColors.disabled),
             ],
           ),
         ),
@@ -975,7 +976,7 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
               const SizedBox(height: AppSpacing.sm),
               const Row(
                 children: [
-                  Icon(Icons.movie_outlined, color: AppColors.lavender),
+                  AppIcon(AppIcons.movieOutlined, color: AppColors.lavender),
                   SizedBox(width: AppSpacing.sm),
                   Expanded(child: LinearProgressIndicator(value: 0)),
                 ],
@@ -983,7 +984,7 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
               const SizedBox(height: AppSpacing.md),
               const Row(
                 children: [
-                  Icon(Icons.mic_none, color: AppColors.lavender),
+                  AppIcon(AppIcons.micNone, color: AppColors.lavender),
                   SizedBox(width: AppSpacing.sm),
                   Expanded(child: LinearProgressIndicator(value: 0)),
                 ],
@@ -991,7 +992,7 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
               const SizedBox(height: AppSpacing.md),
               const Row(
                 children: [
-                  Icon(Icons.music_note, color: AppColors.lavender),
+                  AppIcon(AppIcons.musicNote, color: AppColors.lavender),
                   SizedBox(width: AppSpacing.sm),
                   Expanded(child: LinearProgressIndicator(value: 0)),
                 ],
@@ -1011,7 +1012,7 @@ class _PreviewState extends ConsumerState<MoviePreviewScreen> {
         const SizedBox(height: AppSpacing.lg),
         _StudioGradientButton(
           label: 'Request export',
-          icon: Icons.movie_creation_outlined,
+          icon: AppIcons.movieCreationOutlined,
           onPressed: () async {
             try {
               final value = await ref
@@ -1081,7 +1082,7 @@ class _PublishState extends ConsumerState<PublishMovieScreen> {
         const SizedBox(height: AppSpacing.md),
         _StudioGradientButton(
           label: 'Submit for review',
-          icon: Icons.publish_outlined,
+          icon: AppIcons.publishOutlined,
           onPressed: () async {
             try {
               final value = await ref
