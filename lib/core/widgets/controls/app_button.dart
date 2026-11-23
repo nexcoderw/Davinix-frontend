@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 
@@ -12,7 +13,7 @@ class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
-  final IconData? icon;
+  final AppIconData? icon;
 
   @override
   Widget build(BuildContext context) => ElevatedButton(
@@ -46,7 +47,7 @@ class PrimaryButton extends StatelessWidget {
             ),
           )
         else
-          Icon(icon ?? _actionIcon(label), size: 20),
+          AppIcon(icon ?? _actionIcon(label), size: 20),
         const SizedBox(width: AppSpacing.xs),
         Flexible(child: Text(label, textAlign: TextAlign.center)),
       ],
@@ -63,7 +64,7 @@ class SecondaryButton extends StatelessWidget {
   });
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIconData? icon;
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
@@ -81,43 +82,43 @@ class SecondaryButton extends StatelessWidget {
       ),
     ),
     onPressed: onPressed,
-    icon: Icon(icon ?? _actionIcon(label), size: 20),
+    icon: AppIcon(icon ?? _actionIcon(label), size: 20),
     label: Text(label),
   );
 }
 
 // Legacy callers can omit the icon; new callers should supply the action icon.
-IconData _actionIcon(String label) {
+AppIconData _actionIcon(String label) {
   final action = label.toLowerCase();
   if (action.contains('login') || action.contains('sign in')) {
-    return Icons.login_rounded;
+    return AppIcons.loginRounded;
   }
   if (action.contains('sign up') || action.contains('account')) {
-    return Icons.person_add_alt_1_rounded;
+    return AppIcons.personAddAlt1Rounded;
   }
   if (action.contains('save')) {
-    return Icons.check_rounded;
+    return AppIcons.checkRounded;
   }
   if (action.contains('message')) {
-    return Icons.chat_bubble_outline_rounded;
+    return AppIcons.chatBubbleOutlineRounded;
   }
   if (action.contains('share')) {
-    return Icons.ios_share_rounded;
+    return AppIcons.iosShareRounded;
   }
   if (action.contains('search')) {
-    return Icons.search_rounded;
+    return AppIcons.searchRounded;
   }
   if (action.contains('retry') || action.contains('try again')) {
-    return Icons.refresh_rounded;
+    return AppIcons.refreshRounded;
   }
   if (action.contains('read') || action.contains('story')) {
-    return Icons.menu_book_rounded;
+    return AppIcons.menuBookRounded;
   }
   if (action.contains('cancel') || action.contains('close')) {
-    return Icons.close_rounded;
+    return AppIcons.closeRounded;
   }
   if (action.contains('pay') || action.contains('checkout')) {
-    return Icons.payment_rounded;
+    return AppIcons.paymentRounded;
   }
-  return Icons.arrow_forward_rounded;
+  return AppIcons.arrowForwardRounded;
 }
