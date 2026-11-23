@@ -1,4 +1,6 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
+import '../../../app/theme/app_theme.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -11,9 +13,10 @@ class AppTextField extends StatefulWidget {
     this.obscureText = false,
     this.validator,
     this.onFieldSubmitted,
-    this.icon = Icons.edit_outlined,
+    this.icon = AppIcons.editOutlined,
     this.minLines,
     this.maxLines = 1,
+    this.enabled = true,
     super.key,
   });
   final TextEditingController controller;
@@ -25,9 +28,10 @@ class AppTextField extends StatefulWidget {
   final bool obscureText;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onFieldSubmitted;
-  final IconData icon;
+  final AppIconData icon;
   final int? minLines;
   final int? maxLines;
+  final bool enabled;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -38,6 +42,7 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) => TextFormField(
+    enabled: widget.enabled,
     style: Theme.of(
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
@@ -54,16 +59,27 @@ class _AppTextFieldState extends State<AppTextField> {
     enableSuggestions: !widget.obscureText,
     decoration: InputDecoration(
       labelText: widget.label,
-      prefixIcon: Icon(widget.obscureText ? Icons.lock_outline : widget.icon),
+      constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 22,
+      ),
+      prefixIcon: AppIcon(
+        widget.obscureText ? AppIcons.lockOutline : widget.icon,
+        size: AppSizes.inputIcon,
+      ),
       hintText: widget.hint,
       suffixIcon: widget.obscureText
           ? IconButton(
               tooltip: _obscured ? 'Show password' : 'Hide password',
-              onPressed: () => setState(() => _obscured = !_obscured),
-              icon: Icon(
+              onPressed: widget.enabled
+                  ? () => setState(() => _obscured = !_obscured)
+                  : null,
+              icon: AppIcon(
                 _obscured
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+                    ? AppIcons.visibilityOutlined
+                    : AppIcons.visibilityOffOutlined,
+                size: AppSizes.inputIcon,
               ),
             )
           : null,
