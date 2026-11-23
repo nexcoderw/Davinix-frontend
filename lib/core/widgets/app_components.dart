@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 export 'controls/app_button.dart';
 export 'controls/app_text_field.dart';
 export 'controls/app_select_field.dart';
@@ -6,6 +7,7 @@ export 'navigation/app_top_bar.dart';
 export 'cards/app_card.dart';
 
 import 'dart:ui';
+export 'layouts/auth_page_layout.dart';
 
 import 'package:flutter/material.dart';
 import 'controls/app_button.dart';
@@ -78,30 +80,6 @@ class GlassPanel extends StatelessWidget {
   );
 }
 
-class AuthPageLayout extends StatelessWidget {
-  const AuthPageLayout({required this.child, super.key});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: CinematicBackground(
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSizes.contentMaxWidth,
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class StatusPanel extends StatelessWidget {
   const StatusPanel({required this.message, this.error = false, super.key});
   final String message;
@@ -137,7 +115,7 @@ class CinematicArtwork extends StatelessWidget {
     required this.semanticLabel,
     super.key,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String semanticLabel;
 
   @override
@@ -160,7 +138,7 @@ class CinematicArtwork extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(icon, color: AppColors.text, size: 88),
+          child: AppIcon(icon, color: AppColors.text, size: 88),
         ),
       ),
     ),
@@ -239,7 +217,11 @@ class _PosterPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) => const DecoratedBox(
     decoration: BoxDecoration(color: AppColors.surfaceElevated),
     child: Center(
-      child: Icon(Icons.movie_outlined, size: 32, color: AppColors.lavender),
+      child: AppIcon(
+        AppIcons.movieOutlined,
+        size: 32,
+        color: AppColors.lavender,
+      ),
     ),
   );
 }
@@ -290,7 +272,7 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MessageState(
-    icon: Icons.movie_filter_outlined,
+    icon: AppIcons.movieFilterOutlined,
     title: title,
     message: message,
   );
@@ -303,7 +285,7 @@ class AppErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MessageState(
-    icon: Icons.error_outline,
+    icon: AppIcons.errorOutline,
     title: 'Something went wrong',
     message: message,
     action: onRetry == null
@@ -320,7 +302,7 @@ class _MessageState extends StatelessWidget {
     this.action,
   });
 
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String message;
   final Widget? action;
@@ -332,7 +314,11 @@ class _MessageState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: Theme.of(context).colorScheme.secondary),
+          AppIcon(
+            icon,
+            size: 48,
+            color: Theme.of(context).colorScheme.secondary,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(title, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: AppSpacing.xs),
