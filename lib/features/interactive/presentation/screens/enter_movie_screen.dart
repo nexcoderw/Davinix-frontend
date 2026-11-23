@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +42,7 @@ class EnterMovieScreen extends ConsumerWidget {
                         tooltip: 'Close',
                         onPressed: () => context.pop(),
                         iconSize: 36,
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const AppIcon(AppIcons.closeRounded),
                       ),
                     ),
                     const Spacer(),
