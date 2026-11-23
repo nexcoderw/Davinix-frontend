@@ -47,6 +47,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadii {
+  static const pill = 999.0;
   static const xs = 4.0;
   static const sm = 8.0;
   static const md = 12.0;
@@ -55,6 +56,8 @@ abstract final class AppRadii {
 }
 
 abstract final class AppSizes {
+  static const inputHeight = 64.0;
+  static const inputIcon = 18.0;
   static const minTouchTarget = 48.0;
   static const buttonHeight = 60.0;
   static const contentMaxWidth = 440.0;
@@ -144,24 +147,24 @@ abstract final class AppTheme {
       floatingLabelStyle: const TextStyle(color: AppColors.lavender),
       errorStyle: const TextStyle(color: AppColors.error),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.disabled),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.surfaceElevated),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.error),
       ),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+        vertical: 22,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -255,26 +258,26 @@ abstract final class AppTheme {
       labelStyle: const TextStyle(color: AppColors.lightTextSecondary),
       floatingLabelStyle: const TextStyle(color: AppColors.lightPrimary),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.lightBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: BorderSide(
           color: AppColors.lightBorder.withValues(alpha: .42),
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: AppColors.lightPrimary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
         borderSide: const BorderSide(color: Color(0xFFB4233D)),
       ),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+        vertical: 22,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
