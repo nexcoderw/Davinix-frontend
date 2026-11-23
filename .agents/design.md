@@ -41,6 +41,11 @@ appropriate over artwork when text remains readable; avoid blanket blur.
 - `core/widgets/controls/app_select_field.dart`: typed, labelled form select with
   an icon and validation. Preserve stable selection keys when resetting forms.
 - `core/widgets/navigation/`: top bar and bottom navigation, independently owned.
+  Brand navigation contains the image logo and a labelled Sign in action for
+  guests (Profile for signed-in readers). Avoid greeting text and extra header
+  controls. Bottom navigation uses a floating capsule, a pill for the selected
+  tab, and icons for other destinations; retain tooltips and semantic labels.
+  Transitions honor reduced motion and preserve 48-pixel touch targets.
 - `core/widgets/cards/`: reusable card surfaces; feature card content stays in
   the feature's `presentation/widgets/` directory.
 - `core/widgets/motion/`: short transitions that honor reduced motion.
