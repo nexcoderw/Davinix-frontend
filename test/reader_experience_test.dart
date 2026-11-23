@@ -53,6 +53,31 @@ class ReaderRepository extends CommunityRepository {
 }
 
 void main() {
+  testWidgets('chapter invitation links open the selected chapter', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          publicStoryProvider('story').overrideWith((ref) async => story),
+          communityRepositoryProvider.overrideWithValue(ReaderRepository()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const StoryReaderScreen(
+            storyId: 'story',
+            initialChapterId: 'chapter-two',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Chapter 2 of 2 · Tomorrow'), findsOneWidget);
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 1);
+    await tester.tap(find.byTooltip('Invite a friend'));
+    await tester.pumpAndSettle();
+    expect(find.text('Join the conversation'), findsOneWidget);
+  });
   test('mobile navigation is reader-only', () {
     expect(AppShell.destinations.map((item) => item.label), [
       'Home',
