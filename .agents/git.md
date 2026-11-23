@@ -14,9 +14,13 @@ In the final handoff, list every changed file, summarize the changes and checks
 with observed results, and present explicit manual command pairs, for example:
 
 ```bash
-git -C mobile add -- lib/core/widgets/controls/app_button.dart
-git -C mobile commit -m "feat(ui): add shared action button"
+git add "lib/core/widgets/controls/app_button.dart"
+git commit -m "feat(ui): add shared action button"
 ```
+
+Present commands for execution from inside the mobile repository. Use quoted
+relative paths with `git add "path"`, then `git commit -m "message"`.
+Do not include `-C mobile` or `--` in generated command pairs.
 
 For deletion, stage the exact deleted path; for a rename, keep both paths in its
 single proposed rename commit. The owner should verify that each staged scope
