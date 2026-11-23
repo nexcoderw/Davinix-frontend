@@ -32,7 +32,9 @@ void main() {
       tester.getSize(find.byType(TextFormField)).height,
       greaterThanOrEqualTo(64),
     );
-    expect(tester.widget<AppIcon>(find.byType(AppIcon).first).size, 18);
+    expect(tester.widget<AppIcon>(find.byType(AppIcon).first).size, 16);
+    expect(tester.getSize(find.byType(AppIcon).first), const Size(16, 16));
+    expect(tester.getSize(find.byType(AppIcon).last), const Size(16, 16));
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
     expect(
