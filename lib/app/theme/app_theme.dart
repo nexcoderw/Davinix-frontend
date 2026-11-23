@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const background = Color(0xFF11101E);
-  static const surface = Color(0xFF1C1930);
-  static const surfaceElevated = Color(0xFF28233F);
+  static const background = Color(0xFFFFFFFF);
+  static const surface = Color(0xFFF8F5FA);
+  static const surfaceElevated = Color(0xFFF0EAF4);
   static const primary = Color(0xFF500071);
   static const primaryDark = Color(0xFF390051);
-  static const lavender = Color(0xFFC5A3FF);
-  static const text = Color(0xFFF5F3FF);
-  static const textSecondary = Color(0xFFB9B4CA);
+  static const lavender = Color(0xFF71328C);
+  static const text = Color(0xFF24132D);
+  static const textSecondary = Color(0xFF665B6C);
+  static const onArtwork = Color(0xFFFFFFFF);
+  static const darkBackground = Color(0xFF11101E);
+  static const darkSurface = Color(0xFF1C1930);
+  static const darkText = Color(0xFFF5F3FF);
   static const error = Color(0xFFFF5C77);
   static const success = Color(0xFF3DDC97);
   static const warning = Color(0xFFFFBE55);
@@ -22,7 +26,7 @@ abstract final class AppColors {
   static const readerInk = Color(0xFF241D2E);
   static const readerMuted = Color(0xFF6C6073);
 
-  static const lightBackground = Color(0xFFFBF8FF);
+  static const lightBackground = background;
   static const lightSurface = Color(0xFFF0EAF8);
   static const lightSurfaceElevated = Color(0xFFFFFFFF);
   static const lightPrimary = primary;
@@ -52,7 +56,7 @@ abstract final class AppRadii {
 
 abstract final class AppSizes {
   static const minTouchTarget = 48.0;
-  static const buttonHeight = 52.0;
+  static const buttonHeight = 60.0;
   static const contentMaxWidth = 440.0;
   static const splashMark = 88.0;
   static const splashIcon = 56.0;
@@ -110,8 +114,8 @@ abstract final class AppTheme {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.text,
-        minimumSize: const Size(48, 48),
+        foregroundColor: AppColors.onArtwork,
+        minimumSize: const Size(48, AppSizes.buttonHeight),
         textStyle: const TextStyle(
           fontFamily: 'Outfit',
           fontSize: 13,
@@ -120,22 +124,22 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
       ),
     ),
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: AppColors.darkBackground,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.primary,
       secondary: AppColors.lavender,
-      surface: AppColors.surface,
+      surface: AppColors.darkSurface,
       error: AppColors.error,
-      onPrimary: AppColors.text,
-      onSurface: AppColors.text,
+      onPrimary: AppColors.onArtwork,
+      onSurface: AppColors.darkText,
     ),
     textTheme: _textTheme(
-      text: AppColors.text,
+      text: AppColors.darkText,
       secondaryText: AppColors.textSecondary,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.surface,
+      fillColor: AppColors.darkSurface,
       labelStyle: const TextStyle(color: AppColors.textSecondary),
       floatingLabelStyle: const TextStyle(color: AppColors.lavender),
       errorStyle: const TextStyle(color: AppColors.error),
@@ -164,7 +168,7 @@ abstract final class AppTheme {
       style: ElevatedButton.styleFrom(
         minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.text,
+        foregroundColor: AppColors.onArtwork,
         disabledBackgroundColor: AppColors.disabled,
         textStyle: const TextStyle(
           fontFamily: 'Outfit',
@@ -192,24 +196,37 @@ abstract final class AppTheme {
       ),
     ),
     navigationBarTheme: const NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.darkSurface,
       indicatorColor: AppColors.primaryDark,
     ),
     cardTheme: CardThemeData(
-      color: AppColors.surface,
+      color: AppColors.darkSurface,
       elevation: 2,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
     ),
-    iconTheme: const IconThemeData(color: AppColors.text, size: 24),
+    iconTheme: const IconThemeData(color: AppColors.darkText, size: 24),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.lavender,
     ),
   );
 
   static final light = ThemeData(
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onArtwork,
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(
+          fontFamily: 'Outfit',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
     fontFamily: 'Outfit',
     brightness: Brightness.light,
     useMaterial3: true,
