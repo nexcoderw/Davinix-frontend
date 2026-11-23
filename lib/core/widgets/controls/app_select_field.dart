@@ -20,6 +20,9 @@ class AppSelectField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<T>(
+    style: Theme.of(
+      context,
+    ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
     initialValue: value,
     items: items,
     isExpanded: true,
