@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -53,12 +54,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       IconButton(
                         tooltip: 'Notifications',
                         onPressed: () => context.push('/notifications'),
-                        icon: const Icon(Icons.notifications_none),
+                        icon: const AppIcon(AppIcons.notificationsNone),
                       ),
                       IconButton(
                         tooltip: 'Settings',
                         onPressed: () => context.push('/settings'),
-                        icon: const Icon(Icons.settings_outlined),
+                        icon: const AppIcon(AppIcons.settingsOutlined),
                       ),
                     ],
                   ),
@@ -95,7 +96,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     onPressed: () => context.push('/profile/edit'),
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const AppIcon(AppIcons.editOutlined),
                     label: const Text('Edit profile'),
                   ),
                 ],
@@ -119,37 +120,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _AccountTile(
-                    icon: Icons.forum_outlined,
+                    icon: AppIcons.forumOutlined,
                     title: 'Messages',
                     subtitle: 'Conversations with readers and authors',
                     onTap: () => context.go('/community'),
                   ),
                   _AccountTile(
-                    icon: Icons.notifications_none,
+                    icon: AppIcons.notificationsNone,
                     title: 'Notifications',
                     subtitle: 'Follows, replies and story updates',
                     onTap: () => context.push('/notifications'),
                   ),
                   _AccountTile(
-                    icon: Icons.workspace_premium_outlined,
+                    icon: AppIcons.workspacePremiumOutlined,
                     title: 'Subscription',
                     subtitle: 'Plans and membership',
                     onTap: () => context.push('/billing/plans'),
                   ),
                   _AccountTile(
-                    icon: Icons.receipt_long_outlined,
+                    icon: AppIcons.receiptLongOutlined,
                     title: 'Payment history',
                     onTap: () => context.push('/billing/history'),
                   ),
                   _AccountTile(
-                    icon: Icons.help_outline,
+                    icon: AppIcons.helpOutline,
                     title: 'Help and support',
                     onTap: () => context.push('/help'),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   OutlinedButton.icon(
                     onPressed: loading ? null : logout,
-                    icon: const Icon(Icons.logout),
+                    icon: const AppIcon(AppIcons.logout),
                     label: Text(loading ? 'Signing out…' : 'Sign out'),
                   ),
                 ],
@@ -206,7 +207,7 @@ class _AccountTile extends StatelessWidget {
     required this.onTap,
     this.subtitle,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
@@ -223,11 +224,11 @@ class _AccountTile extends StatelessWidget {
           color: AppColors.primary.withValues(alpha: .16),
           borderRadius: BorderRadius.circular(AppRadii.md),
         ),
-        child: Icon(icon, color: AppColors.lavender),
+        child: AppIcon(icon, color: AppColors.lavender),
       ),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const AppIcon(AppIcons.chevronRight),
       onTap: onTap,
     ),
   );
@@ -250,7 +251,7 @@ class _ProfilePage extends StatelessWidget {
                   IconButton(
                     tooltip: 'Back',
                     onPressed: () => context.pop(),
-                    icon: const Icon(Icons.arrow_back_ios_new),
+                    icon: const AppIcon(AppIcons.arrowBackIosNew),
                   ),
                   Expanded(
                     child: Text(
@@ -261,7 +262,7 @@ class _ProfilePage extends StatelessWidget {
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => context.go('/profile'),
-                    icon: const Icon(Icons.close, size: 34),
+                    icon: const AppIcon(AppIcons.close, size: 34),
                   ),
                 ],
               ),
@@ -418,7 +419,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
                 child: const Column(
                   children: [
-                    Icon(Icons.cloud_upload_outlined, size: 32),
+                    AppIcon(AppIcons.cloudUploadOutlined, size: 32),
                     SizedBox(height: AppSpacing.sm),
                     Text('Choose profile image'),
                     SizedBox(height: AppSpacing.xs),
@@ -476,10 +477,10 @@ class SettingsScreen extends StatelessWidget {
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.xs,
               ),
-              secondary: Icon(
+              secondary: AppIcon(
                 usesLightTheme
-                    ? Icons.light_mode_outlined
-                    : Icons.dark_mode_outlined,
+                    ? AppIcons.lightModeOutlined
+                    : AppIcons.darkModeOutlined,
                 color: Theme.of(context).colorScheme.secondary,
                 size: 32,
               ),
@@ -498,37 +499,37 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _SettingsTile(
-          icon: Icons.person_outline,
+          icon: AppIcons.personOutline,
           title: 'Account',
           onTap: () => context.push('/profile/edit'),
         ),
         _SettingsTile(
-          icon: Icons.lock_outline,
+          icon: AppIcons.lockOutline,
           title: 'Privacy',
           subtitle: 'Managed by server policy',
         ),
         _SettingsTile(
-          icon: Icons.notifications_none,
+          icon: AppIcons.notificationsNone,
           title: 'Notifications',
           onTap: () => context.push('/settings/notifications'),
         ),
         const _SettingsTile(
-          icon: Icons.wifi,
+          icon: AppIcons.wifi,
           title: 'Streaming Quality',
           subtitle: 'Auto',
         ),
         const _SettingsTile(
-          icon: Icons.download_outlined,
+          icon: AppIcons.downloadOutlined,
           title: 'Downloads',
           subtitle: 'Not available',
         ),
         const _SettingsTile(
-          icon: Icons.language,
+          icon: AppIcons.language,
           title: 'Language',
           subtitle: 'English',
         ),
         _SettingsTile(
-          icon: Icons.help_outline,
+          icon: AppIcons.helpOutline,
           title: 'Help & Support',
           onTap: () => context.push('/help'),
         ),
@@ -621,22 +622,22 @@ class HelpSupportScreen extends StatelessWidget {
           readOnly: true,
           decoration: InputDecoration(
             hintText: 'Search help…',
-            prefixIcon: Icon(Icons.search, color: AppColors.primary),
+            prefixIcon: AppIcon(AppIcons.search, color: AppColors.primary),
           ),
         ),
         SizedBox(height: AppSpacing.lg),
-        _SettingsTile(icon: Icons.person_outline, title: 'Account & Login'),
-        _SettingsTile(icon: Icons.wifi, title: 'Streaming Issues'),
+        _SettingsTile(icon: AppIcons.personOutline, title: 'Account & Login'),
+        _SettingsTile(icon: AppIcons.wifi, title: 'Streaming Issues'),
         _SettingsTile(
-          icon: Icons.credit_card,
+          icon: AppIcons.creditCard,
           title: 'Billing & Subscriptions',
         ),
         _SettingsTile(
-          icon: Icons.movie_creation_outlined,
+          icon: AppIcons.movieCreationOutlined,
           title: 'Creating Movies',
         ),
         _SettingsTile(
-          icon: Icons.sports_esports_outlined,
+          icon: AppIcons.sportsEsportsOutlined,
           title: 'Interactive Features',
         ),
         SizedBox(height: AppSpacing.lg),
@@ -658,7 +659,7 @@ class _SettingsTile extends StatelessWidget {
     this.subtitle,
     this.onTap,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
@@ -673,7 +674,7 @@ class _SettingsTile extends StatelessWidget {
         side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       tileColor: Theme.of(context).colorScheme.surface.withValues(alpha: .82),
-      leading: Icon(
+      leading: AppIcon(
         icon,
         color: Theme.of(context).colorScheme.secondary,
         size: 34,
@@ -682,8 +683,8 @@ class _SettingsTile extends StatelessWidget {
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: onTap == null
           ? null
-          : Icon(
-              Icons.chevron_right,
+          : AppIcon(
+              AppIcons.chevronRight,
               color: Theme.of(context).colorScheme.secondary,
             ),
     ),
