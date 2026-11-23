@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../motion/app_reveal.dart';
@@ -48,8 +49,10 @@ class BrandTopBar extends StatelessWidget {
               child: FilledButton.icon(
                 key: ValueKey(signedIn),
                 onPressed: onAction,
-                icon: Icon(
-                  signedIn ? Icons.person_outline_rounded : Icons.login_rounded,
+                icon: AppIcon(
+                  signedIn
+                      ? AppIcons.personOutlineRounded
+                      : AppIcons.loginRounded,
                   size: 20,
                 ),
                 label: Text(signedIn ? 'Profile' : 'Sign in'),
