@@ -116,7 +116,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: DecoratedBox(
-      decoration: const BoxDecoration(color: Color(0xFF020B18)),
+      decoration: const BoxDecoration(color: AppColors.background),
       child: SafeArea(
         child: Stack(
           children: [
@@ -337,7 +337,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       fontWeight: FontWeight.w600,
     ),
     filled: true,
-    fillColor: const Color(0x66141E2D),
+    fillColor: AppColors.surface,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.lg),
       borderSide: const BorderSide(color: AppColors.disabled),
