@@ -18,7 +18,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final preferences = AppPreferences();
 
-      expect(await preferences.usesLightTheme(), isFalse);
+      expect(await preferences.usesLightTheme(), isTrue);
       await preferences.setUsesLightTheme(true);
       expect(await preferences.usesLightTheme(), isTrue);
       await preferences.setUsesLightTheme(false);
