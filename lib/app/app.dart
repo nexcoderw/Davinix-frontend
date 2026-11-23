@@ -14,7 +14,7 @@ class DanivixApp extends StatefulWidget {
 }
 
 class _DanivixAppState extends State<DanivixApp> {
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.light;
 
   @override
   void initState() {
@@ -24,8 +24,10 @@ class _DanivixAppState extends State<DanivixApp> {
 
   Future<void> _restoreTheme() async {
     final usesLightTheme = await AppPreferences().usesLightTheme();
-    if (mounted && usesLightTheme) {
-      setState(() => _themeMode = ThemeMode.light);
+    if (mounted) {
+      setState(
+        () => _themeMode = usesLightTheme ? ThemeMode.light : ThemeMode.dark,
+      );
     }
   }
 
