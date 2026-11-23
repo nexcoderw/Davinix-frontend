@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 
 /// A form-compatible select with the same decoration as text inputs.
@@ -7,7 +8,7 @@ class AppSelectField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.value,
-    this.icon = Icons.unfold_more_rounded,
+    this.icon = AppIcons.unfoldMoreRounded,
     this.validator,
     super.key,
   });
@@ -15,7 +16,7 @@ class AppSelectField<T> extends StatelessWidget {
   final T? value;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?>? onChanged;
-  final IconData icon;
+  final AppIconData icon;
   final FormFieldValidator<T>? validator;
 
   @override
@@ -24,10 +25,14 @@ class AppSelectField<T> extends StatelessWidget {
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
     initialValue: value,
+    icon: const AppIcon(AppIcons.unfoldMoreRounded, size: 18),
     items: items,
     isExpanded: true,
     onChanged: onChanged,
     validator: validator,
-    decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+    decoration: InputDecoration(
+      labelText: label,
+      prefixIcon: AppIcon(icon, size: 18),
+    ),
   );
 }
