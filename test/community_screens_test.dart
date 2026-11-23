@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:danivix/app/theme/app_theme.dart';
 import 'package:danivix/core/network/api_client.dart';
 import 'package:danivix/features/community/data/community_repository.dart';
@@ -70,7 +71,12 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Ari Films'), findsOneWidget);
-    expect(find.byIcon(Icons.verified), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppIcon && widget.icon == AppIcons.verified,
+      ),
+      findsOneWidget,
+    );
     expect(find.text('12'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Follow'), findsOneWidget);
   });
