@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/navigation/brand_top_bar.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../writing/domain/text_story.dart';
 import '../../../writing/presentation/story_providers.dart';
@@ -111,78 +112,16 @@ class _StoryHome extends ConsumerWidget {
 
 class _HomeHeader extends StatelessWidget {
   const _HomeHeader({required this.ref});
-
   final WidgetRef ref;
-
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authControllerProvider).user;
-    final name = user?.displayName.trim();
-    return Row(
-      children: [
-        _ReaderAvatar(name: name ?? '', imageUrl: user?.avatarUrl ?? ''),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name?.isNotEmpty == true ? 'Welcome back, $name' : 'Welcome to',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const DanivixWordmark(compact: true),
-            ],
-          ),
-        ),
-        IconButton.filledTonal(
-          tooltip: user == null ? 'Sign in' : 'Open profile',
-          onPressed: () => context.go(user == null ? '/login' : '/profile'),
-          icon: Icon(user == null ? Icons.login_rounded : Icons.person_outline),
-        ),
-      ],
+    final signedIn = ref.watch(authControllerProvider).user != null;
+    return BrandTopBar(
+      signedIn: signedIn,
+      onHome: () => context.go('/'),
+      onAction: () => context.push(signedIn ? '/profile' : '/login'),
     );
   }
-}
-
-class _ReaderAvatar extends StatelessWidget {
-  const _ReaderAvatar({required this.name, required this.imageUrl});
-
-  final String name;
-  final String imageUrl;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 48,
-    height: 48,
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(color: AppColors.lavender.withValues(alpha: .7)),
-    ),
-    child: ClipOval(
-      child: imageUrl.isNotEmpty
-          ? Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _avatarFallback(),
-            )
-          : _avatarFallback(),
-    ),
-  );
-
-  Widget _avatarFallback() => ColoredBox(
-    color: AppColors.surfaceElevated,
-    child: Center(
-      child: name.isEmpty
-          ? const Icon(Icons.auto_stories, color: AppColors.lavender)
-          : Text(
-              name[0].toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-    ),
-  );
 }
 
 class _DiscoveryPrompt extends StatelessWidget {
