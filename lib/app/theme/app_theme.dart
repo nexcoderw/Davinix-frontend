@@ -74,9 +74,17 @@ abstract final class AppMotion {
 abstract final class AppNavigation {
   static const height = 80.0;
   static const iconSlot = 44.0;
-  static const bookmarkWidth = 44.0;
-  static const bookmarkHeight = 40.0;
-  static const widthFraction = .7;
+  static const bookmarkWidth = 44.0; // legacy, kept for compatibility
+  static const bookmarkHeight = 40.0; // legacy, kept for compatibility
+  static const widthFraction = .7; // legacy, kept for compatibility
+
+  static const maxWidth = 420.0;
+  static const dockRadius = 30.0;
+  static const pillInset = 8.0;
+  static const iconLift = 7.0;
+  static const labelSize = 11.0;
+  static const travel = Duration(milliseconds: 560);
+  static const entrance = Duration(milliseconds: 650);
 }
 
 abstract final class AppTheme {
