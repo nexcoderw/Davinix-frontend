@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ class _IncomingCallMonitorState extends ConsumerState<IncomingCallMonitor> {
                           onPressed: responding
                               ? null
                               : () => respond('reject'),
-                          icon: const Icon(Icons.call_end),
+                          icon: const AppIcon(AppIcons.callEnd),
                           label: const Text('Decline'),
                         ),
                       ),
@@ -132,8 +133,10 @@ class _IncomingCallMonitorState extends ConsumerState<IncomingCallMonitor> {
                           onPressed: responding
                               ? null
                               : () => respond('accept'),
-                          icon: Icon(
-                            call.mode == 'video' ? Icons.videocam : Icons.call,
+                          icon: AppIcon(
+                            call.mode == 'video'
+                                ? AppIcons.videocam
+                                : AppIcons.call,
                           ),
                           label: const Text('Accept'),
                         ),
@@ -481,21 +484,23 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _CallControl(
-                      icon: muted ? Icons.mic_off : Icons.mic,
+                      icon: muted ? AppIcons.micOff : AppIcons.mic,
                       label: muted ? 'Unmute' : 'Mute',
                       onPressed: toggleMute,
                     ),
                     if (video) ...[
                       const SizedBox(width: AppSpacing.sm),
                       _CallControl(
-                        icon: cameraOff ? Icons.videocam_off : Icons.videocam,
+                        icon: cameraOff
+                            ? AppIcons.videocamOff
+                            : AppIcons.videocam,
                         label: cameraOff ? 'Camera on' : 'Camera off',
                         onPressed: toggleCamera,
                       ),
                     ],
                     const SizedBox(width: AppSpacing.sm),
                     _CallControl(
-                      icon: Icons.call_end,
+                      icon: AppIcons.callEnd,
                       label: 'End',
                       color: AppColors.error,
                       onPressed: endCall,
@@ -517,7 +522,7 @@ class _CallControl extends StatelessWidget {
     required this.onPressed,
     this.color = AppColors.surfaceElevated,
   });
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final FutureOr<void> Function() onPressed;
   final Color color;
@@ -538,7 +543,7 @@ class _CallControl extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon),
+            AppIcon(icon),
             const SizedBox(height: AppSpacing.xxs),
             Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],

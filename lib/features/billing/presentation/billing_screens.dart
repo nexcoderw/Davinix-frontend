@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -281,8 +282,8 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
                                 const CircleAvatar(
                                   radius: 30,
                                   backgroundColor: AppColors.surfaceElevated,
-                                  child: Icon(
-                                    Icons.toll,
+                                  child: AppIcon(
+                                    AppIcons.toll,
                                     color: AppColors.lavender,
                                   ),
                                 ),
@@ -307,10 +308,10 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
                                   style: Theme.of(context).textTheme.labelLarge,
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
-                                Icon(
+                                AppIcon(
                                   active
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_off,
+                                      ? AppIcons.radioButtonChecked
+                                      : AppIcons.radioButtonOff,
                                   color: active
                                       ? AppColors.primary
                                       : AppColors.textSecondary,
@@ -324,7 +325,7 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
                     const SizedBox(height: AppSpacing.md),
                     PrimaryButton(
                       label: 'Continue to Payment',
-                      icon: Icons.arrow_forward,
+                      icon: AppIcons.arrowForward,
                       onPressed: () => context.push(
                         '/billing/checkout/credits/${items[selected]['id']}',
                       ),
@@ -400,8 +401,8 @@ class _PlanCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(
               children: [
-                const Icon(
-                  Icons.check_circle_outline,
+                const AppIcon(
+                  AppIcons.checkCircleOutline,
                   color: AppColors.lavender,
                 ),
                 const SizedBox(width: AppSpacing.sm),
