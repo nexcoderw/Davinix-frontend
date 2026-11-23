@@ -72,18 +72,25 @@ abstract final class AppMotion {
 }
 
 abstract final class AppNavigation {
+  // Legacy names, kept so nothing else breaks.
   static const height = 80.0;
   static const iconSlot = 44.0;
-  static const bookmarkWidth = 44.0; // legacy, kept for compatibility
-  static const bookmarkHeight = 40.0; // legacy, kept for compatibility
-  static const widthFraction = .7; // legacy, kept for compatibility
-
+  static const bookmarkWidth = 44.0;
+  static const bookmarkHeight = 40.0;
+  static const widthFraction = .7;
   static const maxWidth = 420.0;
   static const dockRadius = 30.0;
   static const pillInset = 8.0;
-  static const iconLift = 7.0;
   static const labelSize = 11.0;
-  static const travel = Duration(milliseconds: 560);
+
+  // Glass dock.
+  static const accent = Color(0xFF5A14FF); // vivid violet from the reference
+  static const circle = 60.0; // diameter of each bubble
+  static const pad = 8.0; // inner padding of the dock
+  static const gap = 14.0; // gap between bubbles (bubbles / ring)
+  static const overlap = 14.0; // bubble overlap (expanded)
+  static const labelRoom = 96.0; // extra width for the label (expanded)
+  static const travel = Duration(milliseconds: 520);
   static const entrance = Duration(milliseconds: 650);
 }
 
