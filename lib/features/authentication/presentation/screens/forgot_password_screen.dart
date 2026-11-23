@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -60,29 +61,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) => AuthPageLayout(
+    title: 'Reset your password',
+    subtitle: 'Enter your email to receive a password reset link.',
+    onClose: () => context.go('/'),
     child: Form(
       key: form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const DanivixWordmark(compact: true),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Reset your password',
-            style: Theme.of(context).textTheme.displaySmall,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Enter your account email. For privacy, the response is the same whether an account exists or not.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.xl),
           if (submitted)
             const StatusPanel(
               message:
-                  'If an eligible account exists and email delivery is configured, reset instructions will be delivered.',
+                  'If this email matches an account, check your inbox for password reset instructions.',
             )
           else ...[
             if (error != null) ...[
@@ -92,6 +82,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             AppTextField(
               controller: email,
               label: 'Email address',
+              icon: AppIcons.mailOutline,
+              enabled: !loading,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.email],
@@ -106,14 +98,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: 'Request reset link',
+              icon: AppIcons.mailOutline,
               loading: loading,
               onPressed: submit,
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          TextButton(
+          TextButton.icon(
+            icon: const AppIcon(AppIcons.arrowBack, size: 18),
             onPressed: () => context.go('/login'),
-            child: const Text('Back to Login'),
+            label: const Text('Back to Login'),
           ),
         ],
       ),
@@ -190,18 +184,14 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen> {
 
   @override
   Widget build(BuildContext context) => AuthPageLayout(
+    title: 'Choose a new password',
+    subtitle: 'Use a strong password that you do not use on another account.',
+    onClose: () => context.go('/'),
     child: Form(
       key: form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const DanivixWordmark(compact: true),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Choose a new password',
-            style: Theme.of(context).textTheme.displaySmall,
-          ),
-          const SizedBox(height: AppSpacing.xl),
           if (widget.uid.isEmpty || widget.token.isEmpty)
             const StatusPanel(
               message: 'This reset link is incomplete. Request a new link.',
@@ -219,6 +209,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen> {
             AppTextField(
               controller: password,
               label: 'New password',
+              enabled: !loading,
               obscureText: true,
               textInputAction: TextInputAction.next,
               validator: (value) => (value?.length ?? 0) >= 8
@@ -229,6 +220,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen> {
             AppTextField(
               controller: confirmation,
               label: 'Confirm new password',
+              enabled: !loading,
               obscureText: true,
               textInputAction: TextInputAction.done,
               validator: (value) =>
@@ -243,9 +235,10 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          TextButton(
+          TextButton.icon(
+            icon: const AppIcon(AppIcons.loginRounded, size: 18),
             onPressed: () => context.go('/login'),
-            child: const Text('Return to Login'),
+            label: const Text('Return to Login'),
           ),
         ],
       ),
