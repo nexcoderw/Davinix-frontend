@@ -16,7 +16,7 @@ class AppPreferences {
 
   Future<bool> usesLightTheme() async {
     final preferences = await SharedPreferences.getInstance();
-    return preferences.getBool(_lightThemeKey) ?? false;
+    return preferences.getBool(_lightThemeKey) ?? true;
   }
 
   Future<void> setUsesLightTheme(bool enabled) async {
