@@ -57,7 +57,7 @@ abstract final class AppRadii {
 
 abstract final class AppSizes {
   static const inputHeight = 64.0;
-  static const inputIcon = 18.0;
+  static const inputIcon = 16.0;
   static const minTouchTarget = 48.0;
   static const buttonHeight = 60.0;
   static const contentMaxWidth = 440.0;
