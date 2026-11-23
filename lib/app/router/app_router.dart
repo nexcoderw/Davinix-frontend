@@ -5,6 +5,7 @@ import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/community/presentation/community_screens.dart';
 import '../../features/community/presentation/call_screens.dart';
+import '../../features/community/presentation/screens/contact_settings_screen.dart';
 import '../../features/community/presentation/reader_hubs.dart';
 import '../../features/community/presentation/story_social_screens.dart';
 import '../../features/billing/presentation/billing_screens.dart';
@@ -108,6 +109,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(
+      path: '/settings/contacts',
+      builder: (_, _) => const ContactSettingsScreen(),
+    ),
+    GoRoute(
       path: '/settings/notifications',
       builder: (_, _) => const NotificationSettingsScreen(),
     ),
@@ -191,8 +196,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/stories/:id/read',
-      builder: (_, state) =>
-          StoryReaderScreen(storyId: state.pathParameters['id']!),
+      builder: (_, state) => StoryReaderScreen(
+        storyId: state.pathParameters['id']!,
+        initialChapterId: state.uri.queryParameters['chapter'],
+      ),
     ),
     GoRoute(
       path: '/calls/:id',
