@@ -1,9 +1,11 @@
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../authentication/presentation/providers/auth_providers.dart';
 
 import '../../../../core/widgets/app_components.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({
     required this.index,
     required this.onSelect,
@@ -36,40 +38,46 @@ class AppShell extends StatelessWidget {
     ),
   ];
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      if (constraints.maxWidth >= 600) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final visibleDestinations = ref.watch(authControllerProvider).user == null
+        ? destinations.take(3).toList()
+        : destinations;
+    final visibleIndex = index < visibleDestinations.length ? index : 0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 600) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: visibleIndex,
+                  onDestinationSelected: onSelect,
+                  labelType: NavigationRailLabelType.all,
+                  destinations: visibleDestinations
+                      .map(
+                        (d) => NavigationRailDestination(
+                          icon: d.icon,
+                          selectedIcon: d.selectedIcon,
+                          label: Text(d.label),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: child),
+              ],
+            ),
+          );
+        }
         return Scaffold(
-          body: Row(
-            children: [
-              NavigationRail(
-                selectedIndex: index,
-                onDestinationSelected: onSelect,
-                labelType: NavigationRailLabelType.all,
-                destinations: destinations
-                    .map(
-                      (d) => NavigationRailDestination(
-                        icon: d.icon,
-                        selectedIcon: d.selectedIcon,
-                        label: Text(d.label),
-                      ),
-                    )
-                    .toList(),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: child),
-            ],
+          body: child,
+          bottomNavigationBar: DanivixNavigationBar(
+            selectedIndex: visibleIndex,
+            onDestinationSelected: onSelect,
+            destinations: visibleDestinations,
           ),
         );
-      }
-      return Scaffold(
-        body: child,
-        bottomNavigationBar: DanivixNavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: onSelect,
-          destinations: destinations,
-        ),
-      );
-    },
-  );
+      },
+    );
+  }
 }
