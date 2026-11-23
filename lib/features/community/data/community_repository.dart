@@ -6,6 +6,13 @@ import '../domain/community_models.dart';
 class CommunityRepository {
   CommunityRepository(this.client);
   final ApiClient client;
+  Future<List<CreatorProfile>> creators({String search = ''}) async =>
+      _profiles(
+        (await client.dio.get<Map<String, dynamic>>(
+          '/creators/',
+          queryParameters: {'search': search},
+        )).data,
+      );
   Future<CreatorProfile> creator(String id) async => CreatorProfile.fromJson(
     (await client.dio.get<Map<String, dynamic>>('/creators/$id/')).data!,
   );
