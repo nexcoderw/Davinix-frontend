@@ -12,6 +12,11 @@ use it for readable foreground accents on dark backgrounds, not as the primary
 button fill. Use white text on the primary fill. No gradients, oversized glow,
 decorative badges, fabricated counts, or generic promotional filler.
 
+Light mode is the default for new installs; preserve an explicitly saved dark
+mode preference. Buttons use a full pill shape, compact Outfit labels, and a
+meaningful action icon. Inputs and selects explicitly inherit Outfit typography.
+Onboarding introduces reading and community, never retired AI creation features.
+
 Type scale: display 24, heading 20, title 18/16, body 15/14, buttons 13.
 Keep 48-pixel interactive targets even when the label is smaller. Support text
 scaling, visible focus, screen-reader labels, and readable contrast. Do not use
