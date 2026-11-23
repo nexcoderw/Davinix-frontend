@@ -240,6 +240,7 @@ String? authRedirect({required String path, required bool authenticated}) {
     '/',
     '/splash',
     '/stories',
+    '/community',
     '/forgot-password',
     '/reset-password',
   };
