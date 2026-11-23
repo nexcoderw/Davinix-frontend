@@ -54,55 +54,80 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              children: [
-                Text(
-                  'DANIVIX',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const Spacer(),
-                Tooltip(
-                  message: 'Skip onboarding',
-                  child: TextButton.icon(
-                    onPressed: finish,
-                    icon: const Icon(Icons.skip_next_rounded),
-                    label: const Text('Skip'),
-                  ),
-                ),
-              ],
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.standard,
+          child: SizedBox.expand(
+            key: ValueKey(page),
+            child: Image.asset(
+              page == 0
+                  ? 'assets/images/introduction1.png'
+                  : 'assets/images/introduction2.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              excludeFromSemantics: true,
             ),
           ),
-          Expanded(
-            child: PageView.builder(
-              controller: controller,
-              itemCount: 2,
-              onPageChanged: (value) => setState(() => page = value),
-              itemBuilder: (context, index) => OnboardingPage(index: index),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: SizedBox(
-              width: double.infinity,
-              child: PrimaryButton(
-                label: page == 0 ? 'Next' : 'Start reading',
-                icon: page == 0
-                    ? Icons.arrow_forward_rounded
-                    : Icons.menu_book_rounded,
-                onPressed: next,
+        ),
+        const ColoredBox(color: AppColors.scrim),
+        SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  children: [
+                    Text(
+                      'DANIVIX',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.onArtwork,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const Spacer(),
+                    Tooltip(
+                      message: 'Skip onboarding',
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.onArtwork,
+                        ),
+                        onPressed: finish,
+                        icon: const Icon(Icons.skip_next_rounded),
+                        label: const Text('Skip'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Expanded(
+                child: PageView.builder(
+                  controller: controller,
+                  itemCount: 2,
+                  onPageChanged: (value) => setState(() => page = value),
+                  itemBuilder: (context, index) => OnboardingPage(index: index),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: PrimaryButton(
+                    label: page == 0 ? 'Next' : 'Start reading',
+                    icon: page == 0
+                        ? Icons.arrow_forward_rounded
+                        : Icons.menu_book_rounded,
+                    onPressed: next,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
