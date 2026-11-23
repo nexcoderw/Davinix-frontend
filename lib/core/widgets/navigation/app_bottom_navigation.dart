@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/app_theme.dart';
 
 class DanivixNavigationBar extends StatelessWidget {
   const DanivixNavigationBar({
@@ -7,25 +8,122 @@ class DanivixNavigationBar extends StatelessWidget {
     required this.destinations,
     super.key,
   });
-
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final List<NavigationDestination> destinations;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Theme.of(context).navigationBarTheme.backgroundColor,
-      border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
-    ),
-    child: SafeArea(
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : AppMotion.quick;
+    return SafeArea(
       top: false,
-      child: NavigationBar(
-        height: 68,
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
-        destinations: destinations,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.xxl),
+            border: Border.all(color: colors.outlineVariant),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow.withValues(alpha: .08),
+                blurRadius: AppSpacing.md,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Row(
+              children: List.generate(destinations.length, (index) {
+                final selected = index == selectedIndex;
+                final destination = destinations[index];
+                return Expanded(
+                  flex: selected ? 2 : 1,
+                  child: Semantics(
+                    onTap: () => onDestinationSelected(index),
+                    selected: selected,
+                    button: true,
+                    label: destination.label,
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: destination.label,
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        decoration: BoxDecoration(
+                          color: selected ? colors.primary : Colors.transparent,
+                          borderRadius: BorderRadius.circular(AppSpacing.xxl),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(AppSpacing.xxl),
+                            onTap: () => onDestinationSelected(index),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: 56,
+                                minWidth: AppSizes.minTouchTarget,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xxs,
+                                  vertical: AppSpacing.xs,
+                                ),
+                                child: IconTheme(
+                                  data: IconThemeData(
+                                    color: selected
+                                        ? colors.onPrimary
+                                        : colors.onSurfaceVariant,
+                                    size: 24,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      selected
+                                          ? destination.selectedIcon ??
+                                                destination.icon
+                                          : destination.icon,
+                                      if (selected) ...[
+                                        const SizedBox(width: AppSpacing.xs),
+                                        Flexible(
+                                          child: Text(
+                                            destination.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelLarge
+                                                ?.copyWith(
+                                                  color: colors.onPrimary,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
