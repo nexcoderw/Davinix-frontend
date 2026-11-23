@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,7 +124,7 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
                 controller: search,
                 label: 'Search members',
                 hint: 'Search writers and readers…',
-                icon: Icons.search,
+                icon: AppIcons.search,
                 textInputAction: TextInputAction.search,
                 onFieldSubmitted: (_) => submitSearch(),
               ),
@@ -131,7 +132,7 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
               PrimaryButton(
                 onPressed: submitSearch,
                 label: 'Search',
-                icon: Icons.search,
+                icon: AppIcons.search,
               ),
               const SizedBox(height: AppSpacing.lg),
               _CommunityTabs(
@@ -337,8 +338,8 @@ class _FeaturedCommunityStory extends StatelessWidget {
                   story.coverUrl.isEmpty
                       ? const ColoredBox(
                           color: AppColors.surfaceElevated,
-                          child: Icon(
-                            Icons.auto_stories,
+                          child: AppIcon(
+                            AppIcons.autoStories,
                             color: AppColors.lavender,
                             size: 52,
                           ),
@@ -348,7 +349,7 @@ class _FeaturedCommunityStory extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const ColoredBox(
                             color: AppColors.surfaceElevated,
-                            child: Icon(Icons.auto_stories),
+                            child: AppIcon(AppIcons.autoStories),
                           ),
                         ),
                   const Align(
@@ -488,7 +489,7 @@ class _MemberTile extends StatelessWidget {
         ),
         if (member.isVerified) ...[
           const SizedBox(width: AppSpacing.xxs),
-          const Icon(Icons.verified, size: 16, color: AppColors.lavender),
+          const AppIcon(AppIcons.verified, size: 16, color: AppColors.lavender),
         ],
       ],
     ),
@@ -587,8 +588,8 @@ class _LibraryStoryCard extends StatelessWidget {
                   ? const ColoredBox(
                       color: AppColors.surfaceElevated,
                       child: Center(
-                        child: Icon(
-                          Icons.auto_stories,
+                        child: AppIcon(
+                          AppIcons.autoStories,
                           color: AppColors.lavender,
                           size: 38,
                         ),
@@ -599,7 +600,7 @@ class _LibraryStoryCard extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
                         color: AppColors.surfaceElevated,
-                        child: Icon(Icons.auto_stories),
+                        child: AppIcon(AppIcons.autoStories),
                       ),
                     ),
             ),
@@ -628,15 +629,15 @@ class _LibraryStoryCard extends StatelessWidget {
                     const Spacer(),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.menu_book_outlined,
+                        const AppIcon(
+                          AppIcons.menuBookOutlined,
                           size: 18,
                           color: AppColors.lavender,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text('${story.chapters.length} chapters'),
                         const Spacer(),
-                        const Icon(Icons.arrow_forward, size: 18),
+                        const AppIcon(AppIcons.arrowForward, size: 18),
                       ],
                     ),
                   ],
@@ -679,7 +680,7 @@ class _ConversationTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const AppIcon(AppIcons.chevronRight),
         onTap: () => context.push('/messages/${conversation.id}'),
       ),
     );
