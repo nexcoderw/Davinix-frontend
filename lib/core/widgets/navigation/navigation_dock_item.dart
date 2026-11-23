@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 
-/// An icon lifts into the shared bookmark as its destination becomes active.
-class NavigationDockItem extends StatelessWidget {
+/// An icon that lifts and bounces as its destination becomes active, while
+/// the label slides in underneath. Includes a tactile press-down effect.
+class NavigationDockItem extends StatefulWidget {
   const NavigationDockItem({
     required this.destination,
     required this.selected,
@@ -16,40 +17,64 @@ class NavigationDockItem extends StatelessWidget {
   final Duration duration;
 
   @override
+  State<NavigationDockItem> createState() => _NavigationDockItemState();
+}
+
+class _NavigationDockItemState extends State<NavigationDockItem> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final destination = widget.destination;
+    final selected = widget.selected;
+    final pressDuration = widget.duration == Duration.zero
+        ? Duration.zero
+        : const Duration(milliseconds: 140);
+
     return Semantics(
       selected: selected,
       button: true,
       label: destination.label,
-      onTap: onTap,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: destination.label,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadii.lg),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          onTapDown: (_) => _setPressed(true),
+          onTapUp: (_) => _setPressed(false),
+          onTapCancel: () => _setPressed(false),
+          child: AnimatedScale(
+            scale: _pressed ? .9 : 1,
+            duration: pressDuration,
+            curve: Curves.easeOut,
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: selected ? 1 : 0),
-              duration: duration,
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: AppNavigation.iconSlot,
-                    child: Center(
-                      child: Transform.translate(
-                        offset: Offset(0, -AppSpacing.xxs * value),
+              duration: widget.duration,
+              curve: Curves.easeOutBack,
+              builder: (context, value, _) {
+                final clamped = value.clamp(0.0, 1.0);
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: Offset(0, -AppNavigation.iconLift * value),
+                      child: Transform.scale(
+                        scale: 1 + .08 * value,
                         child: IconTheme(
                           data: IconThemeData(
-                            size: 22,
+                            size: 24,
                             color: Color.lerp(
                               colors.onSurfaceVariant,
                               colors.onPrimary,
-                              value,
+                              clamped,
                             ),
                           ),
                           child: selected
@@ -58,27 +83,32 @@ class NavigationDockItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxs,
-                    ),
-                    child: AnimatedOpacity(
-                      opacity: selected ? 1 : 0,
-                      duration: duration,
-                      child: Text(
-                        destination.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
+                    Positioned(
+                      left: AppSpacing.xxs,
+                      right: AppSpacing.xxs,
+                      bottom: AppSpacing.sm,
+                      child: Opacity(
+                        opacity: clamped,
+                        child: Transform.translate(
+                          offset: Offset(0, 6 * (1 - value)),
+                          child: Text(
+                            destination.label,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: AppNavigation.labelSize,
+                              letterSpacing: .2,
+                              color: colors.onPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+              },
             ),
           ),
         ),
