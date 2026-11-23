@@ -50,7 +50,10 @@ void main() {
       expect(selected, 2);
       expect(region(2).width, greaterThan(homeWidth));
       for (var index = 0; index < 3; index++) {
-        expect(region(index).right, closeTo(region(index + 1).left, .01));
+        expect(
+          region(index + 1).left - region(index).right,
+          closeTo(AppNavigation.gap, .01),
+        );
         expect(region(index).width, greaterThanOrEqualTo(48));
       }
       // A tap at a tab's trailing edge must not be stolen by its neighbour.
