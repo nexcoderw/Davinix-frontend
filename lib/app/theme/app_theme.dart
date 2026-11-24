@@ -71,6 +71,20 @@ abstract final class AppMotion {
   static const ambient = Duration(milliseconds: 1600);
 }
 
+abstract final class AppHome {
+  static const heroHeight = 296.0;
+  static const glassBlur = 18.0;
+  static const writerAvatar = 56.0;
+  static const writerWidth = 76.0;
+}
+
+abstract final class AppStoryLayout {
+  static const columns = 2;
+  static const coverAspectRatio = 1.6;
+  static const gridMaxWidth = 640.0;
+  static const readerCoverHeight = 144.0;
+}
+
 abstract final class AppNavigation {
   // Legacy names, kept so nothing else breaks.
   static const height = 80.0;
@@ -78,18 +92,14 @@ abstract final class AppNavigation {
   static const bookmarkWidth = 44.0;
   static const bookmarkHeight = 40.0;
   static const widthFraction = .7;
-  static const maxWidth = 420.0;
-  static const dockRadius = 30.0;
-  static const pillInset = 8.0;
-  static const labelSize = 11.0;
 
   // Glass dock.
-  static const accent = Color(0xFF5A14FF); // vivid violet from the reference
-  static const circle = 60.0; // diameter of each bubble
-  static const pad = 8.0; // inner padding of the dock
-  static const gap = 14.0; // gap between bubbles (bubbles / ring)
-  static const overlap = 14.0; // bubble overlap (expanded)
-  static const labelRoom = 96.0; // extra width for the label (expanded)
+  static const accent = Color(0xFF5A14FF); // violet from the reference
+  static const circle = 64.0; // diameter of each bubble
+  static const pad = 8.0; // dock inner padding (circle + 2 * pad = 80)
+  static const gap = 8.0; // space between bubbles (bubbles / ring)
+  static const overlap = 14.0; // how far circles overlap (expanded)
+  static const neckRatio = 2.7; // blob: bump spacing / bump radius
   static const travel = Duration(milliseconds: 520);
   static const entrance = Duration(milliseconds: 650);
 }
