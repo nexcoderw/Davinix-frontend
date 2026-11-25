@@ -7,8 +7,12 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
 import '../../../../core/widgets/navigation/brand_top_bar.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../community/presentation/community_providers.dart';
 import '../../../writing/domain/text_story.dart';
 import '../../../writing/presentation/story_providers.dart';
+import '../../../writing/presentation/widgets/story_grid.dart';
+import '../widgets/featured_story_card.dart';
+import '../widgets/writer_updates_strip.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -18,13 +22,19 @@ class HomeScreen extends ConsumerWidget {
     color: AppColors.background,
     child: SafeArea(
       child: RefreshIndicator(
-        onRefresh: () => ref.refresh(publicStoriesProvider.future),
+        onRefresh: () async {
+          ref.invalidate(creatorsProvider(''));
+          ref.invalidate(openedStoriesProvider);
+          ref.invalidate(publicStoriesProvider);
+          await ref.read(publicStoriesProvider.future);
+        },
         child: ref
             .watch(publicStoriesProvider)
             .when(
               loading: () =>
                   const AppLoadingIndicator(label: 'Loading your story worlds'),
               error: (_, _) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 children: [
                   _HomeHeader(ref: ref),
@@ -56,6 +66,7 @@ class _StoryHome extends ConsumerWidget {
         .take(5)
         .toList();
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.sm,
@@ -65,9 +76,9 @@ class _StoryHome extends ConsumerWidget {
       children: [
         _HomeHeader(ref: ref),
         const SizedBox(height: AppSpacing.md),
-        const _DiscoveryPrompt(),
+        WriterUpdatesStrip(stories: stories),
         const SizedBox(height: AppSpacing.md),
-        _StoryHero(story: stories.firstOrNull),
+        FeaturedStoryCard(story: stories.firstOrNull),
         if (genres.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -86,7 +97,7 @@ class _StoryHome extends ConsumerWidget {
         ],
         const SizedBox(height: AppSpacing.xl),
         _SectionHeading(
-          title: 'Fresh from the community',
+          title: 'Recent stories',
           subtitle: '${stories.length} published',
           onTap: () => context.go('/stories'),
         ),
@@ -97,15 +108,7 @@ class _StoryHome extends ConsumerWidget {
             message: 'Published community stories will appear here.',
           )
         else
-          ...stories
-              .skip(1)
-              .take(6)
-              .map(
-                (story) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _RecentStoryCard(story: story),
-                ),
-              ),
+          StoryGrid(stories: stories.take(6).toList()),
       ],
     );
   }
@@ -118,138 +121,13 @@ class _HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final signedIn = ref.watch(authControllerProvider).user != null;
     return BrandTopBar(
+      avatarUrl: ref.watch(authControllerProvider).user?.avatarUrl ?? '',
+      displayName: ref.watch(authControllerProvider).user?.displayName ?? '',
       signedIn: signedIn,
       onHome: () => context.go('/'),
       onAction: () => context.push(signedIn ? '/profile' : '/login'),
     );
   }
-}
-
-class _DiscoveryPrompt extends StatelessWidget {
-  const _DiscoveryPrompt();
-
-  @override
-  Widget build(BuildContext context) => GlassPanel(
-    child: Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: .2),
-            borderRadius: BorderRadius.circular(AppRadii.md),
-          ),
-          child: const AppIcon(AppIcons.autoAwesome, color: AppColors.lavender),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Find your next world',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(
-                'Discover a story and meet readers inside it.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: 'Browse all stories',
-          onPressed: () => context.go('/stories'),
-          icon: const AppIcon(AppIcons.arrowOutwardRounded),
-        ),
-      ],
-    ),
-  );
-}
-
-class _StoryHero extends StatelessWidget {
-  const _StoryHero({this.story});
-
-  final TextStory? story;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 390,
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.xl),
-      border: Border.all(color: AppColors.text.withValues(alpha: .1)),
-    ),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        _StoryCover(
-          coverUrl: story?.coverUrl ?? '',
-          fallbackAsset: 'assets/images/home4.png',
-        ),
-        const DecoratedBox(decoration: BoxDecoration(color: Color(0x52000000))),
-        Positioned(
-          left: AppSpacing.md,
-          top: AppSpacing.md,
-          child: GlassPanel(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
-            ),
-            borderRadius: AppRadii.xl,
-            child: Text(
-              story?.genreName.isNotEmpty == true
-                  ? story!.genreName
-                  : 'FEATURED STORY',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: AppColors.text,
-                letterSpacing: 1,
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          left: AppSpacing.md,
-          right: AppSpacing.md,
-          bottom: AppSpacing.md,
-          child: GlassPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  story?.title ?? 'Stories live here',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  story == null
-                      ? 'Read beyond the ordinary.'
-                      : [
-                          story!.ownerName,
-                          '${story!.chapters.length} chapters',
-                        ].where((value) => value.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                FilledButton.icon(
-                  onPressed: story == null
-                      ? null
-                      : () => context.push('/stories/${story!.id}/read'),
-                  icon: const AppIcon(AppIcons.menuBookRounded),
-                  label: Text(story == null ? 'Coming soon' : 'Start reading'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _GenreChip extends StatelessWidget {
@@ -302,91 +180,14 @@ class _SectionHeading extends StatelessWidget {
           ],
         ),
       ),
-      TextButton(onPressed: onTap, child: const Text('See all')),
+      TextButton.icon(
+        onPressed: onTap,
+        icon: const AppIcon(
+          AppIcons.arrowForwardIosRounded,
+          size: AppSizes.inputIcon,
+        ),
+        label: const Text('See all'),
+      ),
     ],
   );
-}
-
-class _RecentStoryCard extends StatelessWidget {
-  const _RecentStoryCard({required this.story});
-
-  final TextStory story;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => context.push('/stories/${story.id}/read'),
-      child: SizedBox(
-        height: 124,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 104,
-              child: _StoryCover(
-                coverUrl: story.coverUrl,
-                fallbackAsset: 'assets/images/home5.png',
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      story.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      [
-                        story.genreName,
-                        story.ownerName,
-                      ].where((value) => value.isNotEmpty).join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      story.synopsis,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(right: AppSpacing.xs),
-              child: AppIcon(AppIcons.arrowForwardIosRounded, size: 16),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _StoryCover extends StatelessWidget {
-  const _StoryCover({required this.coverUrl, required this.fallbackAsset});
-
-  final String coverUrl;
-  final String fallbackAsset;
-
-  @override
-  Widget build(BuildContext context) {
-    final fallback = Image.asset(fallbackAsset, fit: BoxFit.cover);
-    if (coverUrl.isEmpty) return fallback;
-    return Image.network(
-      coverUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => fallback,
-    );
-  }
 }
