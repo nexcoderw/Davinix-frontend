@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/auth/auth_gate.dart';
+import '../../../core/widgets/navigation/profile_avatar_button.dart';
+import '../../community/presentation/widgets/chapter_invite_sheet.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../domain/text_story.dart';
 import '../../community/presentation/story_social_screens.dart';
 import '../../shell/presentation/app_shell.dart';
 import 'story_providers.dart';
+import 'widgets/story_reader_header.dart';
 
 class StoryDashboardScreen extends ConsumerWidget {
   const StoryDashboardScreen({super.key});
@@ -81,22 +85,85 @@ class StoryDashboardScreen extends ConsumerWidget {
 }
 
 class StoryReaderScreen extends ConsumerStatefulWidget {
-  const StoryReaderScreen({required this.storyId, super.key});
+  const StoryReaderScreen({
+    required this.storyId,
+    this.initialChapterId,
+    super.key,
+  });
 
   final String storyId;
+  final String? initialChapterId;
 
   @override
   ConsumerState<StoryReaderScreen> createState() => _StoryReaderScreenState();
 }
 
 class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
-  final pages = PageController();
+  PageController? pages;
   int chapterIndex = 0;
+  String? recordedStory;
+
+  void recordOpenedStory(TextStory story) {
+    final account = ref.read(authControllerProvider).user?.id;
+    final key = '${account ?? 'guest'}:${story.id}';
+    if (story.chapters.isEmpty || recordedStory == key) return;
+    recordedStory = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      try {
+        await ref
+            .read(readingHistoryRepositoryProvider)
+            .markOpened(account, story.id);
+        if (mounted) ref.invalidate(openedStoriesProvider);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Reading history could not be saved on this device.',
+              ),
+            ),
+          );
+        }
+      }
+    });
+  }
 
   @override
   void dispose() {
-    pages.dispose();
+    pages?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant StoryReaderScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storyId != widget.storyId ||
+        oldWidget.initialChapterId != widget.initialChapterId) {
+      final previous = pages;
+      pages = null;
+      chapterIndex = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
+    }
+  }
+
+  Future<void> inviteFriend(TextStory story) async {
+    if (story.chapters.isEmpty) return;
+    final chapter = story.chapters[chapterIndex];
+    if (!await requireAuthentication(context, ref, action: 'invite friends')) {
+      return;
+    }
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ChapterInviteSheet(
+        storyId: story.id,
+        chapterId: chapter.id,
+        chapterTitle: chapter.title,
+      ),
+    );
   }
 
   void showDiscussion(TextStory story) {
@@ -147,13 +214,24 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
             message: 'This published story could not be opened.',
             onRetry: () => ref.invalidate(publicStoryProvider(widget.storyId)),
           ),
-          data: (story) => _BookReader(
-            story: story,
-            pages: pages,
-            chapterIndex: chapterIndex,
-            onChapterChanged: (value) => setState(() => chapterIndex = value),
-            onDiscussion: () => showDiscussion(story),
-          ),
+          data: (story) {
+            recordOpenedStory(story);
+            if (pages == null) {
+              final target = story.chapters.indexWhere(
+                (chapter) => chapter.id == widget.initialChapterId,
+              );
+              chapterIndex = target < 0 ? 0 : target;
+              pages = PageController(initialPage: chapterIndex);
+            }
+            return _BookReader(
+              story: story,
+              pages: pages!,
+              chapterIndex: chapterIndex,
+              onChapterChanged: (value) => setState(() => chapterIndex = value),
+              onDiscussion: () => showDiscussion(story),
+              onInvite: () => inviteFriend(story),
+            );
+          },
         ),
     bottomNavigationBar: DanivixNavigationBar(
       selectedIndex: 1,
@@ -175,6 +253,7 @@ class _BookReader extends ConsumerWidget {
     required this.chapterIndex,
     required this.onChapterChanged,
     required this.onDiscussion,
+    required this.onInvite,
   });
 
   final TextStory story;
@@ -182,6 +261,7 @@ class _BookReader extends ConsumerWidget {
   final int chapterIndex;
   final ValueChanged<int> onChapterChanged;
   final VoidCallback onDiscussion;
+  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -199,27 +279,54 @@ class _BookReader extends ConsumerWidget {
         children: [
           _ReaderTopBar(
             avatarUrl: ref.watch(authControllerProvider).user?.avatarUrl ?? '',
+            displayName:
+                ref.watch(authControllerProvider).user?.displayName ?? '',
+            signedIn: ref.watch(authControllerProvider).user != null,
             onCommunity: onDiscussion,
+            onInvite: onInvite,
           ),
-          _StoryIdentity(story: story),
-          _ReaderControls(
-            story: story,
-            chapterIndex: chapterIndex,
-            onChapterSelected: (index) => pages.animateToPage(
-              index,
-              duration: AppMotion.standard,
-              curve: Curves.easeOutCubic,
-            ),
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: StoryReaderHeader(story: story),
           ),
+          const SizedBox(height: AppSpacing.xs),
           Expanded(
-            child: PageView.builder(
-              controller: pages,
-              itemCount: story.chapters.length,
-              onPageChanged: onChapterChanged,
-              itemBuilder: (context, index) => _ChapterPage(
-                story: story,
-                chapter: story.chapters[index],
-                chapterNumber: index + 1,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: ClipRRect(
+                key: const ValueKey('reader-paper-card'),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: Column(
+                  children: [
+                    _ReaderControls(
+                      story: story,
+                      chapterIndex: chapterIndex,
+                      onChapterSelected: (index) => pages.animateToPage(
+                        index,
+                        duration: AppMotion.standard,
+                        curve: Curves.easeOutCubic,
+                      ),
+                    ),
+                    Expanded(
+                      child: PageView.builder(
+                        controller: pages,
+                        itemCount: story.chapters.length,
+                        onPageChanged: onChapterChanged,
+                        itemBuilder: (context, index) => _ChapterPage(
+                          story: story,
+                          chapter: story.chapters[index],
+                          chapterNumber: index + 1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -230,10 +337,19 @@ class _BookReader extends ConsumerWidget {
 }
 
 class _ReaderTopBar extends StatelessWidget {
-  const _ReaderTopBar({required this.avatarUrl, required this.onCommunity});
+  const _ReaderTopBar({
+    required this.avatarUrl,
+    required this.displayName,
+    required this.signedIn,
+    required this.onCommunity,
+    required this.onInvite,
+  });
 
   final String avatarUrl;
+  final String displayName;
+  final bool signedIn;
   final VoidCallback onCommunity;
+  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -248,155 +364,40 @@ class _ReaderTopBar extends StatelessWidget {
         InkWell(
           borderRadius: BorderRadius.circular(AppRadii.md),
           onTap: () => context.go('/'),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
-              children: [
-                AppIcon(
-                  AppIcons.playArrowRounded,
-                  color: AppColors.primary,
-                  size: 28,
-                ),
-                SizedBox(width: AppSpacing.xxs),
-                Text(
-                  'DANIVIX',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
-                  ),
-                ),
-              ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: 48,
+              height: 48,
+              semanticLabel: 'DANIVIX home',
             ),
           ),
         ),
         const Spacer(),
+        IconButton(
+          tooltip: 'Invite a friend',
+          onPressed: onInvite,
+          icon: const AppIcon(AppIcons.peopleOutline, size: 20),
+        ),
         IconButton.filledTonal(
           tooltip: 'Story community',
           onPressed: onCommunity,
           icon: const AppIcon(AppIcons.forumOutlined, size: 20),
         ),
         const SizedBox(width: AppSpacing.xs),
-        GestureDetector(
-          onTap: () => context.go('/profile'),
-          child: Container(
-            width: 40,
-            height: 40,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary, width: 2),
-            ),
-            child: ClipOval(
-              child: avatarUrl.isEmpty
-                  ? const ColoredBox(
-                      color: AppColors.surfaceElevated,
-                      child: AppIcon(AppIcons.personOutline, size: 22),
-                    )
-                  : Image.network(
-                      avatarUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.surfaceElevated,
-                        child: AppIcon(AppIcons.personOutline, size: 22),
-                      ),
-                    ),
-            ),
+        if (signedIn)
+          ProfileAvatarButton(
+            avatarUrl: avatarUrl,
+            displayName: displayName,
+            onPressed: () => context.go('/profile'),
+          )
+        else
+          TextButton.icon(
+            onPressed: () => context.push('/login'),
+            icon: const AppIcon(AppIcons.loginRounded, size: 16),
+            label: const Text('Sign in'),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _StoryIdentity extends StatelessWidget {
-  const _StoryIdentity({required this.story});
-
-  final TextStory story;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 112,
-    margin: const EdgeInsets.fromLTRB(
-      AppSpacing.xs,
-      AppSpacing.md,
-      AppSpacing.xs,
-      0,
-    ),
-    padding: const EdgeInsets.all(AppSpacing.sm),
-    decoration: BoxDecoration(
-      color: AppColors.background,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppRadii.md),
-      ),
-      border: Border.all(color: AppColors.primary.withValues(alpha: .5)),
-    ),
-    child: Row(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
-          child: SizedBox(
-            width: 60,
-            height: 88,
-            child: story.coverUrl.isEmpty
-                ? const ColoredBox(
-                    color: AppColors.surfaceElevated,
-                    child: AppIcon(
-                      AppIcons.autoStories,
-                      color: AppColors.lavender,
-                    ),
-                  )
-                : Image.network(
-                    story.coverUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const ColoredBox(
-                      color: AppColors.surfaceElevated,
-                      child: AppIcon(AppIcons.autoStories),
-                    ),
-                  ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                story.genreName.isEmpty
-                    ? 'STORY'
-                    : story.genreName.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.lavender,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                story.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Outfit',
-                  fontWeight: FontWeight.w800,
-                  height: 1.05,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'By ${story.ownerName.isEmpty ? 'DANIVIX writer' : story.ownerName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.lavender),
-              ),
-            ],
-          ),
-        ),
       ],
     ),
   );
@@ -506,26 +507,9 @@ class _ChapterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.xs,
-      0,
-      AppSpacing.xs,
-      AppSpacing.sm,
-    ),
+    padding: EdgeInsets.zero,
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.readerPaper,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(AppRadii.md),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 28,
-            offset: Offset(0, 14),
-          ),
-        ],
-      ),
+      decoration: BoxDecoration(color: AppColors.readerPaper),
       child: SelectionArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
