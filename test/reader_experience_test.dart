@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:danivix/features/writing/data/reading_history_repository.dart';
+import 'package:danivix/features/home/presentation/providers/home_providers.dart';
 import 'package:danivix/app/theme/app_theme.dart';
 import 'package:danivix/core/auth/auth_gate.dart';
 import 'package:danivix/core/network/api_client.dart';
@@ -53,6 +56,7 @@ class ReaderRepository extends CommunityRepository {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('chapter invitation links open the selected chapter', (
     tester,
   ) async {
@@ -73,6 +77,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Chapter 2 of 2 · Tomorrow'), findsOneWidget);
+    expect(await ReadingHistoryRepository().opened(null), contains('story'));
     expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 1);
     await tester.tap(find.byTooltip('Invite a friend'));
     await tester.pumpAndSettle();
@@ -91,6 +96,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeWritersProvider.overrideWith((ref) async => []),
+          openedStoriesProvider.overrideWith((ref) async => <String>{}),
           publicStoriesProvider.overrideWith((ref) async => const [story]),
         ],
         child: MaterialApp(theme: AppTheme.dark, home: const HomeScreen()),
@@ -98,10 +105,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Find your next world'), findsOneWidget);
-    expect(find.text('The Letter from Tomorrow'), findsOneWidget);
+    expect(find.text('Find your next world'), findsNothing);
+    expect(find.text('The Letter from Tomorrow'), findsWidgets);
     expect(find.text('Start reading'), findsOneWidget);
-    expect(find.byType(GlassPanel), findsWidgets);
+    expect(find.byType(BackdropFilter), findsWidgets);
     expect(find.byTooltip('Sign in'), findsOneWidget);
   });
 
@@ -203,6 +210,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeWritersProvider.overrideWith((ref) async => []),
+          openedStoriesProvider.overrideWith((ref) async => <String>{}),
           publicStoriesProvider.overrideWith((ref) async => const [story]),
           conversationsProvider.overrideWith((ref) async => [conversation]),
           creatorsProvider(
@@ -214,11 +223,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Stories'), findsOneWidget);
-    expect(find.text('The Letter from Tomorrow'), findsOneWidget);
+    expect(find.text('The Letter from Tomorrow'), findsWidgets);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeWritersProvider.overrideWith((ref) async => []),
+          openedStoriesProvider.overrideWith((ref) async => <String>{}),
           publicStoriesProvider.overrideWith((ref) async => const [story]),
           conversationsProvider.overrideWith((ref) async => [conversation]),
           creatorsProvider(
