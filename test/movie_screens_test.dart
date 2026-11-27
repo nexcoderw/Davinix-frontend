@@ -1,3 +1,4 @@
+import 'package:danivix/features/home/presentation/providers/home_providers.dart';
 import 'package:danivix/features/home/presentation/screens/home_screen.dart';
 import 'package:danivix/features/movies/domain/entities/movie.dart';
 import 'package:danivix/features/movies/domain/repositories/movie_repository.dart';
@@ -111,12 +112,14 @@ void main() {
   testWidgets('home renders recent published stories', (tester) async {
     await tester.pumpWidget(
       app(const HomeScreen(), FakeMovieRepository(), [
+        homeWritersProvider.overrideWith((ref) async => []),
+        openedStoriesProvider.overrideWith((ref) async => <String>{}),
         publicStoriesProvider.overrideWith((ref) async => [fixtureStory]),
       ]),
     );
     await tester.pumpAndSettle();
     expect(find.text('The Story'), findsWidgets);
-    expect(find.text('Find your next world'), findsOneWidget);
+    expect(find.text('Find your next world'), findsNothing);
     expect(find.text('Start reading'), findsOneWidget);
     expect(find.byType(Image), findsWidgets);
   });
@@ -124,6 +127,8 @@ void main() {
   testWidgets('home renders an honest empty story state', (tester) async {
     await tester.pumpWidget(
       app(const HomeScreen(), FakeMovieRepository(), [
+        homeWritersProvider.overrideWith((ref) async => []),
+        openedStoriesProvider.overrideWith((ref) async => <String>{}),
         publicStoriesProvider.overrideWith((ref) async => []),
       ]),
     );
