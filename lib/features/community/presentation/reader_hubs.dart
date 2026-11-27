@@ -11,6 +11,7 @@ import '../../../core/widgets/motion/app_reveal.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../../writing/domain/text_story.dart';
 import '../../writing/presentation/story_providers.dart';
+import '../../writing/presentation/widgets/story_grid.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
 
@@ -31,10 +32,11 @@ class StoriesScreen extends ConsumerWidget {
             data: (stories) => RefreshIndicator(
               onRefresh: () => ref.refresh(publicStoriesProvider.future),
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
                   AppSpacing.xxl,
                 ),
                 children: [
@@ -51,12 +53,7 @@ class StoriesScreen extends ConsumerWidget {
                       message: 'New community stories will appear here.',
                     )
                   else
-                    ...stories.map(
-                      (story) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _LibraryStoryCard(story: story),
-                      ),
-                    ),
+                    StoryGrid(stories: stories),
                 ],
               ),
             ),
@@ -568,88 +565,6 @@ class _HubHeader extends StatelessWidget {
       const SizedBox(height: AppSpacing.sm),
       Text(subtitle, style: Theme.of(context).textTheme.bodyLarge),
     ],
-  );
-}
-
-class _LibraryStoryCard extends StatelessWidget {
-  const _LibraryStoryCard({required this.story});
-  final TextStory story;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => context.push('/stories/${story.id}/read'),
-      child: SizedBox(
-        height: 164,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 116,
-              child: story.coverUrl.isEmpty
-                  ? const ColoredBox(
-                      color: AppColors.surfaceElevated,
-                      child: Center(
-                        child: AppIcon(
-                          AppIcons.autoStories,
-                          color: AppColors.lavender,
-                          size: 38,
-                        ),
-                      ),
-                    )
-                  : Image.network(
-                      story.coverUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.surfaceElevated,
-                        child: AppIcon(AppIcons.autoStories),
-                      ),
-                    ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      story.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      [
-                        story.genreName,
-                        story.ownerName,
-                      ].where((value) => value.isNotEmpty).join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        const AppIcon(
-                          AppIcons.menuBookOutlined,
-                          size: 18,
-                          color: AppColors.lavender,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text('${story.chapters.length} chapters'),
-                        const Spacer(),
-                        const AppIcon(AppIcons.arrowForward, size: 18),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 }
 
