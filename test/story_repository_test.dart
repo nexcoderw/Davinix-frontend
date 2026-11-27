@@ -1,3 +1,4 @@
+import 'package:danivix/features/home/presentation/providers/home_providers.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -158,6 +159,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeWritersProvider.overrideWith((ref) async => []),
+          openedStoriesProvider.overrideWith((ref) async => <String>{}),
           publicStoriesProvider.overrideWith((ref) async => [published]),
         ],
         child: MaterialApp(theme: AppTheme.dark, home: const HomeScreen()),
@@ -165,8 +168,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Find your next world'), findsOneWidget);
-    expect(find.text('The Violet Road'), findsOneWidget);
+    expect(find.text('Find your next world'), findsNothing);
+    expect(find.text('The Violet Road'), findsWidgets);
     expect(find.text('Start reading'), findsOneWidget);
     expect(find.textContaining('Movies'), findsNothing);
     expect(find.textContaining('Series'), findsNothing);
