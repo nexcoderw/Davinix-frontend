@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/feedback/primary_toast.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
@@ -18,10 +19,7 @@ class ChapterReaderPresence extends ConsumerStatefulWidget {
     required this.chapterId,
     super.key,
   });
-
-  final String storyId;
-  final String chapterId;
-
+  final String storyId, chapterId;
   @override
   ConsumerState<ChapterReaderPresence> createState() =>
       _ChapterReaderPresenceState();
@@ -32,40 +30,65 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
   ReaderPresenceSnapshot? snapshot;
   bool loading = true;
   String? error;
-
+  int generation = 0;
+  int? pending;
   @override
   void initState() {
     super.initState();
-    if (ref.read(authControllerProvider).user == null) return;
+    if (ref.read(authControllerProvider).user != null) start();
+    ref.listenManual(authControllerProvider.select((state) => state.user?.id), (
+      _,
+      user,
+    ) {
+      timer?.cancel();
+      generation++;
+      setState(() {
+        snapshot = null;
+        error = null;
+        loading = user != null;
+      });
+      if (user != null) start();
+    });
+  }
+
+  void start() {
     heartbeat();
+    timer?.cancel();
     timer = Timer.periodic(const Duration(seconds: 25), (_) => heartbeat());
   }
 
   @override
   void didUpdateWidget(covariant ChapterReaderPresence oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (ref.read(authControllerProvider).user == null) return;
-    if (oldWidget.chapterId != widget.chapterId) {
-      setState(() {
-        loading = true;
-        snapshot = null;
-      });
-      heartbeat();
+    if (oldWidget.chapterId != widget.chapterId ||
+        oldWidget.storyId != widget.storyId) {
+      generation++;
+      snapshot = null;
+      error = null;
+      loading = true;
+      if (ref.read(authControllerProvider).user != null) heartbeat();
     }
   }
 
   @override
   void dispose() {
+    generation++;
     timer?.cancel();
     super.dispose();
   }
 
   Future<void> heartbeat() async {
+    if (pending == generation ||
+        ref.read(authControllerProvider).user == null) {
+      return;
+    }
+    final request = generation;
+    pending = request;
     try {
       final value = await ref
           .read(communityRepositoryProvider)
           .readerPresence(widget.storyId, widget.chapterId);
-      if (mounted) {
+      if (mounted && request == generation) {
         setState(() {
           snapshot = value;
           loading = false;
@@ -73,198 +96,107 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && request == generation) {
+        final firstError = error == null;
         setState(() {
           loading = false;
-          error = 'Readers unavailable';
+          error = 'Could not check chapter readers. Please try again.';
         });
+        if (firstError) showPrimaryToast(context, error!);
       }
+    } finally {
+      if (pending == request) pending = null;
     }
   }
 
-  Future<void> follow(ReaderPresenceMember reader) async {
-    await ref.read(communityRepositoryProvider).follow(reader.creatorProfileId);
-    await heartbeat();
-  }
-
-  Future<void> message(ReaderPresenceMember reader) async {
-    final conversation = await ref
-        .read(communityRepositoryProvider)
-        .startConversation(reader.id);
-    if (mounted) context.push('/messages/${conversation.id}');
-  }
-
-  Future<void> startCall(ReaderPresenceMember reader, String mode) async {
-    try {
-      final call = await ref
-          .read(communityRepositoryProvider)
-          .startCall(reader.id, mode);
-      if (mounted) context.push('/calls/${call.id}');
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The call could not be started.')),
-        );
-      }
+  void showStatus() {
+    if (ref.read(authControllerProvider).user == null) {
+      requireAuthentication(
+        context,
+        ref,
+        action: 'see readers on this chapter',
+      );
+      return;
     }
-  }
-
-  void showReaders() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: AppColors.surface,
-      builder: (context) {
-        final readers = snapshot?.readers ?? const <ReaderPresenceMember>[];
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Reading this chapter',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                const Text('Visible only while this chapter is open.'),
-                const SizedBox(height: AppSpacing.md),
-                if (readers.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                    child: Text('You are the only reader here right now.'),
-                  )
-                else
-                  Flexible(
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: readers.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, index) {
-                        final reader = readers[index];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundImage: reader.avatarUrl == null
-                                ? null
-                                : NetworkImage(reader.avatarUrl!),
-                            child: reader.avatarUrl == null
-                                ? Text(
-                                    (reader.displayName.isEmpty
-                                            ? reader.username
-                                            : reader.displayName)[0]
-                                        .toUpperCase(),
-                                  )
-                                : null,
-                          ),
-                          title: Text(
-                            reader.displayName.isEmpty
-                                ? reader.username
-                                : reader.displayName,
-                          ),
-                          subtitle: Text(
-                            reader.canMessage
-                                ? 'You follow each other'
-                                : reader.followsYou
-                                ? 'Follows you'
-                                : reader.isFollowing
-                                ? 'Waiting for follow back'
-                                : 'Reading with you',
-                          ),
-                          trailing: reader.canMessage
-                              ? Wrap(
-                                  children: [
-                                    IconButton(
-                                      tooltip: 'Voice call',
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                        startCall(reader, 'voice');
-                                      },
-                                      icon: const AppIcon(
-                                        AppIcons.callOutlined,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Video call',
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                        startCall(reader, 'video');
-                                      },
-                                      icon: const AppIcon(
-                                        AppIcons.videocamOutlined,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Message',
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                        message(reader);
-                                      },
-                                      icon: const AppIcon(AppIcons.mailOutline),
-                                    ),
-                                  ],
-                                )
-                              : reader.isFollowing
-                              ? const Text('Following')
-                              : TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    follow(reader);
-                                  },
-                                  child: Text(
-                                    reader.followsYou
-                                        ? 'Follow back'
-                                        : 'Follow',
-                                  ),
-                                ),
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    if (error != null) {
+      showPrimaryToast(
+        context,
+        error!,
+        actionLabel: 'Retry',
+        actionIcon: AppIcons.refreshRounded,
+        onAction: heartbeat,
+      );
+      return;
+    }
+    if (loading) {
+      showPrimaryToast(context, 'Checking who is reading this chapter.');
+      return;
+    }
+    final others = (snapshot?.activeCount ?? 1) - 1;
+    if (others <= 0) {
+      showPrimaryToast(
+        context,
+        'You are the only active reader on this chapter right now.',
+        icon: AppIcons.menuBookRounded,
+      );
+    } else {
+      showPrimaryToast(
+        context,
+        '$others ${others == 1 ? 'other reader is' : 'other readers are'} reading this chapter.',
+        icon: AppIcons.peopleOutline,
+        actionLabel: 'View readers',
+        actionIcon: AppIcons.peopleOutline,
+        onAction: () {
+          if (mounted) {
+            context.push(
+              '/stories/${widget.storyId}/chapters/${widget.chapterId}/readers',
+            );
+          }
+        },
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (ref.watch(authControllerProvider).user == null) {
-      return ActionChip(
-        avatar: const AppIcon(AppIcons.peopleOutline, size: 18),
-        label: const Text('Meet readers'),
-        onPressed: () => requireAuthentication(
-          context,
-          ref,
-          action: 'meet readers on this chapter',
-        ),
-      );
-    }
-    if (error != null) return Text(error!);
-    final count = snapshot?.activeCount ?? 0;
+    final signedIn = ref.watch(authControllerProvider).user != null;
+    final known = signedIn && !loading && error == null;
+    final count = snapshot?.activeCount ?? 1;
+    final color = !known
+        ? AppColors.disabled
+        : count > 1
+        ? AppPresence.online
+        : AppPresence.alone;
+    final label = !signedIn
+        ? 'Meet readers'
+        : error != null
+        ? 'Readers unavailable'
+        : loading
+        ? 'Checking readers…'
+        : count <= 1
+        ? 'Only you here'
+        : '$count reading here';
     return ActionChip(
-      avatar: loading
-          ? const SizedBox.square(
-              dimension: 14,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const AppIcon(AppIcons.peopleOutline, size: 18),
-      label: Text(
-        loading
-            ? 'Checking readers…'
-            : count <= 1
-            ? 'Only you here'
-            : '$count reading here',
+      avatar: SizedBox.square(
+        dimension: AppSizes.inputIcon,
+        child: Center(
+          child: Semantics(
+            label: !known
+                ? 'Reader status unknown'
+                : count > 1
+                ? 'Other readers online'
+                : 'No other active readers',
+            child: Container(
+              key: const ValueKey('chapter-presence-dot'),
+              width: AppPresence.dotSize,
+              height: AppPresence.dotSize,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            ),
+          ),
+        ),
       ),
-      onPressed: loading ? null : showReaders,
+      label: Text(label, style: const TextStyle(fontFamily: 'Outfit')),
+      onPressed: showStatus,
     );
   }
 }
