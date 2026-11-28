@@ -1,3 +1,4 @@
+export 'help_support_screen.dart';
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:typed_data';
 
@@ -130,6 +131,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: 'Notifications',
                     subtitle: 'Follows, replies and story updates',
                     onTap: () => context.push('/notifications'),
+                  ),
+                  _AccountTile(
+                    icon: AppIcons.peopleOutline,
+                    title: 'Contact discovery',
+                    subtitle: 'Verify your number and choose who can find you',
+                    onTap: () => context.push('/settings/contacts'),
                   ),
                   _AccountTile(
                     icon: AppIcons.workspacePremiumOutlined,
@@ -607,47 +614,6 @@ class _ProfilePlaceholder extends StatelessWidget {
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
         style: Theme.of(context).textTheme.displayMedium,
       ),
-    ),
-  );
-}
-
-class HelpSupportScreen extends StatelessWidget {
-  const HelpSupportScreen({super.key});
-  @override
-  Widget build(BuildContext context) => _ProfilePage(
-    title: 'Help & Support',
-    child: Column(
-      children: const [
-        TextField(
-          readOnly: true,
-          decoration: InputDecoration(
-            hintText: 'Search help…',
-            prefixIcon: AppIcon(AppIcons.search, color: AppColors.primary),
-          ),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        _SettingsTile(icon: AppIcons.personOutline, title: 'Account & Login'),
-        _SettingsTile(icon: AppIcons.wifi, title: 'Streaming Issues'),
-        _SettingsTile(
-          icon: AppIcons.creditCard,
-          title: 'Billing & Subscriptions',
-        ),
-        _SettingsTile(
-          icon: AppIcons.movieCreationOutlined,
-          title: 'Creating Movies',
-        ),
-        _SettingsTile(
-          icon: AppIcons.sportsEsportsOutlined,
-          title: 'Interactive Features',
-        ),
-        SizedBox(height: AppSpacing.lg),
-        StatusPanel(
-          message:
-              'Direct support contact is not configured yet. No support request will be sent from this build.',
-        ),
-        SizedBox(height: AppSpacing.xl),
-        DanivixWordmark(compact: true),
-      ],
     ),
   );
 }
