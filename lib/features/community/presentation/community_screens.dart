@@ -1,3 +1,4 @@
+export 'screens/notifications_screen.dart';
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -586,59 +587,6 @@ class _InitialAvatar extends StatelessWidget {
         style: Theme.of(context).textTheme.headlineSmall,
       ),
     ),
-  );
-}
-
-class NotificationsScreen extends ConsumerWidget {
-  const NotificationsScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => _CommunityScaffold(
-    title: 'Notifications',
-    action: TextButton(
-      onPressed: () async {
-        await ref.read(communityRepositoryProvider).markAllRead();
-        ref.invalidate(notificationsProvider);
-        ref.invalidate(unreadNotificationsProvider);
-      },
-      child: const Text('Read all'),
-    ),
-    child: ref
-        .watch(notificationsProvider)
-        .when(
-          loading: () => const AppLoadingIndicator(),
-          error: (_, _) => const AppErrorState(
-            message: 'Notifications could not be loaded.',
-          ),
-          data: (items) => items.isEmpty
-              ? const AppEmptyState(
-                  title: 'You are all caught up',
-                  message:
-                      'New followers, replies, and publication updates appear here.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(color: AppColors.surfaceElevated),
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return NotificationTile(
-                      notification: item,
-                      onTap: () async {
-                        await ref
-                            .read(communityRepositoryProvider)
-                            .markRead(item.id);
-                        ref.invalidate(notificationsProvider);
-                        ref.invalidate(unreadNotificationsProvider);
-                        if (context.mounted &&
-                            item.destinationPath.isNotEmpty) {
-                          context.push(item.destinationPath);
-                        }
-                      },
-                    );
-                  },
-                ),
-        ),
   );
 }
 
