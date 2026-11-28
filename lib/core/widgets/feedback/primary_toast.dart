@@ -11,6 +11,7 @@ void showPrimaryToast(
   String message, {
   AppIconData icon = AppIcons.errorOutline,
   String? actionLabel,
+  AppIconData actionIcon = AppIcons.arrowForward,
   VoidCallback? onAction,
 }) {
   _activeToast?.remove();
@@ -38,6 +39,7 @@ void showPrimaryToast(
               message: message,
               icon: icon,
               actionLabel: actionLabel,
+              actionIcon: actionIcon,
               onAction: onAction == null
                   ? null
                   : () {
@@ -62,12 +64,14 @@ class PrimaryToast extends StatefulWidget {
     required this.icon,
     required this.onClose,
     this.actionLabel,
+    this.actionIcon = AppIcons.arrowForward,
     this.onAction,
     super.key,
   });
   final String message;
   final AppIconData icon;
   final String? actionLabel;
+  final AppIconData actionIcon;
   final VoidCallback? onAction;
   final VoidCallback onClose;
   @override
@@ -119,8 +123,8 @@ class _PrimaryToastState extends State<PrimaryToast> {
               if (widget.actionLabel != null && widget.onAction != null)
                 TextButton.icon(
                   onPressed: widget.onAction,
-                  icon: const AppIcon(
-                    AppIcons.loginRounded,
+                  icon: AppIcon(
+                    widget.actionIcon,
                     color: AppColors.onArtwork,
                     size: AppSizes.inputIcon,
                   ),
