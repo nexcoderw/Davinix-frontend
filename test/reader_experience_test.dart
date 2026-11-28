@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/feedback/primary_toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:danivix/features/writing/data/reading_history_repository.dart';
 import 'package:danivix/features/home/presentation/providers/home_providers.dart';
@@ -81,7 +82,7 @@ void main() {
     expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 1);
     await tester.tap(find.byTooltip('Invite a friend'));
     await tester.pumpAndSettle();
-    expect(find.text('Join the conversation'), findsOneWidget);
+    expect(find.byType(PrimaryToast), findsOneWidget);
   });
   test('mobile navigation is reader-only', () {
     expect(AppShell.destinations.map((item) => item.label), [
@@ -132,9 +133,22 @@ void main() {
 
     await tester.tap(find.text('Like'));
     await tester.pumpAndSettle();
-    expect(find.text('Join the conversation'), findsOneWidget);
+    expect(find.byType(PrimaryToast), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Create account'), findsOneWidget);
+    expect(
+      tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(PrimaryToast),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color,
+      AppColors.primary,
+    );
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('story reader presents chapters as swipeable book pages', (
