@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/feedback/primary_toast.dart';
 import 'package:danivix/app/theme/app_theme.dart';
 import 'package:danivix/core/network/api_client.dart';
 import 'package:danivix/features/authentication/presentation/providers/auth_providers.dart';
@@ -54,6 +55,9 @@ class WritersRepository extends CommunityRepository {
   bool followed = false;
   bool fail = false;
   int followCalls = 0;
+  @override
+  Future<StoryReaction> storyReaction(String id) async =>
+      const StoryReaction(count: 0, liked: false);
   @override
   Future<List<CreatorProfile>> creators({String search = ''}) async => [
     writer('Ari', following: followed),
@@ -155,11 +159,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Follow writer'));
       await tester.pumpAndSettle();
-      expect(find.text('Join the conversation'), findsOneWidget);
+      expect(find.byType(PrimaryToast), findsOneWidget);
       expect(repository.followCalls, 0);
-      // Dismiss authentication, then open the writer's story.
-      Navigator.of(tester.element(find.text('Join the conversation'))).pop();
-      await tester.pumpAndSettle();
+      // A sign-in toast leaves the writer sheet open.
       await tester.tap(find.text('Story one').last);
       await tester.pumpAndSettle();
       expect(find.text('Reading one'), findsOneWidget);
@@ -219,17 +221,19 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: FeaturedStoryCard(story: story('one', 'Ari')),
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: FeaturedStoryCard(story: story('one', 'Ari')),
+            ),
           ),
         ),
       ),
