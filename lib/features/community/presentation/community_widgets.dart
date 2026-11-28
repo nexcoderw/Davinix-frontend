@@ -225,69 +225,104 @@ class NotificationTile extends StatelessWidget {
   const NotificationTile({
     required this.notification,
     required this.onTap,
+    this.onMarkRead,
     super.key,
   });
   final CommunityNotification notification;
   final VoidCallback onTap;
+  final VoidCallback? onMarkRead;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(AppRadii.lg),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary, width: 3),
-              boxShadow: const [
-                BoxShadow(color: AppColors.primaryGlow, blurRadius: 18),
-              ],
-            ),
-            child: AppIcon(
-              _notificationIcon(notification.notificationType),
-              color: AppColors.lavender,
-              size: 34,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  notification.title,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  notification.message,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _relativeTime(notification.createdAt),
-                style: const TextStyle(color: AppColors.lavender),
+  Widget build(BuildContext context) => Material(
+    color: notification.isRead
+        ? AppNotifications.readCard
+        : AppNotifications.card,
+    borderRadius: BorderRadius.circular(AppRadii.md),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: AppSizes.minTouchTarget,
+              height: AppSizes.minTouchTarget,
+              decoration: BoxDecoration(
+                color: AppNotifications.iconSurface,
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
-              if (!notification.isRead) ...[
-                const SizedBox(height: AppSpacing.md),
-                const CircleAvatar(
-                  radius: 5,
-                  backgroundColor: AppColors.primary,
+              child: Center(
+                child: AppIcon(
+                  _notificationIcon(notification.notificationType),
+                  color: AppNotifications.text,
+                  size: AppNotifications.iconSize,
                 ),
-              ],
-            ],
-          ),
-        ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          notification.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: AppNotifications.text,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ),
+                      if (!notification.isRead)
+                        Semantics(
+                          label: 'Unread',
+                          child: Padding(
+                            padding: EdgeInsets.only(left: AppSpacing.xs),
+                            child: CircleAvatar(
+                              radius: 3,
+                              backgroundColor: AppColors.lavender,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    notification.message,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppNotifications.text,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    _relativeTime(notification.createdAt),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppNotifications.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (onMarkRead != null)
+              IconButton(
+                tooltip: 'Mark as read',
+                onPressed: onMarkRead,
+                icon: const AppIcon(
+                  AppIcons.checkCircleOutline,
+                  color: AppNotifications.muted,
+                  size: AppSizes.inputIcon,
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -297,6 +332,9 @@ AppIconData _notificationIcon(String type) {
   final value = type.toLowerCase();
   if (value.contains('follow')) return AppIcons.person;
   if (value.contains('comment')) return AppIcons.chatBubbleOutline;
+  if (value.contains('chapter') || value.contains('release')) {
+    return AppIcons.menuBookRounded;
+  }
   if (value.contains('feature')) return AppIcons.star;
   if (value.contains('view') || value.contains('milestone')) {
     return AppIcons.barChart;
