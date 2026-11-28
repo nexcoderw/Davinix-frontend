@@ -5,7 +5,6 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
 import '../../../../core/widgets/controls/app_button.dart';
 import '../../../writing/domain/text_story.dart';
-import '../../../community/presentation/widgets/story_action_bar.dart';
 
 class FeaturedStoryCard extends StatelessWidget {
   const FeaturedStoryCard({this.story, super.key});
@@ -127,7 +126,6 @@ class FeaturedStoryCard extends StatelessWidget {
             ),
           ),
         ),
-        if (story != null) StoryActionBar(story: story!),
       ],
     );
   }
