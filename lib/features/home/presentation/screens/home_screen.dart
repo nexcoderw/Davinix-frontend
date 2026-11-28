@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
                   const AppLoadingIndicator(label: 'Loading your story worlds'),
               error: (_, _) => ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.all(AppStoryLayout.pageInset),
                 children: [
                   _HomeHeader(ref: ref),
                   const SizedBox(height: AppSpacing.xl),
@@ -68,9 +68,9 @@ class _StoryHome extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
+        AppStoryLayout.pageInset,
         AppSpacing.sm,
-        AppSpacing.md,
+        AppStoryLayout.pageInset,
         AppSpacing.xxl,
       ),
       children: [
