@@ -5,6 +5,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
 import '../../domain/text_story.dart';
 import 'story_cover.dart';
+import '../../../community/presentation/widgets/story_action_bar.dart';
 
 /// A non-scrolling, two-column section inside the page's vertical scroll view.
 class StoryGrid extends StatelessWidget {
@@ -48,7 +49,10 @@ class StoryGrid extends StatelessWidget {
               crossAxisCount: AppStoryLayout.columns,
               crossAxisSpacing: AppSpacing.sm,
               mainAxisSpacing: AppSpacing.sm,
-              mainAxisExtent: coverHeight + footerHeight,
+              mainAxisExtent:
+                  coverHeight +
+                  footerHeight +
+                  StoryActionBar.compactHeight(width),
             ),
             itemBuilder: (context, index) {
               final story = stories[index];
@@ -128,6 +132,7 @@ class StoryGrid extends StatelessWidget {
                             ),
                           ),
                         ),
+                        StoryActionBar(story: story, compact: true),
                       ],
                     ),
                   ),
