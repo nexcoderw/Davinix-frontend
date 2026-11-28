@@ -14,7 +14,6 @@ import '../../writing/presentation/story_providers.dart';
 import '../../writing/presentation/widgets/story_grid.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
-import 'widgets/story_action_bar.dart';
 
 class StoriesScreen extends ConsumerWidget {
   const StoriesScreen({super.key});
@@ -391,7 +390,6 @@ class _FeaturedCommunityStory extends StatelessWidget {
             Text(story.ownerName, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
-        StoryActionBar(story: story),
       ],
     ),
   );
