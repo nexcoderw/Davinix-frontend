@@ -79,6 +79,8 @@ abstract final class AppHome {
 }
 
 abstract final class AppStoryLayout {
+  static const pageInset = AppSpacing.lg;
+  static const readerInset = pageInset;
   static const columns = 2;
   static const coverAspectRatio = 1.6;
   static const gridMaxWidth = 640.0;
