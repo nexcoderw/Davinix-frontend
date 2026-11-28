@@ -8,6 +8,7 @@ import 'package:danivix/features/community/domain/community_models.dart';
 import 'package:danivix/features/community/domain/contact_friend.dart';
 import 'package:danivix/features/community/presentation/community_providers.dart';
 import 'package:danivix/features/community/presentation/widgets/chapter_invite_sheet.dart';
+import 'package:danivix/features/community/presentation/screens/chapter_invite_screen.dart';
 import 'package:danivix/features/community/presentation/widgets/story_action_bar.dart';
 import 'package:danivix/features/community/presentation/widgets/story_comments_sheet.dart';
 import 'package:danivix/features/writing/presentation/story_providers.dart';
@@ -209,12 +210,29 @@ void main() {
       );
       addTearDown(container.dispose);
       await container.read(authControllerProvider.notifier).restore();
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const StoryReaderScreen(storyId: 'story'),
+          ),
+          GoRoute(
+            path: '/stories/:storyId/chapters/:chapterId/invite',
+            builder: (_, state) => ChapterInviteScreen(
+              storyId: state.pathParameters['storyId']!,
+              chapterId: state.pathParameters['chapterId']!,
+              chapterTitle: state.uri.queryParameters['title']!,
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: MaterialApp(
+          child: MaterialApp.router(
             theme: AppTheme.light,
-            home: const StoryReaderScreen(storyId: 'story'),
+            routerConfig: router,
           ),
         ),
       );
@@ -230,6 +248,7 @@ void main() {
             .chapterId,
         'chapter-two',
       );
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.byType(StoryCommentsSheet), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
