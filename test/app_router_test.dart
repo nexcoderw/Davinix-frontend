@@ -41,6 +41,20 @@ void main() {
     expect(authRedirect(path: '/creators/id', authenticated: false), isNull);
     expect(authRedirect(path: '/community', authenticated: false), isNull);
     expect(authRedirect(path: '/profile', authenticated: false), '/login');
+    expect(
+      authRedirect(
+        path: '/stories/id/chapters/chapter/invite',
+        authenticated: false,
+      ),
+      '/login',
+    );
+    expect(
+      authRedirect(
+        path: '/stories/id/chapters/chapter/readers',
+        authenticated: false,
+      ),
+      '/login',
+    );
     expect(authRedirect(path: '/signup', authenticated: true), '/');
     expect(authRedirect(path: '/stories/id/read', authenticated: true), isNull);
   });
