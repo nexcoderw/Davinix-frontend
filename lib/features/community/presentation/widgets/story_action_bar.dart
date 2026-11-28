@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/auth/auth_gate.dart';
 import '../../../../core/config/app_config.dart';
@@ -9,7 +10,6 @@ import '../../../../core/widgets/icons/app_icon.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../writing/domain/text_story.dart';
 import '../community_providers.dart';
-import 'chapter_invite_sheet.dart';
 import 'story_comments_sheet.dart';
 
 typedef StoryShareHandler = Future<void> Function(ShareParams params);
@@ -20,17 +20,9 @@ final storyShareHandlerProvider = Provider<StoryShareHandler>(
 );
 
 class StoryActionBar extends ConsumerStatefulWidget {
-  const StoryActionBar({
-    required this.story,
-    this.chapter,
-    this.compact = false,
-    super.key,
-  });
+  const StoryActionBar({required this.story, this.chapter, super.key});
   final TextStory story;
   final TextChapter? chapter;
-  final bool compact;
-  static double compactHeight(double width) =>
-      AppSizes.minTouchTarget * (width >= AppSizes.minTouchTarget * 4 ? 1 : 2);
   @override
   ConsumerState<StoryActionBar> createState() => _StoryActionBarState();
 }
@@ -103,15 +95,11 @@ class _StoryActionBarState extends ConsumerState<StoryActionBar> {
       return;
     }
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => ChapterInviteSheet(
-        storyId: widget.story.id,
-        chapterId: chapter.id,
-        chapterTitle: chapter.title,
-      ),
+    await context.push(
+      Uri(
+        path: '/stories/${widget.story.id}/chapters/${chapter.id}/invite',
+        queryParameters: {'title': chapter.title},
+      ).toString(),
     );
   }
 
@@ -165,81 +153,44 @@ class _StoryActionBarState extends ConsumerState<StoryActionBar> {
       sharing ? null : () {},
       widget.chapter == null && widget.story.chapters.isEmpty ? null : invite,
     ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= AppSizes.minTouchTarget * 4
-            ? 4
-            : 2;
-        return Wrap(
-          children: List.generate(
-            4,
-            (index) => Builder(
-              key: ValueKey('story-action-${widget.story.id}-$index'),
-              builder: (buttonContext) {
-                final callback = index == 2 && !sharing
-                    ? () => share(buttonContext)
-                    : callbacks[index];
-                final icon = AppIcon(
+    return Wrap(
+      children: List.generate(
+        4,
+        (index) => Builder(
+          key: ValueKey('story-action-${widget.story.id}-$index'),
+          builder: (buttonContext) {
+            final callback = index == 2 && !sharing
+                ? () => share(buttonContext)
+                : callbacks[index];
+            return Tooltip(
+              message: tips[index],
+              child: TextButton.icon(
+                onPressed: callback,
+                icon: AppIcon(
                   icons[index],
                   size: AppSizes.inputIcon,
                   color: value?.liked == true && index == 0
                       ? AppColors.primary
                       : null,
-                );
-                if (widget.compact) {
-                  return SizedBox(
-                    width: constraints.maxWidth / columns,
-                    height: AppSizes.minTouchTarget,
-                    child: IconButton(
-                      tooltip: tips[index],
-                      onPressed: callback,
-                      icon: index == 0 && value != null
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                icon,
-                                const SizedBox(width: AppSpacing.xxs),
-                                Flexible(
-                                  child: Text(
-                                    '${value.count}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelSmall,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : icon,
-                    ),
-                  );
-                }
-                return Tooltip(
-                  message: tips[index],
-                  child: TextButton.icon(
-                    onPressed: callback,
-                    icon: icon,
-                    label: Text(
-                      labels[index],
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(
-                        AppSizes.minTouchTarget,
-                        AppSizes.minTouchTarget,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
-                      ),
-                    ),
+                ),
+                label: Text(
+                  labels[index],
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(
+                    AppSizes.minTouchTarget,
+                    AppSizes.minTouchTarget,
                   ),
-                );
-              },
-            ),
-          ),
-        );
-      },
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
