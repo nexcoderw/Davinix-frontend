@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
-import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/navigation/profile_avatar_button.dart';
-import '../../community/presentation/widgets/chapter_invite_sheet.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../domain/text_story.dart';
 import '../../community/presentation/story_social_screens.dart';
@@ -147,62 +145,6 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
     }
   }
 
-  Future<void> inviteFriend(TextStory story) async {
-    if (story.chapters.isEmpty) return;
-    final chapter = story.chapters[chapterIndex];
-    if (!await requireAuthentication(context, ref, action: 'invite friends')) {
-      return;
-    }
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => ChapterInviteSheet(
-        storyId: story.id,
-        chapterId: chapter.id,
-        chapterTitle: chapter.title,
-      ),
-    );
-  }
-
-  void showDiscussion(TextStory story) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: AppColors.surface,
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .78,
-        minChildSize: .45,
-        maxChildSize: .94,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            Text(
-              'Story community',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            StoryEngagement(
-              storyId: story.id,
-              storyTitle: story.title,
-              ownerProfileId: story.ownerProfileId,
-              ownerUserId: story.ownerUserId,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
@@ -228,8 +170,6 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
               pages: pages!,
               chapterIndex: chapterIndex,
               onChapterChanged: (value) => setState(() => chapterIndex = value),
-              onDiscussion: () => showDiscussion(story),
-              onInvite: () => inviteFriend(story),
             );
           },
         ),
@@ -252,16 +192,12 @@ class _BookReader extends ConsumerWidget {
     required this.pages,
     required this.chapterIndex,
     required this.onChapterChanged,
-    required this.onDiscussion,
-    required this.onInvite,
   });
 
   final TextStory story;
   final PageController pages;
   final int chapterIndex;
   final ValueChanged<int> onChapterChanged;
-  final VoidCallback onDiscussion;
-  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -282,21 +218,24 @@ class _BookReader extends ConsumerWidget {
             displayName:
                 ref.watch(authControllerProvider).user?.displayName ?? '',
             signedIn: ref.watch(authControllerProvider).user != null,
-            onCommunity: onDiscussion,
-            onInvite: onInvite,
           ),
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: StoryReaderHeader(story: story),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppStoryLayout.readerInset,
+            ),
+            child: StoryReaderHeader(
+              story: story,
+              chapter: story.chapters[chapterIndex],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
+                AppStoryLayout.readerInset,
                 0,
-                AppSpacing.md,
+                AppStoryLayout.readerInset,
                 AppSpacing.sm,
               ),
               child: ClipRRect(
@@ -341,15 +280,11 @@ class _ReaderTopBar extends StatelessWidget {
     required this.avatarUrl,
     required this.displayName,
     required this.signedIn,
-    required this.onCommunity,
-    required this.onInvite,
   });
 
   final String avatarUrl;
   final String displayName;
   final bool signedIn;
-  final VoidCallback onCommunity;
-  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -375,17 +310,6 @@ class _ReaderTopBar extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        IconButton(
-          tooltip: 'Invite a friend',
-          onPressed: onInvite,
-          icon: const AppIcon(AppIcons.peopleOutline, size: 20),
-        ),
-        IconButton.filledTonal(
-          tooltip: 'Story community',
-          onPressed: onCommunity,
-          icon: const AppIcon(AppIcons.forumOutlined, size: 20),
-        ),
-        const SizedBox(width: AppSpacing.xs),
         if (signedIn)
           ProfileAvatarButton(
             avatarUrl: avatarUrl,
