@@ -18,6 +18,7 @@ Future<bool> requireAuthentication(
     'Sign in to $action.',
     icon: AppIcons.lockPersonOutlined,
     actionLabel: 'Sign in',
+    actionIcon: AppIcons.loginRounded,
     onAction: () {
       if (context.mounted) context.push('/login');
     },
