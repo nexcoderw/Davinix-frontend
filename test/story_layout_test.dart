@@ -25,24 +25,26 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: StoryGrid(
-                    stories: [
-                      home_fixture.story('one', 'Ari'),
-                      home_fixture.story('two', 'Zoe'),
-                      home_fixture.story('three', 'Ari'),
-                    ],
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppStoryLayout.pageInset),
+                    child: StoryGrid(
+                      stories: [
+                        home_fixture.story('one', 'Ari'),
+                        home_fixture.story('two', 'Zoe'),
+                        home_fixture.story('three', 'Ari'),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -57,8 +59,8 @@ void main() {
         final three = tile('three');
         expect(one.top, two.top);
         expect(two.left - one.right, closeTo(AppSpacing.sm, .01));
-        expect(one.left, AppSpacing.md);
-        expect(two.right, closeTo(width - AppSpacing.md, .01));
+        expect(one.left, AppStoryLayout.pageInset);
+        expect(two.right, closeTo(width - AppStoryLayout.pageInset, .01));
         expect(three.top, closeTo(one.bottom + AppSpacing.sm, .01));
         expect(
           tester.widget<GridView>(find.byType(GridView)).physics,
@@ -92,7 +94,9 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ProviderScope(
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('story-tile-two')));
@@ -130,8 +134,8 @@ void main() {
     final paper = tester.getRect(
       find.byKey(const ValueKey('reader-paper-card')),
     );
-    expect(header.left, AppSpacing.md);
-    expect(header.right, 390 - AppSpacing.md);
+    expect(header.left, AppStoryLayout.readerInset);
+    expect(header.right, 390 - AppStoryLayout.readerInset);
     expect(paper.left, header.left);
     expect(paper.right, header.right);
     expect(paper.top - header.bottom, AppSpacing.xs);
@@ -144,18 +148,20 @@ void main() {
 
   testWidgets('reader header scales without clipping its text', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
-        home: Scaffold(
-          body: SizedBox(
-            width: 288,
-            child: StoryReaderHeader(story: reader_fixture.story),
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SizedBox(
+              width: 288,
+              child: StoryReaderHeader(story: reader_fixture.story),
+            ),
           ),
         ),
       ),
