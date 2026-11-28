@@ -27,9 +27,13 @@ final creatorMoviesProvider = FutureProvider.family<List<Movie>, String>(
 final creatorStoriesProvider = FutureProvider.family<List<TextStory>, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).creatorStories(id),
 );
-final storyReactionProvider = FutureProvider.family<StoryReaction, String>(
-  (ref, id) => ref.watch(communityRepositoryProvider).storyReaction(id),
-);
+final storyReactionProvider = FutureProvider.family<StoryReaction, String>((
+  ref,
+  id,
+) {
+  ref.watch(authControllerProvider.select((state) => state.user?.id));
+  return ref.watch(communityRepositoryProvider).storyReaction(id);
+});
 final storyCommentsProvider = FutureProvider.family<List<StoryComment>, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).storyComments(id),
 );
