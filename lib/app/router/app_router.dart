@@ -5,6 +5,8 @@ import '../../features/authentication/presentation/screens/auth_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/community/presentation/community_screens.dart';
 import '../../features/community/presentation/call_screens.dart';
+import '../../features/community/presentation/screens/chapter_invite_screen.dart';
+import '../../features/community/presentation/screens/chapter_readers_screen.dart';
 import '../../features/community/presentation/screens/contact_settings_screen.dart';
 import '../../features/community/presentation/reader_hubs.dart';
 import '../../features/community/presentation/story_social_screens.dart';
@@ -199,6 +201,21 @@ final appRouter = GoRouter(
       builder: (_, state) => StoryReaderScreen(
         storyId: state.pathParameters['id']!,
         initialChapterId: state.uri.queryParameters['chapter'],
+      ),
+    ),
+    GoRoute(
+      path: '/stories/:storyId/chapters/:chapterId/invite',
+      builder: (_, state) => ChapterInviteScreen(
+        storyId: state.pathParameters['storyId']!,
+        chapterId: state.pathParameters['chapterId']!,
+        chapterTitle: state.uri.queryParameters['title'] ?? 'this chapter',
+      ),
+    ),
+    GoRoute(
+      path: '/stories/:storyId/chapters/:chapterId/readers',
+      builder: (_, state) => ChapterReadersScreen(
+        storyId: state.pathParameters['storyId']!,
+        chapterId: state.pathParameters['chapterId']!,
       ),
     ),
     GoRoute(
