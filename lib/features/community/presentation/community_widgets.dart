@@ -234,8 +234,8 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: notification.isRead
-        ? AppNotifications.readCard
-        : AppNotifications.card,
+        ? Theme.of(context).colorScheme.surface
+        : Theme.of(context).colorScheme.surfaceContainerLow,
     borderRadius: BorderRadius.circular(AppRadii.md),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -245,21 +245,7 @@ class NotificationTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: AppSizes.minTouchTarget,
-              height: AppSizes.minTouchTarget,
-              decoration: BoxDecoration(
-                color: AppNotifications.iconSurface,
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-              ),
-              child: Center(
-                child: AppIcon(
-                  _notificationIcon(notification.notificationType),
-                  color: AppNotifications.text,
-                  size: AppNotifications.iconSize,
-                ),
-              ),
-            ),
+            _NotificationAvatar(actor: notification.actor),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
@@ -274,7 +260,7 @@ class NotificationTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: AppNotifications.text,
+                                color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
@@ -298,14 +284,14 @@ class NotificationTile extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppNotifications.text,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
                     _relativeTime(notification.createdAt),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppNotifications.muted,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -315,9 +301,9 @@ class NotificationTile extends StatelessWidget {
               IconButton(
                 tooltip: 'Mark as read',
                 onPressed: onMarkRead,
-                icon: const AppIcon(
+                icon: AppIcon(
                   AppIcons.checkCircleOutline,
-                  color: AppNotifications.muted,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: AppSizes.inputIcon,
                 ),
               ),
@@ -328,18 +314,43 @@ class NotificationTile extends StatelessWidget {
   );
 }
 
-AppIconData _notificationIcon(String type) {
-  final value = type.toLowerCase();
-  if (value.contains('follow')) return AppIcons.person;
-  if (value.contains('comment')) return AppIcons.chatBubbleOutline;
-  if (value.contains('chapter') || value.contains('release')) {
-    return AppIcons.menuBookRounded;
+class _NotificationAvatar extends StatelessWidget {
+  const _NotificationAvatar({required this.actor});
+  final CommunityAuthor? actor;
+  @override
+  Widget build(BuildContext context) {
+    final name = actor == null
+        ? 'Danivix'
+        : actor!.displayName.trim().isEmpty
+        ? actor!.username
+        : actor!.displayName;
+    final initial = name.trim().isEmpty
+        ? 'D'
+        : name.trim().characters.first.toUpperCase();
+    final fallback = ColoredBox(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      child: Center(
+        child: Text(initial, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
+    final url = actor?.avatarUrl;
+    return Semantics(
+      label: '$name profile photo',
+      image: true,
+      child: SizedBox.square(
+        dimension: AppSizes.minTouchTarget,
+        child: ClipOval(
+          child: url == null || url.isEmpty
+              ? fallback
+              : Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => fallback,
+                ),
+        ),
+      ),
+    );
   }
-  if (value.contains('feature')) return AppIcons.star;
-  if (value.contains('view') || value.contains('milestone')) {
-    return AppIcons.barChart;
-  }
-  return AppIcons.notificationsNone;
 }
 
 class _AvatarPlaceholder extends StatelessWidget {
