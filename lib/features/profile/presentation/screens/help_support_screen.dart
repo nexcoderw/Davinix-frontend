@@ -81,33 +81,41 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           if (topics.isEmpty)
             const Text('No matching help topics. Try another word.'),
           for (final topic in topics)
-            Card(
-              child: ExpansionTile(
-                trailing: const RotatedBox(
-                  quarterTurns: 1,
-                  child: AppIcon(
-                    AppIcons.chevronRight,
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Card(
+                key: ValueKey('help-topic-${topic.$1}'),
+                margin: EdgeInsets.zero,
+                child: ExpansionTile(
+                  trailing: const RotatedBox(
+                    quarterTurns: 1,
+                    child: AppIcon(
+                      AppIcons.chevronRight,
+                      size: AppSizes.inputIcon,
+                    ),
+                  ),
+                  key: ValueKey(topic.$1),
+                  leading: const AppIcon(
+                    AppIcons.helpOutline,
                     size: AppSizes.inputIcon,
                   ),
+                  title: Text(
+                    topic.$1,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  children: [
+                    Text(
+                      topic.$2,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-                key: ValueKey(topic.$1),
-                leading: const AppIcon(
-                  AppIcons.helpOutline,
-                  size: AppSizes.inputIcon,
-                ),
-                title: Text(
-                  topic.$1,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                childrenPadding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  0,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                children: [
-                  Text(topic.$2, style: Theme.of(context).textTheme.bodySmall),
-                ],
               ),
             ),
           const SizedBox(height: AppSpacing.md),
