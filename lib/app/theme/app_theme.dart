@@ -87,16 +87,6 @@ abstract final class AppStoryLayout {
   static const readerCoverHeight = 144.0;
 }
 
-abstract final class AppNotifications {
-  static const iconSize = 24.0;
-  static const background = Color(0xFF2C2C2C);
-  static const card = Color(0xFF414141);
-  static const readCard = Color(0xFF373737);
-  static const iconSurface = Color(0xFF303030);
-  static const text = Color(0xFFF6F6F6);
-  static const muted = Color(0xFFBCBCBC);
-}
-
 abstract final class AppPresence {
   static const dotSize = 8.0;
   static const online = Color(0xFF16804A);
