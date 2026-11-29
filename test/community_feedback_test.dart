@@ -203,7 +203,7 @@ void main() {
   });
 
   testWidgets(
-    'notifications are charcoal cards and failed writes show a toast',
+    'notifications match the app theme and failed writes show a toast',
     (tester) async {
       final repository = FeedbackRepository()..failRead = true;
       await tester.pumpWidget(
@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-        AppNotifications.background,
+        AppTheme.light.scaffoldBackgroundColor,
       );
       await tester.tap(find.byTooltip('Mark as read'));
       await tester.pumpAndSettle();
