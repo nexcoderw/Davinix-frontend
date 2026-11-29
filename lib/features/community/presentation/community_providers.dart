@@ -49,12 +49,16 @@ final commentsProvider = FutureProvider.family<List<MovieComment>, String>(
 final reviewsProvider = FutureProvider.family<ReviewPage, String>(
   (ref, id) => ref.watch(communityRepositoryProvider).reviews(id),
 );
-final notificationsProvider = FutureProvider<List<CommunityNotification>>(
-  (ref) => ref.watch(communityRepositoryProvider).notifications(),
-);
-final unreadNotificationsProvider = FutureProvider<int>(
-  (ref) => ref.watch(communityRepositoryProvider).unreadCount(),
-);
+final notificationsProvider = FutureProvider<List<CommunityNotification>>((
+  ref,
+) {
+  ref.watch(authControllerProvider.select((state) => state.user?.id));
+  return ref.watch(communityRepositoryProvider).notifications();
+});
+final unreadNotificationsProvider = FutureProvider<int>((ref) {
+  ref.watch(authControllerProvider.select((state) => state.user?.id));
+  return ref.watch(communityRepositoryProvider).unreadCount();
+});
 final notificationPreferencesProvider = FutureProvider<NotificationPreferences>(
   (ref) => ref.watch(communityRepositoryProvider).notificationPreferences(),
 );
