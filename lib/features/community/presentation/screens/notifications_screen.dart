@@ -97,121 +97,108 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       }
     });
     final items = ref.watch(notificationsProvider);
-    final theme = AppTheme.dark.copyWith(
-      scaffoldBackgroundColor: AppNotifications.background,
-      colorScheme: AppTheme.dark.colorScheme.copyWith(
-        surface: AppNotifications.card,
-        onSurface: AppNotifications.text,
-      ),
-    );
-    return Theme(
-      data: theme,
-      child: Scaffold(
-        backgroundColor: AppNotifications.background,
-        appBar: AppBar(
-          backgroundColor: AppNotifications.background,
-          foregroundColor: AppNotifications.text,
-          surfaceTintColor: Colors.transparent,
-          title: const Text('Notifications'),
-          leading: IconButton(
-            tooltip: 'Back',
-            icon: const AppIcon(AppIcons.arrowBack),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                context.go('/profile');
-              }
-            },
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Notification settings',
-              onPressed: () => context.push('/settings/notifications'),
-              icon: const AppIcon(AppIcons.settingsOutlined),
-            ),
-          ],
-        ),
-        body: RefreshIndicator(
-          onRefresh: () async {
-            refresh();
-            try {
-              await ref.read(notificationsProvider.future);
-            } catch (_) {
-              if (context.mounted) {
-                showPrimaryToast(
-                  context,
-                  'Notifications could not be loaded. Please try again.',
-                );
-              }
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Notifications'),
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const AppIcon(AppIcons.arrowBack),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/profile');
             }
           },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              if (items.asData?.value.any((item) => !item.isRead) == true)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: markingAll ? null : readAll,
-                    icon: const AppIcon(
-                      AppIcons.checkRounded,
-                      size: AppSizes.inputIcon,
-                    ),
-                    label: Text(markingAll ? 'Marking…' : 'Read all'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppNotifications.text,
-                    ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Notification settings',
+            onPressed: () => context.push('/settings/notifications'),
+            icon: const AppIcon(AppIcons.settingsOutlined),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          refresh();
+          try {
+            await ref.read(notificationsProvider.future);
+          } catch (_) {
+            if (context.mounted) {
+              showPrimaryToast(
+                context,
+                'Notifications could not be loaded. Please try again.',
+              );
+            }
+          }
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            if (items.asData?.value.any((item) => !item.isRead) == true)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: markingAll ? null : readAll,
+                  icon: const AppIcon(
+                    AppIcons.checkRounded,
+                    size: AppSizes.inputIcon,
+                  ),
+                  label: Text(markingAll ? 'Marking…' : 'Read all'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.onSurface,
                   ),
                 ),
-              ...items.when(
-                loading: () => const [
-                  Center(child: CircularProgressIndicator()),
-                ],
-                error: (_, _) => [
-                  const Text(
-                    'Notifications are unavailable.',
-                    style: TextStyle(color: AppNotifications.text),
-                  ),
-                  TextButton.icon(
-                    onPressed: refresh,
-                    icon: const AppIcon(AppIcons.refreshRounded),
-                    label: const Text('Try again'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppNotifications.text,
-                    ),
-                  ),
-                ],
-                data: (values) => values.isEmpty
-                    ? const [
-                        Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
-                          child: Text(
-                            'No notifications yet.',
-                            style: TextStyle(color: AppNotifications.muted),
-                          ),
-                        ),
-                      ]
-                    : values
-                          .map(
-                            (item) => Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.xs,
-                              ),
-                              child: NotificationTile(
-                                notification: item,
-                                onTap: () => open(item),
-                                onMarkRead: item.isRead
-                                    ? null
-                                    : () => mark(item),
-                              ),
-                            ),
-                          )
-                          .toList(),
               ),
-            ],
-          ),
+            ...items.when(
+              loading: () => const [Center(child: CircularProgressIndicator())],
+              error: (_, _) => [
+                Text(
+                  'Notifications are unavailable.',
+                  style: TextStyle(color: colors.onSurface),
+                ),
+                TextButton.icon(
+                  onPressed: refresh,
+                  icon: const AppIcon(AppIcons.refreshRounded),
+                  label: const Text('Try again'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.onSurface,
+                  ),
+                ),
+              ],
+              data: (values) => values.isEmpty
+                  ? [
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Text(
+                          'No notifications yet.',
+                          style: TextStyle(color: colors.onSurfaceVariant),
+                        ),
+                      ),
+                    ]
+                  : values
+                        .map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.xs,
+                            ),
+                            child: NotificationTile(
+                              notification: item,
+                              onTap: () => open(item),
+                              onMarkRead: item.isRead ? null : () => mark(item),
+                            ),
+                          ),
+                        )
+                        .toList(),
+            ),
+          ],
         ),
       ),
     );
