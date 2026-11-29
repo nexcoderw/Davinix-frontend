@@ -154,6 +154,7 @@ class _StoryActionBarState extends ConsumerState<StoryActionBar> {
       widget.chapter == null && widget.story.chapters.isEmpty ? null : invite,
     ];
     return Wrap(
+      alignment: WrapAlignment.start,
       children: List.generate(
         4,
         (index) => Builder(
