@@ -297,10 +297,12 @@ class CommunityNotification {
     required this.isRead,
     required this.createdAt,
     this.notificationType = '',
+    this.actor,
   });
   final String id, title, message, destinationPath, notificationType;
   final bool isRead;
   final DateTime createdAt;
+  final CommunityAuthor? actor;
   factory CommunityNotification.fromJson(Map<String, dynamic> json) =>
       CommunityNotification(
         id: json['id'] as String,
@@ -308,6 +310,9 @@ class CommunityNotification {
         message: json['message'] as String,
         destinationPath: json['destination_path'] as String? ?? '',
         notificationType: json['notification_type'] as String? ?? '',
+        actor: json['actor'] is Map<String, dynamic>
+            ? CommunityAuthor.fromJson(json['actor'] as Map<String, dynamic>)
+            : null,
         isRead: json['is_read'] as bool,
         createdAt: DateTime.parse(json['created_at'] as String),
       );
