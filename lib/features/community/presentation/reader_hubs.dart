@@ -527,10 +527,12 @@ class _ConversationPanel extends StatelessWidget {
             data: (items) => items.isEmpty
                 ? const Text('Messages with readers and writers appear here.')
                 : Column(
-                    children: items
-                        .take(3)
-                        .map((item) => _ConversationTile(conversation: item))
-                        .toList(),
+                    children: [
+                      for (final (index, item) in items.take(3).indexed) ...[
+                        if (index > 0) const SizedBox(height: AppSpacing.sm),
+                        _ConversationTile(conversation: item),
+                      ],
+                    ],
                   ),
           ),
         ],
@@ -579,6 +581,8 @@ class _ConversationTile extends StatelessWidget {
         ? member.username
         : member.displayName;
     return Card(
+      key: ValueKey('conversation-${conversation.id}'),
+      margin: EdgeInsets.zero,
       child: ListTile(
         minTileHeight: 78,
         leading: CircleAvatar(
