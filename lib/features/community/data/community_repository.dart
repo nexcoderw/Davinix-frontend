@@ -10,7 +10,7 @@ class CommunityRepository {
       _profiles(
         (await client.dio.get<Map<String, dynamic>>(
           '/creators/',
-          queryParameters: {'search': search},
+          queryParameters: {'search': search, 'page_size': 50},
         )).data,
       );
   Future<CreatorProfile> creator(String id) async => CreatorProfile.fromJson(
@@ -56,7 +56,10 @@ class CommunityRepository {
   Future<void> addStoryComment(String id, String content) => client.dio
       .post<void>('/stories/$id/comments/', data: {'content': content});
   Future<List<DirectConversation>> conversations() async => _results(
-    (await client.dio.get<Map<String, dynamic>>('/me/conversations/')).data,
+    (await client.dio.get<Map<String, dynamic>>(
+      '/me/conversations/',
+      queryParameters: const {'page_size': 50},
+    )).data,
   ).map(DirectConversation.fromJson).toList();
   Future<DirectConversation> startConversation(String recipientId) async =>
       DirectConversation.fromJson(
@@ -68,6 +71,7 @@ class CommunityRepository {
   Future<List<DirectMessage>> messages(String conversationId) async => _results(
     (await client.dio.get<Map<String, dynamic>>(
       '/me/conversations/$conversationId/messages/',
+      queryParameters: const {'page_size': 50},
     )).data,
   ).map(DirectMessage.fromJson).toList();
   Future<void> sendMessage(String conversationId, String content) =>
@@ -132,7 +136,7 @@ class CommunityRepository {
   }) async => _profiles(
     (await client.dio.get<Map<String, dynamic>>(
       '/creators/$id/following/',
-      queryParameters: {'search': search},
+      queryParameters: {'search': search, 'page_size': 50},
     )).data,
   );
   Future<List<CommunityAuthor>> followers(
@@ -141,7 +145,7 @@ class CommunityRepository {
   }) async => _results(
     (await client.dio.get<Map<String, dynamic>>(
       '/creators/$id/followers/',
-      queryParameters: {'search': search},
+      queryParameters: {'search': search, 'page_size': 50},
     )).data,
   ).map(CommunityAuthor.fromJson).toList();
   Future<List<MovieComment>> comments(String movieId) async => _results(
