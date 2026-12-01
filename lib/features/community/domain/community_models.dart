@@ -71,16 +71,19 @@ class DirectMessage {
     required this.sender,
     required this.content,
     required this.createdAt,
+    this.readAt,
   });
   final String id, content;
   final CommunityAuthor sender;
   final DateTime createdAt;
+  final DateTime? readAt;
 
   factory DirectMessage.fromJson(Map<String, dynamic> json) => DirectMessage(
     id: json['id'] as String,
     sender: CommunityAuthor.fromJson(json['sender'] as Map<String, dynamic>),
     content: json['content'] as String,
     createdAt: DateTime.parse(json['created_at'] as String),
+    readAt: _date(json['read_at']),
   );
 }
 
@@ -364,4 +367,9 @@ class NotificationPreferences {
 String? _text(Object? value) {
   final text = value as String?;
   return text == null || text.isEmpty ? null : text;
+}
+
+DateTime? _date(Object? value) {
+  final text = value as String?;
+  return text == null || text.isEmpty ? null : DateTime.parse(text);
 }
