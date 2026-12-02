@@ -17,22 +17,6 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ElevatedButton(
-    style: ElevatedButton.styleFrom(
-      shape: const StadiumBorder(),
-      elevation: 0,
-      backgroundColor: AppColors.primary,
-      foregroundColor: AppColors.onArtwork,
-      minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
-      textStyle: const TextStyle(
-        fontFamily: 'Outfit',
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
     onPressed: loading ? null : onPressed,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -43,7 +27,7 @@ class PrimaryButton extends StatelessWidget {
             dimension: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: context.appColors.onPrimaryButton,
             ),
           )
         else
@@ -68,19 +52,6 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-    style: OutlinedButton.styleFrom(
-      shape: const StadiumBorder(),
-      minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.buttonHeight),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
-      textStyle: const TextStyle(
-        fontFamily: 'Outfit',
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
     onPressed: onPressed,
     icon: AppIcon(icon ?? _actionIcon(label), size: 20),
     label: Text(label),
