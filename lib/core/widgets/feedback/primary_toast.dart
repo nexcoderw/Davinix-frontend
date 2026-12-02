@@ -93,50 +93,53 @@ class _PrimaryToastState extends State<PrimaryToast> {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: AppReveal(
-      child: Material(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              AppIcon(
-                widget.icon,
-                color: AppColors.onArtwork,
-                size: AppSizes.inputIcon,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  widget.message,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: AppColors.onArtwork),
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Semantics(
+      liveRegion: true,
+      child: AppReveal(
+        child: Material(
+          color: colors.primaryButton,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                AppIcon(
+                  widget.icon,
+                  color: colors.onPrimaryButton,
+                  size: AppSizes.inputIcon,
                 ),
-              ),
-              if (widget.actionLabel != null && widget.onAction != null)
-                TextButton.icon(
-                  onPressed: widget.onAction,
-                  icon: AppIcon(
-                    widget.actionIcon,
-                    color: AppColors.onArtwork,
-                    size: AppSizes.inputIcon,
-                  ),
-                  label: Text(widget.actionLabel!),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.onArtwork,
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    widget.message,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onPrimaryButton,
+                    ),
                   ),
                 ),
-            ],
+                if (widget.actionLabel != null && widget.onAction != null)
+                  TextButton.icon(
+                    onPressed: widget.onAction,
+                    icon: AppIcon(
+                      widget.actionIcon,
+                      color: colors.onPrimaryButton,
+                      size: AppSizes.inputIcon,
+                    ),
+                    label: Text(widget.actionLabel!),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.onPrimaryButton,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
