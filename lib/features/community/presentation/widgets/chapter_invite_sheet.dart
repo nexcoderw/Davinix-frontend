@@ -72,6 +72,7 @@ class _ChapterInviteSheetState extends ConsumerState<ChapterInviteSheet> {
         showPrimaryToast(
           context,
           'Invitation sent.',
+          variant: AppToastVariant.success,
           icon: AppIcons.checkRounded,
         );
       }
