@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../../domain/entities/movie.dart';
 import '../providers/movie_providers.dart';
 import '../widgets/cinematic_movie_widgets.dart';
@@ -54,8 +55,10 @@ class _MovieDetail extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Cast is unavailable',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Casting is not available yet.')),
+            onPressed: () => showAppToast(
+              context,
+              message: 'Casting is not available yet.',
+              variant: AppToastVariant.information,
             ),
             icon: const AppIcon(AppIcons.castRounded),
           ),
@@ -217,16 +220,18 @@ class _MovieActions extends ConsumerWidget {
             await ref.read(movieRepositoryProvider).addToWatchlist(movie.id);
             ref.invalidate(watchlistProvider);
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Added to My List.')),
+              showAppToast(
+                context,
+                message: 'Added to My List.',
+                variant: AppToastVariant.success,
               );
             }
           } catch (_) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Already in My List or unavailable.'),
-                ),
+              showAppToast(
+                context,
+                message: 'Already in My List or unavailable.',
+                variant: AppToastVariant.warning,
               );
             }
           }
@@ -245,8 +250,10 @@ class _MovieActions extends ConsumerWidget {
       _ActionItem(
         icon: AppIcons.downloadOutlined,
         label: 'Download',
-        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Offline downloads are not available.')),
+        onPressed: () => showAppToast(
+          context,
+          message: 'Offline downloads are not available.',
+          variant: AppToastVariant.information,
         ),
       ),
     ],
