@@ -7,6 +7,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/feedback/primary_toast.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
@@ -63,8 +64,10 @@ class _IncomingCallMonitorState extends ConsumerState<IncomingCallMonitor> {
       if (action == 'accept') context.push('/calls/${updated.id}');
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The call could not be updated.')),
+        showAppToast(
+          context,
+          message: 'The call could not be updated.',
+          variant: AppToastVariant.error,
         );
       }
     } finally {
