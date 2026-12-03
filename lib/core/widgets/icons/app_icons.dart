@@ -41,6 +41,7 @@ abstract final class AppIcons {
   static const downloadOutlined = HugeIcons.strokeRoundedDownload01;
   static const editOutlined = HugeIcons.strokeRoundedPencilEdit01;
   static const errorOutline = HugeIcons.strokeRoundedAlertCircle;
+  static const information = HugeIcons.strokeRoundedInformationCircle;
   static const exploreOutlined = HugeIcons.strokeRoundedCompass01;
   static const favorite = HugeIcons.strokeRoundedHeart;
   static const favoriteBorder = HugeIcons.strokeRoundedHeart;
@@ -107,6 +108,7 @@ abstract final class AppIcons {
   static const thumbUpAltOutlined = HugeIcons.strokeRoundedThumbsUp;
   static const toll = HugeIcons.strokeRoundedCoins01;
   static const tuneRounded = HugeIcons.strokeRoundedSlidersHorizontal;
+  static const warningTriangle = HugeIcons.strokeRoundedTriangleAlert;
   static const undo = HugeIcons.strokeRoundedUndo;
   static const unfoldMoreRounded = HugeIcons.strokeRoundedArrowUpDown;
   static const uploadFileOutlined = HugeIcons.strokeRoundedFileUpload;
