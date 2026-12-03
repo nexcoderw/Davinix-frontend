@@ -1,6 +1,7 @@
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 export 'controls/app_button.dart';
 export 'controls/app_text_field.dart';
+export 'controls/app_search_field.dart';
 export 'controls/app_select_field.dart';
 export 'navigation/app_bottom_navigation.dart';
 export 'navigation/app_top_bar.dart';
@@ -63,21 +64,24 @@ class GlassPanel extends StatelessWidget {
   final double blur;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(borderRadius),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: .76),
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(color: AppColors.text.withValues(alpha: .12)),
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: .9),
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(color: colors.border),
+          ),
+          child: child,
         ),
-        child: child,
       ),
-    ),
-  );
+    );
+  }
 }
 
 class StatusPanel extends StatelessWidget {
@@ -86,27 +90,27 @@ class StatusPanel extends StatelessWidget {
   final bool error;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color:
-            (error
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.surface)
-                .withValues(alpha: .18),
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(
-          color: error
-              ? Theme.of(context).colorScheme.error
-              : Theme.of(context).dividerColor,
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final foreground = error ? colors.error : colors.information;
+    final background = error
+        ? colors.errorContainer
+        : colors.informationContainer;
+    final border = error ? colors.errorBorder : colors.informationBorder;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(AppRadii.input),
+          border: Border.all(color: border),
         ),
+        child: Text(message, style: TextStyle(color: foreground)),
       ),
-      child: Text(message),
-    ),
-  );
+    );
+  }
 }
 
 class CinematicArtwork extends StatelessWidget {
@@ -127,18 +131,15 @@ class CinematicArtwork extends StatelessWidget {
         aspectRatio: 1.18,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(AppRadii.xl),
-            border: Border.all(color: AppColors.lavender.withValues(alpha: .3)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x668B5CF6),
-                blurRadius: 32,
-                offset: Offset(0, 12),
-              ),
-            ],
+            border: Border.all(color: context.appColors.border),
           ),
-          child: AppIcon(icon, color: AppColors.text, size: 88),
+          child: AppIcon(
+            icon,
+            color: Theme.of(context).colorScheme.primary,
+            size: 88,
+          ),
         ),
       ),
     ),
@@ -214,13 +215,13 @@ class _PosterPlaceholder extends StatelessWidget {
   const _PosterPlaceholder();
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(color: AppColors.surfaceElevated),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: context.appColors.secondarySurface),
     child: Center(
       child: AppIcon(
         AppIcons.movieOutlined,
         size: 32,
-        color: AppColors.lavender,
+        color: Theme.of(context).colorScheme.primary,
       ),
     ),
   );
@@ -261,20 +262,43 @@ class AppLoadingIndicator extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: label,
     liveRegion: true,
-    child: const Center(child: CircularProgressIndicator()),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox.square(
+            dimension: 32,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    ),
   );
 }
 
 class AppEmptyState extends StatelessWidget {
-  const AppEmptyState({required this.title, required this.message, super.key});
+  const AppEmptyState({
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    super.key,
+  });
   final String title;
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => _MessageState(
     icon: AppIcons.movieFilterOutlined,
     title: title,
     message: message,
+    action: actionLabel == null || onAction == null
+        ? null
+        : SecondaryButton(label: actionLabel!, onPressed: onAction),
   );
 }
 
