@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('pill input preserves validation and password accessibility', (
+  testWidgets('input preserves validation and password accessibility', (
     tester,
   ) async {
     final controller = TextEditingController();
@@ -30,7 +30,7 @@ void main() {
     );
     expect(
       tester.getSize(find.byType(TextFormField)).height,
-      greaterThanOrEqualTo(64),
+      greaterThanOrEqualTo(56),
     );
     expect(tester.widget<AppIcon>(find.byType(AppIcon).first).size, 16);
     expect(tester.getSize(find.byType(AppIcon).first), const Size(16, 16));
