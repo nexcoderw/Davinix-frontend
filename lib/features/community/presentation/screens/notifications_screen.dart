@@ -53,6 +53,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         showPrimaryToast(
           context,
           'Notifications marked as read.',
+          variant: AppToastVariant.success,
           icon: AppIcons.checkRounded,
         );
       }
@@ -72,13 +73,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (!await mark(item) || !mounted) return;
     final path = item.destinationPath;
     if (path.startsWith('/studio/')) {
-      showPrimaryToast(context, 'Open this update on the Danivix website.');
+      showPrimaryToast(
+        context,
+        'Open this update on the Danivix website.',
+        variant: AppToastVariant.information,
+      );
       return;
     }
     if (path.startsWith('/') && !path.startsWith('//')) {
       context.push(path);
     } else {
-      showPrimaryToast(context, 'This notification has no linked page.');
+      showPrimaryToast(
+        context,
+        'This notification has no linked page.',
+        variant: AppToastVariant.information,
+      );
     }
   }
 
