@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_theme.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({
@@ -24,7 +23,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     surfaceTintColor: Colors.transparent,
     bottom: PreferredSize(
       preferredSize: const Size.fromHeight(1),
-      child: Divider(height: 1, color: AppColors.surfaceElevated),
+      child: Divider(height: 1, color: Theme.of(context).dividerColor),
     ),
   );
 }
