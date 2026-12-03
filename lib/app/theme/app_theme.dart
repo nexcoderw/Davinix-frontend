@@ -149,18 +149,15 @@ abstract final class AppPresence {
 
 abstract final class AppNavigation {
   static const height = 80.0;
-  static const iconSlot = 44.0;
-  static const bookmarkWidth = 44.0;
-  static const bookmarkHeight = 40.0;
-  static const widthFraction = .7;
-  static const accent = AppColors.lightPrimary;
-  static const circle = 64.0;
-  static const pad = 8.0;
-  static const gap = 8.0;
-  static const overlap = 14.0;
-  static const neckRatio = 2.7;
-  static const travel = Duration(milliseconds: 520);
-  static const entrance = Duration(milliseconds: 650);
+  static const capsuleHeight = 64.0;
+  static const maxWidth = 440.0;
+  static const horizontalMargin = AppSpacing.md;
+  static const verticalMargin = AppSpacing.xs;
+  static const padding = 6.0;
+  static const itemGap = AppSpacing.xxs;
+  static const iconSize = 24.0;
+  static const transition = Duration(milliseconds: 250);
+  static const toastClearance = height + AppSpacing.md;
 }
 
 @immutable
