@@ -129,7 +129,11 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
       return;
     }
     if (loading) {
-      showPrimaryToast(context, 'Checking who is reading this chapter.');
+      showPrimaryToast(
+        context,
+        'Checking who is reading this chapter.',
+        variant: AppToastVariant.information,
+      );
       return;
     }
     final others = (snapshot?.activeCount ?? 1) - 1;
@@ -137,12 +141,14 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
       showPrimaryToast(
         context,
         'You are the only active reader on this chapter right now.',
+        variant: AppToastVariant.information,
         icon: AppIcons.menuBookRounded,
       );
     } else {
       showPrimaryToast(
         context,
         '$others ${others == 1 ? 'other reader is' : 'other readers are'} reading this chapter.',
+        variant: AppToastVariant.information,
         icon: AppIcons.peopleOutline,
         actionLabel: 'View readers',
         actionIcon: AppIcons.peopleOutline,
@@ -312,10 +318,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       if (mounted) context.push('/calls/${call.id}');
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('You must follow each other before calling.'),
-          ),
+        showAppToast(
+          context,
+          message: 'You must follow each other before calling.',
+          variant: AppToastVariant.warning,
         );
       }
     }
