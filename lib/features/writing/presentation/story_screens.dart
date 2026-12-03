@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/feedback/primary_toast.dart';
 import '../../../core/widgets/navigation/profile_avatar_button.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../domain/text_story.dart';
@@ -115,12 +116,10 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
         if (mounted) ref.invalidate(openedStoriesProvider);
       } catch (_) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Reading history could not be saved on this device.',
-              ),
-            ),
+          showAppToast(
+            context,
+            message: 'Reading history could not be saved on this device.',
+            variant: AppToastVariant.warning,
           );
         }
       }
