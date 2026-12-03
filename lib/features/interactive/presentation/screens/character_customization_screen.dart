@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../../../movies/presentation/widgets/cinematic_movie_widgets.dart';
 import '../providers/interactive_providers.dart';
 
@@ -133,10 +134,10 @@ class _CharacterCustomizationScreenState
     } catch (_) {
       if (mounted) setState(() => _saving = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Complete each supported customization.'),
-          ),
+        showAppToast(
+          context,
+          message: 'Complete each supported customization.',
+          variant: AppToastVariant.warning,
         );
       }
     }
