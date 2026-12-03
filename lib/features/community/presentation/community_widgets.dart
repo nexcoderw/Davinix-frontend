@@ -75,7 +75,11 @@ class FollowButton extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => following
-      ? SecondaryButton(label: 'Unfollow', onPressed: onPressed)
+      ? SecondaryButton(
+          label: 'Following',
+          selected: true,
+          onPressed: onPressed,
+        )
       : PrimaryButton(label: 'Follow', onPressed: onPressed);
 }
 
