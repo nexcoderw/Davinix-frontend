@@ -37,7 +37,7 @@ void showAppToast(
       final bottom = media.viewInsets.bottom > 0
           ? media.viewInsets.bottom + AppSpacing.md
           : media.size.width < 600
-          ? 96.0
+          ? AppNavigation.toastClearance
           : AppSpacing.lg;
       return Positioned(
         bottom: bottom,
