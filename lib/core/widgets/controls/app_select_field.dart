@@ -33,6 +33,7 @@ class AppSelectField<T> extends StatelessWidget {
     validator: validator,
     decoration: InputDecoration(
       labelText: label,
+      constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
       prefixIcon: Center(
         widthFactor: 1,
         heightFactor: 1,
