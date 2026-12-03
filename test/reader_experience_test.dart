@@ -146,7 +146,7 @@ void main() {
                 .first,
           )
           .color,
-      AppColors.primary,
+      AppThemeColors.dark.informationContainer,
     );
     expect(find.byType(BottomSheet), findsNothing);
   });
