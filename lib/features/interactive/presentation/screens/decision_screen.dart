@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../../../movies/presentation/widgets/cinematic_movie_widgets.dart';
 import '../providers/interactive_providers.dart';
 
@@ -60,10 +61,10 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
     } catch (_) {
       _submitting = false;
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('This decision is no longer available.'),
-          ),
+        showAppToast(
+          context,
+          message: 'This decision is no longer available.',
+          variant: AppToastVariant.warning,
         );
       }
     }
