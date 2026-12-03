@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../../../movies/presentation/widgets/cinematic_movie_widgets.dart';
 import '../providers/interactive_providers.dart';
 
@@ -117,8 +118,10 @@ class EnterMovieScreen extends ConsumerWidget {
         .resumeSession(storyId);
     if (!context.mounted) return;
     if (session == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No saved experience was found.')),
+      showAppToast(
+        context,
+        message: 'No saved experience was found.',
+        variant: AppToastVariant.information,
       );
     } else if (session.status == 'completed') {
       context.push('/interactive/sessions/${session.id}/ending');
