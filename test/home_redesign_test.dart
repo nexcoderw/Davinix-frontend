@@ -162,6 +162,8 @@ void main() {
       expect(find.byType(PrimaryToast), findsOneWidget);
       expect(repository.followCalls, 0);
       // A sign-in toast leaves the writer sheet open.
+      await tester.tap(find.byTooltip('Dismiss notification'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Story one').last);
       await tester.pumpAndSettle();
       expect(find.text('Reading one'), findsOneWidget);
