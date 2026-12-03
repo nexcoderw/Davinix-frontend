@@ -32,18 +32,26 @@ abstract final class AppColors {
   static const error = Color(0xFFB91C1C);
   static const warning = Color(0xFF92400E);
   static const information = lightPrimary;
-  static const successContainer = Color(0xFFDCFCE7);
-  static const errorContainer = Color(0xFFFEE2E2);
-  static const warningContainer = Color(0xFFFEF3C7);
+  static const successContainer = Color(0xFFF0FDF4);
+  static const successBorder = Color(0xFFBBF7D0);
+  static const errorContainer = Color(0xFFFEF2F2);
+  static const errorBorder = Color(0xFFFECACA);
+  static const warningContainer = Color(0xFFFFFBEB);
+  static const warningBorder = Color(0xFFFDE68A);
   static const informationContainer = lightSecondarySurface;
+  static const informationBorder = lightBorder;
   static const darkSuccess = Color(0xFF86EFAC);
   static const darkError = Color(0xFFFCA5A5);
   static const darkWarning = Color(0xFFFCD34D);
   static const darkInformation = darkPrimary;
   static const darkSuccessContainer = Color(0xFF163D27);
+  static const darkSuccessBorder = Color(0xFF287A48);
   static const darkErrorContainer = Color(0xFF4C1D22);
+  static const darkErrorBorder = Color(0xFF8F343B);
   static const darkWarningContainer = Color(0xFF4A3217);
+  static const darkWarningBorder = Color(0xFF8A6322);
   static const darkInformationContainer = Color(0xFF352440);
+  static const darkInformationBorder = Color(0xFF684C78);
 
   static const onArtwork = Color(0xFFFFFFFF);
   static const disabled = Color(0xFF756E80);
@@ -102,7 +110,7 @@ abstract final class AppRadii {
 }
 
 abstract final class AppSizes {
-  static const inputHeight = 64.0;
+  static const inputHeight = 56.0;
   static const inputIcon = 16.0;
   static const minTouchTarget = 48.0;
   static const buttonHeight = 60.0;
@@ -136,7 +144,7 @@ abstract final class AppStoryLayout {
 abstract final class AppPresence {
   static const dotSize = 8.0;
   static const online = Color(0xFF16804A);
-  static const alone = Color(0xFFC62828);
+  static const alone = AppColors.lightTextMuted;
 }
 
 abstract final class AppNavigation {
@@ -171,12 +179,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.readingText,
     required this.success,
     required this.successContainer,
+    required this.successBorder,
     required this.error,
     required this.errorContainer,
+    required this.errorBorder,
     required this.warning,
     required this.warningContainer,
+    required this.warningBorder,
     required this.information,
     required this.informationContainer,
+    required this.informationBorder,
   });
 
   final Color primaryHover;
@@ -192,12 +204,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color readingText;
   final Color success;
   final Color successContainer;
+  final Color successBorder;
   final Color error;
   final Color errorContainer;
+  final Color errorBorder;
   final Color warning;
   final Color warningContainer;
+  final Color warningBorder;
   final Color information;
   final Color informationContainer;
+  final Color informationBorder;
 
   static const light = AppThemeColors(
     primaryHover: AppColors.lightPrimaryHover,
@@ -213,12 +229,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     readingText: AppColors.lightReadingText,
     success: AppColors.success,
     successContainer: AppColors.successContainer,
+    successBorder: AppColors.successBorder,
     error: AppColors.error,
     errorContainer: AppColors.errorContainer,
+    errorBorder: AppColors.errorBorder,
     warning: AppColors.warning,
     warningContainer: AppColors.warningContainer,
+    warningBorder: AppColors.warningBorder,
     information: AppColors.information,
     informationContainer: AppColors.informationContainer,
+    informationBorder: AppColors.informationBorder,
   );
 
   static const dark = AppThemeColors(
@@ -235,12 +255,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     readingText: AppColors.darkReadingText,
     success: AppColors.darkSuccess,
     successContainer: AppColors.darkSuccessContainer,
+    successBorder: AppColors.darkSuccessBorder,
     error: AppColors.darkError,
     errorContainer: AppColors.darkErrorContainer,
+    errorBorder: AppColors.darkErrorBorder,
     warning: AppColors.darkWarning,
     warningContainer: AppColors.darkWarningContainer,
+    warningBorder: AppColors.darkWarningBorder,
     information: AppColors.darkInformation,
     informationContainer: AppColors.darkInformationContainer,
+    informationBorder: AppColors.darkInformationBorder,
   );
 
   @override
@@ -258,12 +282,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? readingText,
     Color? success,
     Color? successContainer,
+    Color? successBorder,
     Color? error,
     Color? errorContainer,
+    Color? errorBorder,
     Color? warning,
     Color? warningContainer,
+    Color? warningBorder,
     Color? information,
     Color? informationContainer,
+    Color? informationBorder,
   }) => AppThemeColors(
     primaryHover: primaryHover ?? this.primaryHover,
     primaryPressed: primaryPressed ?? this.primaryPressed,
@@ -278,12 +306,16 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     readingText: readingText ?? this.readingText,
     success: success ?? this.success,
     successContainer: successContainer ?? this.successContainer,
+    successBorder: successBorder ?? this.successBorder,
     error: error ?? this.error,
     errorContainer: errorContainer ?? this.errorContainer,
+    errorBorder: errorBorder ?? this.errorBorder,
     warning: warning ?? this.warning,
     warningContainer: warningContainer ?? this.warningContainer,
+    warningBorder: warningBorder ?? this.warningBorder,
     information: information ?? this.information,
     informationContainer: informationContainer ?? this.informationContainer,
+    informationBorder: informationBorder ?? this.informationBorder,
   );
 
   @override
@@ -315,18 +347,26 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
         other.successContainer,
         t,
       )!,
+      successBorder: Color.lerp(successBorder, other.successBorder, t)!,
       error: Color.lerp(error, other.error, t)!,
       errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
+      errorBorder: Color.lerp(errorBorder, other.errorBorder, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       warningContainer: Color.lerp(
         warningContainer,
         other.warningContainer,
         t,
       )!,
+      warningBorder: Color.lerp(warningBorder, other.warningBorder, t)!,
       information: Color.lerp(information, other.information, t)!,
       informationContainer: Color.lerp(
         informationContainer,
         other.informationContainer,
+        t,
+      )!,
+      informationBorder: Color.lerp(
+        informationBorder,
+        other.informationBorder,
         t,
       )!,
     );
@@ -334,7 +374,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
 }
 
 extension AppThemeContext on BuildContext {
-  AppThemeColors get appColors => Theme.of(this).extension<AppThemeColors>()!;
+  AppThemeColors get appColors {
+    final theme = Theme.of(this);
+    return theme.extension<AppThemeColors>() ??
+        (theme.brightness == Brightness.dark
+            ? AppThemeColors.dark
+            : AppThemeColors.light);
+  }
 }
 
 abstract final class AppTheme {
@@ -560,6 +606,54 @@ abstract final class AppTheme {
         unselectedIconTheme: IconThemeData(color: colors.secondaryText),
         selectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: primary),
         unselectedLabelTextStyle: textTheme.labelMedium,
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xxs,
+        ),
+        minTileHeight: AppSizes.minTouchTarget,
+        iconColor: colors.secondaryText,
+        textColor: colors.primaryText,
+        titleTextStyle: textTheme.titleMedium,
+        subtitleTextStyle: textTheme.bodyMedium,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.input),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.secondarySurface,
+        selectedColor: colors.informationContainer,
+        disabledColor: colors.secondarySurface,
+        labelStyle: textTheme.labelMedium,
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(color: primary),
+        side: BorderSide(color: colors.border),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(
+            Size.square(AppSizes.minTouchTarget),
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.mutedText
+                : colors.secondaryText,
+          ),
+          overlayColor: WidgetStatePropertyAll(
+            primary.withValues(alpha: isDark ? .18 : .08),
+          ),
+          shape: const WidgetStatePropertyAll(CircleBorder()),
+        ),
+      ),
+      badgeTheme: BadgeThemeData(
+        backgroundColor: colors.error,
+        textColor: isDark ? AppColors.darkBackground : Colors.white,
+        textStyle: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       ),
       iconTheme: IconThemeData(color: colors.primaryText, size: 24),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
