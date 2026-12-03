@@ -100,7 +100,10 @@ void main() {
         of: find.byType(PrimaryToast),
         matching: find.byType(Material),
       );
-      expect(tester.widget<Material>(surface.first).color, AppColors.primary);
+      expect(
+        tester.widget<Material>(surface.first).color,
+        AppThemeColors.light.informationContainer,
+      );
       await tester.tap(action(1));
       await tester.pumpAndSettle();
       expect(find.text('Sign in to comment on stories.'), findsOneWidget);
