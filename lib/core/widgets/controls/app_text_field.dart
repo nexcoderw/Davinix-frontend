@@ -12,8 +12,13 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.obscureText = false,
     this.validator,
+    this.onChanged,
     this.onFieldSubmitted,
     this.icon = AppIcons.editOutlined,
+    this.suffixIcon,
+    this.suffixTooltip,
+    this.onSuffixPressed,
+    this.focusNode,
     this.minLines,
     this.maxLines = 1,
     this.enabled = true,
@@ -27,8 +32,13 @@ class AppTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final bool obscureText;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final AppIconData icon;
+  final AppIconData? suffixIcon;
+  final String? suffixTooltip;
+  final VoidCallback? onSuffixPressed;
+  final FocusNode? focusNode;
   final int? minLines;
   final int? maxLines;
   final bool enabled;
@@ -47,6 +57,7 @@ class _AppTextFieldState extends State<AppTextField> {
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
     controller: widget.controller,
+    focusNode: widget.focusNode,
     minLines: widget.obscureText ? 1 : widget.minLines,
     maxLines: widget.obscureText ? 1 : widget.maxLines,
     obscureText: _obscured,
@@ -54,6 +65,7 @@ class _AppTextFieldState extends State<AppTextField> {
     keyboardType: widget.keyboardType,
     textInputAction: widget.textInputAction,
     autofillHints: widget.autofillHints,
+    onChanged: widget.onChanged,
     onFieldSubmitted: widget.onFieldSubmitted,
     autocorrect: !widget.obscureText,
     enableSuggestions: !widget.obscureText,
@@ -61,8 +73,8 @@ class _AppTextFieldState extends State<AppTextField> {
       labelText: widget.label,
       constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: 22,
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
       prefixIcon: Center(
         widthFactor: 1,
@@ -87,7 +99,14 @@ class _AppTextFieldState extends State<AppTextField> {
                 size: AppSizes.inputIcon,
               ),
             )
-          : null,
+          : widget.suffixIcon == null
+          ? null
+          : IconButton(
+              iconSize: AppSizes.inputIcon,
+              tooltip: widget.suffixTooltip,
+              onPressed: widget.enabled ? widget.onSuffixPressed : null,
+              icon: AppIcon(widget.suffixIcon!, size: AppSizes.inputIcon),
+            ),
     ),
   );
 }
