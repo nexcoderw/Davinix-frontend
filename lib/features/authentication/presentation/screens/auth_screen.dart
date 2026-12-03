@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../providers/auth_providers.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -107,8 +108,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   void _socialUnavailable(String provider) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$provider sign-in is not available yet.')),
+    showAppToast(
+      context,
+      message: '$provider sign-in is not available yet.',
+      variant: AppToastVariant.information,
     );
   }
 
