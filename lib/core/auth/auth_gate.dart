@@ -16,6 +16,7 @@ Future<bool> requireAuthentication(
   showPrimaryToast(
     context,
     'Sign in to $action.',
+    variant: AppToastVariant.information,
     icon: AppIcons.lockPersonOutlined,
     actionLabel: 'Sign in',
     actionIcon: AppIcons.loginRounded,
