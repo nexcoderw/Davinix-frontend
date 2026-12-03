@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/theme_controller.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/feedback/primary_toast.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/domain/community_models.dart';
 import '../../../community/presentation/community_providers.dart';
@@ -356,9 +357,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             );
       }
       if (mounted) {
-        ScaffoldMessenger.of(
+        showAppToast(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Profile updated.')));
+          message: 'Profile updated.',
+          variant: AppToastVariant.success,
+        );
       }
     } catch (_) {
       if (mounted) {
