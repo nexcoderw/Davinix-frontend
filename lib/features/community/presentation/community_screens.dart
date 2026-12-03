@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/feedback/primary_toast.dart';
 import '../domain/community_models.dart';
 import '../../movies/presentation/providers/movie_providers.dart';
 import 'community_providers.dart';
@@ -145,8 +146,10 @@ class CreatorProfileScreen extends ConsumerWidget {
                     ClipboardData(text: '/creators/${profile.id}'),
                   );
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Profile link copied.')),
+                    showAppToast(
+                      context,
+                      message: 'Profile link copied.',
+                      variant: AppToastVariant.success,
                     );
                   }
                 },
