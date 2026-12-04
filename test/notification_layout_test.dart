@@ -8,8 +8,10 @@ import 'package:danivix/features/community/presentation/community_providers.dart
 import 'package:danivix/features/community/presentation/community_widgets.dart';
 import 'package:danivix/features/community/presentation/reader_hubs.dart';
 import 'package:danivix/features/profile/presentation/screens/help_support_screen.dart';
+import 'package:danivix/features/writing/data/reading_progress_repository.dart';
+import 'package:danivix/features/writing/domain/reading_preferences.dart';
 import 'package:danivix/features/writing/presentation/story_providers.dart';
-import 'package:danivix/features/writing/presentation/widgets/story_reader_header.dart';
+import 'package:danivix/features/writing/presentation/widgets/chapter_reading_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,34 +214,49 @@ void main() {
     expect(two.top - one.bottom, closeTo(AppSpacing.sm, .01));
   });
 
-  testWidgets('reader actions start at the left edge below the cover', (
+  testWidgets('reader actions align with prose at the reading boundary', (
     tester,
   ) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(AppStoryLayout.readerInset),
-              child: StoryReaderHeader(story: fixtures.story),
+          home: Scaffold(
+            body: ChapterReadingPage(
+              story: fixtures.story,
+              chapter: fixtures.story.chapters.first,
+              chapterIndex: 0,
+              preferences: const ReadingPreferences(
+                appearance: ReadingAppearance.light,
+              ),
+              palette: AppReadingPalette.light,
+              progressRepository: ReadingProgressRepository(),
+              accountId: null,
+              onPrevious: null,
+              onNext: () {},
+              onFinish: () {},
+              onPersistenceError: () {},
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final header = tester.getRect(
-      find.byKey(const ValueKey('reader-story-header')),
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('story-action-story-0')),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('reading-scroll-chapter-one')),
+        matching: find.byType(Scrollable),
+      ),
     );
+    await tester.pumpAndSettle();
+    final chapterLabel = tester.getRect(find.text('Chapter 1 of 2'));
     final like = tester.getRect(
       find.byKey(const ValueKey('story-action-story-0')),
     );
-    expect(like.left, header.left);
-    expect(
-      like.top,
-      greaterThanOrEqualTo(header.top + AppStoryLayout.readerCoverHeight),
-    );
+    expect(like.left, chapterLabel.left);
+    expect(like.top, greaterThan(chapterLabel.bottom));
     expect(tester.takeException(), isNull);
   });
 }
