@@ -168,9 +168,10 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
     final signedIn = ref.watch(authControllerProvider).user != null;
     final known = signedIn && !loading && error == null;
     final count = snapshot?.activeCount ?? 1;
+    final otherReaders = known ? (count - 1).clamp(0, 1 << 31) : 0;
     final color = !known
         ? AppColors.disabled
-        : count > 1
+        : otherReaders > 0
         ? AppPresence.online
         : AppPresence.alone;
     final label = !signedIn
@@ -179,9 +180,11 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
         ? 'Readers unavailable'
         : loading
         ? 'Checking readers…'
-        : count <= 1
-        ? 'Only you here'
-        : '$count reading here';
+        : otherReaders == 0
+        ? 'You’re the only reader here'
+        : count == 2
+        ? 'Reading together'
+        : '$count readers on this chapter';
     return ActionChip(
       avatar: SizedBox.square(
         dimension: AppSizes.inputIcon,
@@ -189,7 +192,7 @@ class _ChapterReaderPresenceState extends ConsumerState<ChapterReaderPresence> {
           child: Semantics(
             label: !known
                 ? 'Reader status unknown'
-                : count > 1
+                : otherReaders > 0
                 ? 'Other readers online'
                 : 'No other active readers',
             child: Container(
