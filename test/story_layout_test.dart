@@ -58,10 +58,13 @@ void main() {
         final two = tile('two');
         final three = tile('three');
         expect(one.top, two.top);
-        expect(two.left - one.right, closeTo(AppSpacing.sm, .01));
+        expect(two.left - one.right, closeTo(AppStoryLayout.gridSpacing, .01));
         expect(one.left, AppStoryLayout.pageInset);
         expect(two.right, closeTo(width - AppStoryLayout.pageInset, .01));
-        expect(three.top, closeTo(one.bottom + AppSpacing.sm, .01));
+        expect(
+          three.top,
+          closeTo(one.bottom + AppStoryLayout.gridSpacing, .01),
+        );
         expect(
           tester.widget<GridView>(find.byType(GridView)).physics,
           isA<NeverScrollableScrollPhysics>(),
