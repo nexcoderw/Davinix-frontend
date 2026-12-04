@@ -8,8 +8,13 @@ import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../community_providers.dart';
 
 class StoryCommentsSheet extends ConsumerStatefulWidget {
-  const StoryCommentsSheet({required this.storyId, super.key});
+  const StoryCommentsSheet({
+    required this.storyId,
+    this.chapterTitle,
+    super.key,
+  });
   final String storyId;
+  final String? chapterTitle;
   @override
   ConsumerState<StoryCommentsSheet> createState() => _StoryCommentsSheetState();
 }
@@ -75,7 +80,17 @@ class _StoryCommentsSheetState extends ConsumerState<StoryCommentsSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Comments', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Story discussion',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (widget.chapterTitle != null) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  'Opened from “${widget.chapterTitle}”. Comments are shared across the whole story.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
