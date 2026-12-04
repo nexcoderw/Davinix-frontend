@@ -177,7 +177,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Meet readers'), findsOneWidget);
-    expect(find.text('DANIVIX'), findsWidgets);
+    expect(find.byTooltip('Reading preferences'), findsOneWidget);
+    expect(find.byTooltip('Hide reading controls'), findsOneWidget);
+    expect(find.byKey(const ValueKey('chapter-scroll-progress')), findsWidgets);
     expect(find.byType(AppSelectField<int>), findsOneWidget);
 
     final pageView = tester.widget<PageView>(find.byType(PageView));
@@ -185,6 +187,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tomorrow'), findsOneWidget);
     expect(find.text('Chapter 2 of 2 · Tomorrow'), findsOneWidget);
+    expect(find.text('End of story'), findsOneWidget);
+    expect(find.text('Next chapter'), findsNothing);
   });
 
   testWidgets('stories and communities are first-class reader destinations', (
