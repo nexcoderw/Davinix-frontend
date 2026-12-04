@@ -1,17 +1,22 @@
+import 'dart:async';
+
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/feedback/primary_toast.dart';
-import '../../../core/widgets/navigation/profile_avatar_button.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
+import '../domain/reading_preferences.dart';
 import '../domain/text_story.dart';
 import '../../community/presentation/story_social_screens.dart';
 import '../../shell/presentation/app_shell.dart';
 import 'story_providers.dart';
+import 'widgets/chapter_reading_page.dart';
+import 'widgets/reading_preferences_sheet.dart';
 import 'widgets/story_reader_header.dart';
 
 class StoryDashboardScreen extends ConsumerWidget {
@@ -101,6 +106,130 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
   PageController? pages;
   int chapterIndex = 0;
   String? recordedStory;
+  ReadingPreferences? savedPreferences;
+  String? savedChapterId;
+  bool readerStateLoaded = false;
+  bool controlsVisible = true;
+
+  String? get accountId => ref.read(authControllerProvider).user?.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReaderState();
+    ref.listenManual(authControllerProvider.select((state) => state.user?.id), (
+      previous,
+      next,
+    ) {
+      if (previous != next) _loadReaderState(resetPages: true);
+    });
+  }
+
+  Future<void> _loadReaderState({bool resetPages = false}) async {
+    final account = accountId;
+    final values = await Future.wait<Object?>([
+      ref.read(readingPreferencesRepositoryProvider).load(account),
+      ref
+          .read(readingProgressRepositoryProvider)
+          .lastChapter(account, widget.storyId),
+    ]);
+    if (!mounted || account != accountId) return;
+    if (resetPages) {
+      final previous = pages;
+      pages = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
+    }
+    setState(() {
+      savedPreferences = values[0] as ReadingPreferences?;
+      savedChapterId = values[1] as String?;
+      readerStateLoaded = true;
+    });
+  }
+
+  ReadingPreferences _preferences(BuildContext context) =>
+      savedPreferences ??
+      ReadingPreferences.defaults(
+        darkApplicationTheme: Theme.of(context).brightness == Brightness.dark,
+      );
+
+  AppReadingPalette _palette(BuildContext context) =>
+      switch (_preferences(context).appearance) {
+        ReadingAppearance.light => AppReadingPalette.light,
+        ReadingAppearance.sepia => AppReadingPalette.sepia,
+        ReadingAppearance.dark => AppReadingPalette.dark,
+      };
+
+  Future<void> _savePreferences(ReadingPreferences preferences) async {
+    setState(() => savedPreferences = preferences);
+    try {
+      await ref
+          .read(readingPreferencesRepositoryProvider)
+          .save(accountId, preferences);
+    } catch (_) {
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Reading preferences could not be saved on this device.',
+          variant: AppToastVariant.warning,
+        );
+      }
+    }
+  }
+
+  Future<void> _resetPreferences() async {
+    final defaults = ReadingPreferences.defaults(
+      darkApplicationTheme: Theme.of(context).brightness == Brightness.dark,
+    );
+    setState(() => savedPreferences = defaults);
+    try {
+      await ref.read(readingPreferencesRepositoryProvider).reset(accountId);
+    } catch (_) {
+      if (mounted) {
+        showAppToast(
+          context,
+          message: 'Reading preferences could not be reset on this device.',
+          variant: AppToastVariant.warning,
+        );
+      }
+    }
+  }
+
+  Future<void> _showPreferences() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: _palette(context).background,
+      builder: (_) => ReadingPreferencesSheet(
+        initialPreferences: _preferences(context),
+        onChanged: _savePreferences,
+        onReset: _resetPreferences,
+      ),
+    );
+  }
+
+  void _leaveReader() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/stories');
+    }
+  }
+
+  Future<void> _rememberChapter(TextStory story, int index) async {
+    try {
+      await ref
+          .read(readingProgressRepositoryProvider)
+          .saveLastChapter(accountId, story.id, story.chapters[index].id);
+    } catch (_) {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        message: 'Current chapter could not be saved on this device.',
+        variant: AppToastVariant.warning,
+      );
+    }
+  }
 
   void recordOpenedStory(TextStory story) {
     final account = ref.read(authControllerProvider).user?.id;
@@ -140,49 +269,109 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
       final previous = pages;
       pages = null;
       chapterIndex = 0;
+      readerStateLoaded = false;
+      savedChapterId = null;
       WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
+      _loadReaderState();
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background,
-    body: ref
-        .watch(publicStoryProvider(widget.storyId))
-        .when(
-          loading: () => const AppLoadingIndicator(label: 'Opening story'),
-          error: (_, _) => AppErrorState(
-            message: 'This published story could not be opened.',
-            onRetry: () => ref.invalidate(publicStoryProvider(widget.storyId)),
+  Widget build(BuildContext context) {
+    final preferences = _preferences(context);
+    final palette = _palette(context);
+    final background = readerStateLoaded
+        ? palette.background
+        : AppColors.darkReadingBackground;
+    final baseTheme = Theme.of(context);
+    final readerTheme = baseTheme.copyWith(
+      colorScheme: baseTheme.colorScheme.copyWith(
+        surface: background,
+        onSurface: readerStateLoaded ? palette.text : AppColors.darkReadingText,
+        primary: readerStateLoaded ? palette.accent : AppColors.darkPrimary,
+        outline: readerStateLoaded ? palette.border : AppColors.darkBorder,
+      ),
+      textTheme: baseTheme.textTheme.apply(
+        bodyColor: readerStateLoaded ? palette.text : AppColors.darkReadingText,
+        displayColor: readerStateLoaded
+            ? palette.text
+            : AppColors.darkReadingText,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: baseTheme.outlinedButtonTheme.style?.copyWith(
+          foregroundColor: WidgetStatePropertyAll(
+            readerStateLoaded ? palette.accent : AppColors.darkPrimary,
           ),
-          data: (story) {
-            recordOpenedStory(story);
-            if (pages == null) {
-              final target = story.chapters.indexWhere(
-                (chapter) => chapter.id == widget.initialChapterId,
-              );
-              chapterIndex = target < 0 ? 0 : target;
-              pages = PageController(initialPage: chapterIndex);
-            }
-            return _BookReader(
-              story: story,
-              pages: pages!,
-              chapterIndex: chapterIndex,
-              onChapterChanged: (value) => setState(() => chapterIndex = value),
-            );
-          },
+          side: WidgetStatePropertyAll(
+            BorderSide(
+              color: readerStateLoaded ? palette.border : AppColors.darkBorder,
+            ),
+          ),
         ),
-    bottomNavigationBar: DanivixNavigationBar(
-      selectedIndex: 1,
-      onDestinationSelected: (index) {
-        const destinations = ['/', '/stories', '/community', '/profile'];
-        context.go(destinations[index]);
-      },
-      destinations: ref.watch(authControllerProvider).user == null
-          ? AppShell.destinations.take(3).toList()
-          : AppShell.destinations,
-    ),
-  );
+      ),
+    );
+    return Scaffold(
+      backgroundColor: background,
+      body: Theme(
+        data: readerTheme,
+        child: !readerStateLoaded
+            ? const AppLoadingIndicator(label: 'Preparing reader')
+            : ref
+                  .watch(publicStoryProvider(widget.storyId))
+                  .when(
+                    loading: () =>
+                        const AppLoadingIndicator(label: 'Opening story'),
+                    error: (_, _) => AppErrorState(
+                      message: 'This published story could not be opened.',
+                      onRetry: () =>
+                          ref.invalidate(publicStoryProvider(widget.storyId)),
+                    ),
+                    data: (story) {
+                      recordOpenedStory(story);
+                      if (pages == null) {
+                        final requestedChapter =
+                            widget.initialChapterId ?? savedChapterId;
+                        final target = story.chapters.indexWhere(
+                          (chapter) => chapter.id == requestedChapter,
+                        );
+                        chapterIndex = target < 0 ? 0 : target;
+                        pages = PageController(initialPage: chapterIndex);
+                        if (story.chapters.isNotEmpty) {
+                          unawaited(_rememberChapter(story, chapterIndex));
+                        }
+                      }
+                      return _BookReader(
+                        story: story,
+                        pages: pages!,
+                        chapterIndex: chapterIndex,
+                        preferences: preferences,
+                        palette: palette,
+                        controlsVisible: controlsVisible,
+                        accountId: accountId,
+                        onBack: _leaveReader,
+                        onPreferences: _showPreferences,
+                        onControlsVisibilityChanged: (visible) =>
+                            setState(() => controlsVisible = visible),
+                        onChapterChanged: (value) {
+                          setState(() => chapterIndex = value);
+                          unawaited(_rememberChapter(story, value));
+                        },
+                      );
+                    },
+                  ),
+      ),
+      bottomNavigationBar: DanivixNavigationBar(
+        selectedIndex: 1,
+        onDestinationSelected: (index) {
+          const destinations = ['/', '/stories', '/community', '/profile'];
+          context.go(destinations[index]);
+        },
+        destinations: ref.watch(authControllerProvider).user == null
+            ? AppShell.destinations.take(3).toList()
+            : AppShell.destinations,
+      ),
+    );
+  }
 }
 
 class _BookReader extends ConsumerWidget {
@@ -190,13 +379,37 @@ class _BookReader extends ConsumerWidget {
     required this.story,
     required this.pages,
     required this.chapterIndex,
+    required this.preferences,
+    required this.palette,
+    required this.controlsVisible,
+    required this.accountId,
+    required this.onBack,
+    required this.onPreferences,
+    required this.onControlsVisibilityChanged,
     required this.onChapterChanged,
   });
 
   final TextStory story;
   final PageController pages;
   final int chapterIndex;
+  final ReadingPreferences preferences;
+  final AppReadingPalette palette;
+  final bool controlsVisible;
+  final String? accountId;
+  final VoidCallback onBack;
+  final VoidCallback onPreferences;
+  final ValueChanged<bool> onControlsVisibilityChanged;
   final ValueChanged<int> onChapterChanged;
+
+  void _moveTo(BuildContext context, int index) {
+    pages.animateToPage(
+      index,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.standard,
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,201 +421,242 @@ class _BookReader extends ConsumerWidget {
         ),
       );
     }
+    final progressRepository = ref.watch(readingProgressRepositoryProvider);
+    final horizontalInset = MediaQuery.sizeOf(context).width < 600
+        ? AppSpacing.ml
+        : AppSpacing.xl;
+    final pageInset = MediaQuery.sizeOf(context).width < 600
+        ? 0.0
+        : AppSpacing.xl;
     return SafeArea(
       bottom: false,
-      child: Column(
-        children: [
-          _ReaderTopBar(
-            avatarUrl: ref.watch(authControllerProvider).user?.avatarUrl ?? '',
-            displayName:
-                ref.watch(authControllerProvider).user?.displayName ?? '',
-            signedIn: ref.watch(authControllerProvider).user != null,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppStoryLayout.readerInset,
-            ),
-            child: StoryReaderHeader(
-              story: story,
-              chapter: story.chapters[chapterIndex],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppStoryLayout.readerInset,
-                0,
-                AppStoryLayout.readerInset,
-                AppSpacing.sm,
-              ),
-              child: ClipRRect(
-                key: const ValueKey('reader-paper-card'),
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-                child: Column(
-                  children: [
-                    _ReaderControls(
-                      story: story,
-                      chapterIndex: chapterIndex,
-                      onChapterSelected: (index) => pages.animateToPage(
-                        index,
-                        duration: AppMotion.standard,
-                        curve: Curves.easeOutCubic,
-                      ),
-                    ),
-                    Expanded(
-                      child: PageView.builder(
-                        controller: pages,
-                        itemCount: story.chapters.length,
-                        onPageChanged: onChapterChanged,
-                        itemBuilder: (context, index) => _ChapterPage(
-                          story: story,
-                          chapter: story.chapters[index],
-                          chapterNumber: index + 1,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+            if (chapterIndex > 0) _moveTo(context, chapterIndex - 1);
+          },
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+            if (chapterIndex < story.chapters.length - 1) {
+              _moveTo(context, chapterIndex + 1);
+            }
+          },
+        },
+        child: Focus(
+          autofocus: true,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  if (controlsVisible)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppStoryLayout.readerChromeMaxWidth,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: horizontalInset,
+                          ),
+                          child: StoryReaderHeader(
+                            story: story,
+                            chapter: story.chapters[chapterIndex],
+                            chapterIndex: chapterIndex,
+                            palette: palette,
+                            onBack: onBack,
+                            onPreferences: onPreferences,
+                            onHideControls: () =>
+                                onControlsVisibilityChanged(false),
+                          ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  if (controlsVisible)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppStoryLayout.readerChromeMaxWidth,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalInset,
+                            AppSpacing.xxs,
+                            horizontalInset,
+                            0,
+                          ),
+                          child: _ReaderControls(
+                            story: story,
+                            chapterIndex: chapterIndex,
+                            palette: palette,
+                            onChapterSelected: (index) =>
+                                _moveTo(context, index),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppStoryLayout.readerChromeMaxWidth,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            pageInset,
+                            controlsVisible ? AppSpacing.xxs : 0,
+                            pageInset,
+                            AppSpacing.xs,
+                          ),
+                          child: ClipRRect(
+                            key: const ValueKey('reader-paper-card'),
+                            borderRadius: BorderRadius.circular(AppRadii.card),
+                            child: PageView.builder(
+                              controller: pages,
+                              itemCount: story.chapters.length,
+                              onPageChanged: onChapterChanged,
+                              itemBuilder: (context, index) => ChapterReadingPage(
+                                key: ValueKey(
+                                  'chapter-page-${story.chapters[index].id}',
+                                ),
+                                story: story,
+                                chapter: story.chapters[index],
+                                chapterIndex: index,
+                                preferences: preferences,
+                                palette: palette,
+                                progressRepository: progressRepository,
+                                accountId: accountId,
+                                onPrevious: index == 0
+                                    ? null
+                                    : () => _moveTo(context, index - 1),
+                                onNext: index == story.chapters.length - 1
+                                    ? null
+                                    : () => _moveTo(context, index + 1),
+                                onFinish: () => context.go('/stories'),
+                                onPersistenceError: () => showAppToast(
+                                  context,
+                                  message:
+                                      'Reading position could not be saved on this device.',
+                                  variant: AppToastVariant.warning,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
+              if (!controlsVisible)
+                Positioned(
+                  top: AppSpacing.xs,
+                  right: horizontalInset,
+                  child: Material(
+                    color: palette.background,
+                    shape: CircleBorder(
+                      side: BorderSide(color: palette.border),
+                    ),
+                    child: IconButton(
+                      tooltip: 'Show reading controls',
+                      onPressed: () => onControlsVisibilityChanged(true),
+                      icon: AppIcon(
+                        AppIcons.visibilityOutlined,
+                        color: palette.text,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _ReaderTopBar extends StatelessWidget {
-  const _ReaderTopBar({
-    required this.avatarUrl,
-    required this.displayName,
-    required this.signedIn,
-  });
-
-  final String avatarUrl;
-  final String displayName;
-  final bool signedIn;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 56,
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-    decoration: const BoxDecoration(
-      color: AppColors.background,
-      border: Border(bottom: BorderSide(color: AppColors.surfaceElevated)),
-    ),
-    child: Row(
-      children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          onTap: () => context.go('/'),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Image.asset(
-              'assets/images/logo.png',
-              width: 48,
-              height: 48,
-              semanticLabel: 'DANIVIX home',
-            ),
-          ),
-        ),
-        const Spacer(),
-        if (signedIn)
-          ProfileAvatarButton(
-            avatarUrl: avatarUrl,
-            displayName: displayName,
-            onPressed: () => context.go('/profile'),
-          )
-        else
-          TextButton.icon(
-            onPressed: () => context.push('/login'),
-            icon: const AppIcon(AppIcons.loginRounded, size: 16),
-            label: const Text('Sign in'),
-          ),
-      ],
-    ),
-  );
 }
 
 class _ReaderControls extends StatelessWidget {
   const _ReaderControls({
     required this.story,
     required this.chapterIndex,
+    required this.palette,
     required this.onChapterSelected,
   });
 
   final TextStory story;
   final int chapterIndex;
+  final AppReadingPalette palette;
   final ValueChanged<int> onChapterSelected;
 
   @override
   Widget build(BuildContext context) {
     final chapter = story.chapters[chapterIndex];
     return ColoredBox(
-      color: AppColors.readerPaperAlt,
+      color: palette.background,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.xxs,
+          AppSpacing.xs,
+          AppSpacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 72,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.readerPaper,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-                border: Border.all(
-                  color: AppColors.readerMuted.withValues(alpha: .25),
+            Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: Theme.of(context).colorScheme.copyWith(
+                  surface: palette.background,
+                  onSurface: palette.text,
+                  primary: palette.accent,
+                  outline: palette.border,
                 ),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: AppSelectField<int>(
-                  key: ValueKey(chapterIndex),
-                  label: 'Chapter',
-                  value: chapterIndex,
-                  icon: AppIcons.menuBookOutlined,
-                  onChanged: (value) {
-                    if (value != null) onChapterSelected(value);
-                  },
-                  items: List.generate(
-                    story.chapters.length,
-                    (index) => DropdownMenuItem(
-                      value: index,
-                      child: Text(
-                        'Chapter ${index + 1} of ${story.chapters.length} · ${story.chapters[index].title}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                textTheme: Theme.of(context).textTheme.apply(
+                  bodyColor: palette.text,
+                  displayColor: palette.text,
+                ),
+                inputDecorationTheme: Theme.of(context).inputDecorationTheme
+                    .copyWith(
+                      fillColor: palette.background,
+                      labelStyle: TextStyle(color: palette.secondaryText),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.input),
+                        borderSide: BorderSide(color: palette.border),
                       ),
+                    ),
+              ),
+              child: AppSelectField<int>(
+                key: ValueKey(chapterIndex),
+                label: 'Chapter',
+                value: chapterIndex,
+                icon: AppIcons.menuBookOutlined,
+                onChanged: (value) {
+                  if (value != null) onChapterSelected(value);
+                },
+                items: List.generate(
+                  story.chapters.length,
+                  (index) => DropdownMenuItem(
+                    value: index,
+                    child: Text(
+                      'Chapter ${index + 1} of ${story.chapters.length} · ${story.chapters[index].title}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xxs),
             Theme(
               data: Theme.of(context).copyWith(
                 chipTheme: Theme.of(context).chipTheme.copyWith(
-                  backgroundColor: AppColors.readerPaper,
-                  labelStyle: const TextStyle(
-                    color: AppColors.readerInk,
+                  backgroundColor: palette.background,
+                  labelStyle: TextStyle(
+                    color: palette.text,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
-                  side: BorderSide(
-                    color: AppColors.readerMuted.withValues(alpha: .18),
-                  ),
+                  side: BorderSide(color: palette.border),
                 ),
-                iconTheme: const IconThemeData(
-                  color: AppColors.readerInk,
-                  size: 18,
-                ),
+                iconTheme: IconThemeData(color: palette.text, size: 18),
               ),
               child: ChapterReaderPresence(
                 key: ValueKey(chapter.id),
@@ -412,128 +666,6 @@ class _ReaderControls extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ChapterPage extends StatelessWidget {
-  const _ChapterPage({
-    required this.story,
-    required this.chapter,
-    required this.chapterNumber,
-  });
-
-  final TextStory story;
-  final TextChapter chapter;
-  final int chapterNumber;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.zero,
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.readerPaper),
-      child: SelectionArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                chapter.title,
-                style: const TextStyle(
-                  color: AppColors.readerInk,
-                  fontFamily: 'Outfit',
-                  fontSize: 28,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _DropCapBody(content: chapter.content),
-              const SizedBox(height: AppSpacing.xl),
-              const Divider(color: AppColors.readerPaperAlt),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  const Text(
-                    'DANIVIX',
-                    style: TextStyle(
-                      color: AppColors.readerMuted,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '$chapterNumber',
-                    style: const TextStyle(
-                      color: AppColors.readerMuted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const Center(
-                child: Text(
-                  'Swipe or scroll sideways to turn chapters. Arrow keys also work.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.readerMuted, fontSize: 10),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _DropCapBody extends StatelessWidget {
-  const _DropCapBody({required this.content});
-
-  final String content;
-
-  @override
-  Widget build(BuildContext context) {
-    final normalized = content.trimLeft();
-    if (normalized.isEmpty) {
-      return const Text(
-        'This chapter has no text yet.',
-        style: TextStyle(color: AppColors.readerMuted),
-      );
-    }
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: normalized.substring(0, 1),
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontFamily: 'Outfit',
-              fontSize: 52,
-              height: .75,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          TextSpan(
-            text: normalized.substring(1),
-            style: const TextStyle(
-              color: AppColors.readerInk,
-              fontFamily: 'Outfit',
-              fontSize: 16,
-              height: 1.75,
-            ),
-          ),
-        ],
       ),
     );
   }
