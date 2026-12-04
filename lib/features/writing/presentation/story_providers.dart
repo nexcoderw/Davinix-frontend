@@ -4,9 +4,17 @@ import '../../authentication/presentation/providers/auth_providers.dart';
 import '../data/story_repository.dart';
 import '../domain/text_story.dart';
 import '../data/reading_history_repository.dart';
+import '../data/reading_preferences_repository.dart';
+import '../data/reading_progress_repository.dart';
 
 final readingHistoryRepositoryProvider = Provider(
   (ref) => ReadingHistoryRepository(),
+);
+final readingPreferencesRepositoryProvider = Provider(
+  (ref) => ReadingPreferencesRepository(),
+);
+final readingProgressRepositoryProvider = Provider(
+  (ref) => ReadingProgressRepository(),
 );
 final openedStoriesProvider = FutureProvider<Set<String>>((ref) {
   final account = ref.watch(
