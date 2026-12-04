@@ -20,9 +20,17 @@ final storyShareHandlerProvider = Provider<StoryShareHandler>(
 );
 
 class StoryActionBar extends ConsumerStatefulWidget {
-  const StoryActionBar({required this.story, this.chapter, super.key});
+  const StoryActionBar({
+    required this.story,
+    this.chapter,
+    this.foregroundColor,
+    this.accentColor,
+    super.key,
+  });
   final TextStory story;
   final TextChapter? chapter;
+  final Color? foregroundColor;
+  final Color? accentColor;
   @override
   ConsumerState<StoryActionBar> createState() => _StoryActionBarState();
 }
@@ -116,7 +124,10 @@ class _StoryActionBarState extends ConsumerState<StoryActionBar> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => StoryCommentsSheet(storyId: widget.story.id),
+      builder: (_) => StoryCommentsSheet(
+        storyId: widget.story.id,
+        chapterTitle: widget.chapter?.title,
+      ),
     );
   }
 
@@ -171,14 +182,15 @@ class _StoryActionBarState extends ConsumerState<StoryActionBar> {
                   icons[index],
                   size: AppSizes.inputIcon,
                   color: value?.liked == true && index == 0
-                      ? AppColors.primary
-                      : null,
+                      ? widget.accentColor ?? AppColors.primary
+                      : widget.foregroundColor,
                 ),
                 label: Text(
                   labels[index],
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 style: TextButton.styleFrom(
+                  foregroundColor: widget.foregroundColor,
                   minimumSize: const Size(
                     AppSizes.minTouchTarget,
                     AppSizes.minTouchTarget,
