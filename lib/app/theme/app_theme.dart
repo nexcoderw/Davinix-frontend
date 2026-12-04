@@ -135,10 +135,19 @@ abstract final class AppHome {
 abstract final class AppStoryLayout {
   static const pageInset = AppSpacing.lg;
   static const readerInset = pageInset;
-  static const columns = 2;
-  static const coverAspectRatio = 1.6;
-  static const gridMaxWidth = 640.0;
+  static const coverAspectRatio = 3 / 4;
+  static const gridMaxWidth = 1200.0;
+  static const gridSpacing = AppSpacing.md;
   static const readerCoverHeight = 144.0;
+
+  static int columnsFor(double width) {
+    if (width < 260) return 1;
+    if (width < 600) return 2;
+    if (width < 840) return 3;
+    if (width < 1100) return 4;
+    if (width < 1160) return 5;
+    return 6;
+  }
 }
 
 abstract final class AppPresence {
