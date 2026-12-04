@@ -5,6 +5,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
 import '../../../../core/widgets/controls/app_button.dart';
 import '../../../writing/domain/text_story.dart';
+import '../../../writing/presentation/widgets/story_cover.dart';
 
 class FeaturedStoryCard extends StatelessWidget {
   const FeaturedStoryCard({this.story, super.key});
@@ -13,7 +14,6 @@ class FeaturedStoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final fallback = Image.asset('assets/images/home4.png', fit: BoxFit.cover);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -26,14 +26,10 @@ class FeaturedStoryCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (story?.coverUrl.isNotEmpty == true)
-                  Image.network(
-                    story!.coverUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => fallback,
-                  )
-                else
-                  fallback,
+                StoryCover(
+                  url: story?.coverUrl ?? '',
+                  label: '${story?.title ?? 'Featured story'} cover',
+                ),
                 Positioned(
                   left: AppSpacing.md,
                   top: AppSpacing.md,
@@ -50,7 +46,7 @@ class FeaturedStoryCard extends StatelessWidget {
                       child: Text(
                         story?.genreName.isNotEmpty == true
                             ? story!.genreName
-                            : 'Featured story',
+                            : 'Published story',
                         style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(color: AppColors.onArtwork),
                       ),
