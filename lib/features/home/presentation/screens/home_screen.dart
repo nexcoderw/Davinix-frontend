@@ -59,12 +59,6 @@ class _StoryHome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final genres = stories
-        .map((story) => story.genreName.trim())
-        .where((genre) => genre.isNotEmpty)
-        .toSet()
-        .take(5)
-        .toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
@@ -79,22 +73,6 @@ class _StoryHome extends ConsumerWidget {
         WriterUpdatesStrip(stories: stories),
         const SizedBox(height: AppSpacing.md),
         FeaturedStoryCard(story: stories.firstOrNull),
-        if (genres.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 48,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: genres.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
-              itemBuilder: (context, index) => _GenreChip(
-                label: index == 0 ? 'All stories' : genres[index - 1],
-                selected: index == 0,
-                onTap: () => context.go('/stories'),
-              ),
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpacing.xl),
         _SectionHeading(
           title: 'Recent stories',
@@ -128,33 +106,6 @@ class _HomeHeader extends StatelessWidget {
       onAction: () => context.push(signedIn ? '/profile' : '/login'),
     );
   }
-}
-
-class _GenreChip extends StatelessWidget {
-  const _GenreChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ActionChip(
-    onPressed: onTap,
-    avatar: selected ? const AppIcon(AppIcons.exploreOutlined, size: 18) : null,
-    label: Text(label),
-    backgroundColor: selected
-        ? AppColors.primary.withValues(alpha: .24)
-        : AppColors.surface,
-    side: BorderSide(
-      color: selected
-          ? AppColors.primary
-          : AppColors.text.withValues(alpha: .1),
-    ),
-  );
 }
 
 class _SectionHeading extends StatelessWidget {
