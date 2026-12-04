@@ -236,7 +236,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Stories'), findsOneWidget);
+    expect(find.text('Discover stories'), findsOneWidget);
     expect(find.text('The Letter from Tomorrow'), findsWidgets);
 
     await tester.pumpWidget(
