@@ -186,6 +186,7 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
     this.selected = false,
     this.destructive = false,
+    this.foregroundColor,
     super.key,
   });
 
@@ -194,6 +195,7 @@ class AppIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool selected;
   final bool destructive;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +215,7 @@ class AppIconButton extends StatelessWidget {
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return colors.mutedText;
           if (destructive) return colors.error;
+          if (foregroundColor != null) return foregroundColor;
           return selected ? colors.information : colors.secondaryText;
         }),
       ),
