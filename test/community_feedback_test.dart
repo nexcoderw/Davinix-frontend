@@ -120,50 +120,54 @@ void main() {
     }
   });
 
-  testWidgets('chapter presence changes from red to green and opens a toast', (
-    tester,
-  ) async {
-    final repository = FeedbackRepository();
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(auth.FakeAuthRepository()),
-        communityRepositoryProvider.overrideWithValue(repository),
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(authControllerProvider.notifier).restore();
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const Scaffold(
-            body: ChapterReaderPresence(storyId: 'story', chapterId: 'chapter'),
+  testWidgets(
+    'chapter presence changes from neutral to green and opens a toast',
+    (tester) async {
+      final repository = FeedbackRepository();
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth.FakeAuthRepository()),
+          communityRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(authControllerProvider.notifier).restore();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Scaffold(
+              body: ChapterReaderPresence(
+                storyId: 'story',
+                chapterId: 'chapter',
+              ),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    Color dot() =>
-        (tester
-                    .widget<Container>(
-                      find.byKey(const ValueKey('chapter-presence-dot')),
-                    )
-                    .decoration
-                as BoxDecoration)
-            .color!;
-    expect(dot(), AppPresence.alone);
-    await tester.tap(find.text('Only you here'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PrimaryToast), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
-    repository.count = 2;
-    await tester.pump(const Duration(seconds: 25));
-    await tester.pumpAndSettle();
-    expect(dot(), AppPresence.online);
-    expect(find.text('2 reading here'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
+      );
+      await tester.pumpAndSettle();
+      Color dot() =>
+          (tester
+                      .widget<Container>(
+                        find.byKey(const ValueKey('chapter-presence-dot')),
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .color!;
+      expect(dot(), AppPresence.alone);
+      await tester.tap(find.text('You’re the only reader here'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PrimaryToast), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      repository.count = 2;
+      await tester.pump(const Duration(seconds: 25));
+      await tester.pumpAndSettle();
+      expect(dot(), AppPresence.online);
+      expect(find.text('Reading together'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('a late heartbeat cannot replace the new chapter status', (
     tester,
@@ -198,7 +202,7 @@ void main() {
       const ReaderPresenceSnapshot(activeCount: 1, readers: []),
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 reading here'), findsOneWidget);
+    expect(find.text('Reading together'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
