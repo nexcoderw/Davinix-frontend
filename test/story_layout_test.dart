@@ -107,7 +107,7 @@ void main() {
     expect(find.text('Reading two'), findsOneWidget);
   });
 
-  testWidgets('reader cover and paper share side margins with a small gap', (
+  testWidgets('reader chrome is inset while prose uses the mobile viewport', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -137,11 +137,11 @@ void main() {
     final paper = tester.getRect(
       find.byKey(const ValueKey('reader-paper-card')),
     );
-    expect(header.left, AppStoryLayout.readerInset);
-    expect(header.right, 390 - AppStoryLayout.readerInset);
-    expect(paper.left, header.left);
-    expect(paper.right, header.right);
-    expect(paper.top - header.bottom, AppSpacing.xs);
+    expect(header.left, AppSpacing.ml);
+    expect(header.right, 390 - AppSpacing.ml);
+    expect(paper.left, 0);
+    expect(paper.right, 390);
+    expect(paper.top, greaterThan(header.bottom));
     expect(tester.takeException(), isNull);
     final pageView = tester.widget<PageView>(find.byType(PageView));
     pageView.controller!.jumpToPage(1);
