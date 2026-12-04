@@ -15,49 +15,267 @@ import '../../writing/presentation/widgets/story_grid.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
 
-class StoriesScreen extends ConsumerWidget {
+class StoriesScreen extends ConsumerStatefulWidget {
   const StoriesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => CinematicBackground(
-    child: SafeArea(
-      child: ref
-          .watch(publicStoriesProvider)
-          .when(
-            loading: () => const AppLoadingIndicator(label: 'Loading stories'),
-            error: (_, _) => AppErrorState(
-              message: 'Stories could not be loaded.',
-              onRetry: () => ref.invalidate(publicStoriesProvider),
+  ConsumerState<StoriesScreen> createState() => _StoriesScreenState();
+}
+
+class _StoriesScreenState extends ConsumerState<StoriesScreen> {
+  final search = TextEditingController();
+  String query = '';
+  String? genre;
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  void clearFilters() {
+    search.clear();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      query = '';
+      genre = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stories = ref.watch(publicStoriesProvider);
+    final content = stories.when(
+      data: _storySlivers,
+      error: (_, _) => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppErrorState(
+            message: 'Published stories could not be loaded.',
+            onRetry: () => ref.invalidate(publicStoriesProvider),
+          ),
+        ),
+      ],
+      loading: () => const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppStoryLayout.pageInset,
+              AppSpacing.lg,
+              AppStoryLayout.pageInset,
+              AppSpacing.xxl,
             ),
-            data: (stories) => RefreshIndicator(
-              onRefresh: () => ref.refresh(publicStoriesProvider.future),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  AppStoryLayout.pageInset,
-                  AppSpacing.md,
-                  AppStoryLayout.pageInset,
-                  AppSpacing.xxl,
-                ),
-                children: [
-                  const _HubHeader(
-                    eyebrow: 'DANIVIX LIBRARY',
-                    title: 'Stories',
-                    subtitle:
-                        'Open a story, turn each chapter like a page, and meet readers who are there with you.',
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  if (stories.isEmpty)
-                    const AppEmptyState(
-                      title: 'No published stories yet',
-                      message: 'New community stories will appear here.',
-                    )
-                  else
-                    StoryGrid(stories: stories),
-                ],
-              ),
+            child: StoryGridSkeleton(),
+          ),
+        ),
+      ],
+    );
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () => ref.refresh(publicStoriesProvider.future),
+          child: CustomScrollView(
+            key: const PageStorageKey('story-library-scroll'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              const SliverToBoxAdapter(child: _StoryLibraryHeader()),
+              ...content,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _storySlivers(List<TextStory> stories) {
+    if (stories.isEmpty) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppEmptyState(
+            title: 'No published stories yet',
+            message: 'New community stories will appear here.',
+          ),
+        ),
+      ];
+    }
+
+    final genres = <String>[];
+    final genreKeys = <String>{};
+    for (final story in stories) {
+      final value = story.genreName.trim();
+      if (value.isNotEmpty && genreKeys.add(value.toLowerCase())) {
+        genres.add(value);
+      }
+    }
+    genres.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    final normalizedQuery = query.trim().toLowerCase();
+    final filtered = stories.where((story) {
+      final matchesGenre =
+          genre == null ||
+          story.genreName.trim().toLowerCase() == genre!.toLowerCase();
+      final matchesQuery =
+          normalizedQuery.isEmpty ||
+          story.title.toLowerCase().contains(normalizedQuery) ||
+          story.ownerName.toLowerCase().contains(normalizedQuery) ||
+          story.genreName.toLowerCase().contains(normalizedQuery);
+      return matchesGenre && matchesQuery;
+    }).toList();
+
+    return [
+      SliverToBoxAdapter(
+        child: _StoryDiscoveryControls(
+          controller: search,
+          query: query,
+          genres: genres,
+          selectedGenre: genre,
+          resultCount: filtered.length,
+          onQueryChanged: (value) => setState(() => query = value),
+          onGenreSelected: (value) => setState(() => genre = value),
+        ),
+      ),
+      if (filtered.isEmpty)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppEmptyState(
+            title: 'No stories match',
+            message: 'Try another title, author, or genre.',
+            actionLabel: 'Clear filters',
+            onAction: clearFilters,
+          ),
+        )
+      else
+        StorySliverGrid(stories: filtered),
+    ];
+  }
+}
+
+class _StoryLibraryHeader extends StatelessWidget {
+  const _StoryLibraryHeader();
+
+  @override
+  Widget build(BuildContext context) => _StoryLibrarySection(
+    padding: const EdgeInsets.fromLTRB(
+      AppStoryLayout.pageInset,
+      AppSpacing.md,
+      AppStoryLayout.pageInset,
+      0,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Discover stories',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          'Every story opens a new world.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: context.appColors.secondaryText,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _StoryDiscoveryControls extends StatelessWidget {
+  const _StoryDiscoveryControls({
+    required this.controller,
+    required this.query,
+    required this.genres,
+    required this.selectedGenre,
+    required this.resultCount,
+    required this.onQueryChanged,
+    required this.onGenreSelected,
+  });
+
+  final TextEditingController controller;
+  final String query;
+  final List<String> genres;
+  final String? selectedGenre;
+  final int resultCount;
+  final ValueChanged<String> onQueryChanged;
+  final ValueChanged<String?> onGenreSelected;
+
+  @override
+  Widget build(BuildContext context) => _StoryLibrarySection(
+    padding: const EdgeInsets.fromLTRB(
+      AppStoryLayout.pageInset,
+      AppSpacing.md,
+      AppStoryLayout.pageInset,
+      AppSpacing.md,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSearchField(
+          controller: controller,
+          label: 'Filter loaded stories',
+          hint: 'Title, author, or genre',
+          onChanged: onQueryChanged,
+          onSubmitted: (_) => FocusScope.of(context).unfocus(),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Search applies to the published stories currently loaded.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: context.appColors.mutedText),
+        ),
+        if (genres.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: AppSizes.minTouchTarget,
+            child: ListView.separated(
+              key: const ValueKey('story-genre-filter'),
+              scrollDirection: Axis.horizontal,
+              itemCount: genres.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+              itemBuilder: (context, index) {
+                final value = index == 0 ? null : genres[index - 1];
+                final selected = value == selectedGenre;
+                return ChoiceChip(
+                  key: ValueKey('story-genre-${value ?? 'all'}'),
+                  label: Text(value ?? 'All'),
+                  selected: selected,
+                  onSelected: (_) => onGenreSelected(value),
+                );
+              },
             ),
           ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          query.isEmpty && selectedGenre == null
+              ? 'All published stories'
+              : '$resultCount ${resultCount == 1 ? 'story' : 'stories'} found',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ],
+    ),
+  );
+}
+
+class _StoryLibrarySection extends StatelessWidget {
+  const _StoryLibrarySection({required this.child, required this.padding});
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: padding,
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: AppStoryLayout.gridMaxWidth,
+        ),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
     ),
   );
 }
@@ -538,35 +756,6 @@ class _ConversationPanel extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _HubHeader extends StatelessWidget {
-  const _HubHeader({
-    required this.eyebrow,
-    required this.title,
-    required this.subtitle,
-  });
-  final String eyebrow;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        eyebrow,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: AppColors.lavender,
-          letterSpacing: 1.5,
-        ),
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      Text(title, style: Theme.of(context).textTheme.displaySmall),
-      const SizedBox(height: AppSpacing.sm),
-      Text(subtitle, style: Theme.of(context).textTheme.bodyLarge),
-    ],
   );
 }
 
