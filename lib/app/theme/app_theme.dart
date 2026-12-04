@@ -139,6 +139,8 @@ abstract final class AppStoryLayout {
   static const gridMaxWidth = 1200.0;
   static const gridSpacing = AppSpacing.md;
   static const readerCoverHeight = 144.0;
+  static const readingColumnMaxWidth = 680.0;
+  static const readerChromeMaxWidth = 780.0;
 
   static int columnsFor(double width) {
     if (width < 260) return 1;
@@ -148,6 +150,47 @@ abstract final class AppStoryLayout {
     if (width < 1160) return 5;
     return 6;
   }
+}
+
+@immutable
+class AppReadingPalette {
+  const AppReadingPalette({
+    required this.background,
+    required this.text,
+    required this.secondaryText,
+    required this.border,
+    required this.accent,
+  });
+
+  final Color background;
+  final Color text;
+  final Color secondaryText;
+  final Color border;
+  final Color accent;
+
+  static const light = AppReadingPalette(
+    background: Color(0xFFFFFFFF),
+    text: AppColors.lightText,
+    secondaryText: AppColors.lightTextSecondary,
+    border: AppColors.lightBorder,
+    accent: AppColors.lightPrimary,
+  );
+
+  static const sepia = AppReadingPalette(
+    background: AppColors.lightReadingBackground,
+    text: Color(0xFF382F27),
+    secondaryText: Color(0xFF766658),
+    border: Color(0xFFDDD4C5),
+    accent: AppColors.lightPrimary,
+  );
+
+  static const dark = AppReadingPalette(
+    background: AppColors.darkReadingBackground,
+    text: AppColors.darkReadingText,
+    secondaryText: AppColors.darkTextSecondary,
+    border: AppColors.darkBorder,
+    accent: AppColors.darkPrimary,
+  );
 }
 
 abstract final class AppPresence {
