@@ -1,26 +1,26 @@
 export 'screens/notifications_screen.dart';
+import 'dart:async';
+
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/feedback/primary_toast.dart';
 import '../domain/community_models.dart';
+import '../../authentication/presentation/providers/auth_providers.dart';
 import '../../movies/presentation/providers/movie_providers.dart';
 import 'community_providers.dart';
 import 'community_widgets.dart';
+import 'widgets/community_member_card.dart';
 
 class _CommunityScaffold extends StatelessWidget {
-  const _CommunityScaffold({
-    required this.title,
-    required this.child,
-    this.action,
-  });
+  const _CommunityScaffold({required this.title, required this.child});
   final String title;
   final Widget child;
-  final Widget? action;
   @override
   Widget build(BuildContext context) => Scaffold(
     body: CinematicBackground(
@@ -42,7 +42,6 @@ class _CommunityScaffold extends StatelessWidget {
                       style: Theme.of(context).textTheme.displaySmall,
                     ),
                   ),
-                  ?action,
                   IconButton(
                     tooltip: 'Close',
                     iconSize: 34,
@@ -66,144 +65,211 @@ class CreatorProfileScreen extends ConsumerWidget {
   const CreatorProfileScreen({required this.profileId, super.key});
   final String profileId;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _CommunityScaffold(
-    title: 'Member Profile',
-    action: IconButton(
-      tooltip: 'Report profile',
-      onPressed: () async {
-        final report = await showReportContentDialog(context);
-        if (report != null) {
-          await ref
-              .read(communityRepositoryProvider)
-              .reportProfile(profileId, report);
-        }
-      },
-      icon: const AppIcon(AppIcons.flagOutlined),
-    ),
-    child: ref
-        .watch(creatorProfileProvider(profileId))
-        .when(
-          loading: () => const AppLoadingIndicator(label: 'Loading profile'),
-          error: (_, _) => AppErrorState(
-            message: 'This profile could not be loaded.',
-            onRetry: () => ref.invalidate(creatorProfileProvider(profileId)),
-          ),
-          data: (profile) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              CreatorProfileHeader(profile: profile),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _Stat(label: 'Stories', value: profile.publishedStoryCount),
-                  InkWell(
-                    onTap: () =>
-                        context.push('/creators/${profile.id}/followers'),
-                    child: _Stat(
-                      label: 'Followers',
-                      value: profile.followerCount,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewerId = ref.watch(authControllerProvider).user?.id;
+    return _CommunityScaffold(
+      title: 'Member Profile',
+      child: ref
+          .watch(creatorProfileProvider(profileId))
+          .when(
+            loading: () => const AppLoadingIndicator(label: 'Loading profile'),
+            error: (_, _) => AppErrorState(
+              message: 'This profile could not be loaded.',
+              onRetry: () => ref.invalidate(creatorProfileProvider(profileId)),
+            ),
+            data: (profile) => ListView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              children: [
+                CreatorProfileHeader(profile: profile),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _Stat(label: 'Stories', value: profile.publishedStoryCount),
+                    InkWell(
+                      onTap: () =>
+                          context.push('/creators/${profile.id}/followers'),
+                      child: _Stat(
+                        label: 'Followers',
+                        value: profile.followerCount,
+                      ),
                     ),
+                    InkWell(
+                      onTap: () =>
+                          context.push('/creators/${profile.id}/following'),
+                      child: _Stat(
+                        label: 'Following',
+                        value: profile.followingCount,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                if (viewerId != profile.userId) ...[
+                  FollowButton(
+                    following: profile.isFollowing,
+                    onPressed: () async {
+                      if (!await requireAuthentication(
+                        context,
+                        ref,
+                        action: 'follow members',
+                      )) {
+                        return;
+                      }
+                      try {
+                        final repository = ref.read(
+                          communityRepositoryProvider,
+                        );
+                        profile.isFollowing
+                            ? await repository.unfollow(profile.id)
+                            : await repository.follow(profile.id);
+                        ref.invalidate(creatorProfileProvider(profileId));
+                      } catch (_) {
+                        if (context.mounted) {
+                          showAppToast(
+                            context,
+                            message: 'Follow status could not be updated.',
+                            variant: AppToastVariant.error,
+                          );
+                        }
+                      }
+                    },
                   ),
-                  InkWell(
-                    onTap: () =>
-                        context.push('/creators/${profile.id}/following'),
-                    child: _Stat(
-                      label: 'Following',
-                      value: profile.followingCount,
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SecondaryButton(
+                    label: 'Message ${profile.displayName}',
+                    onPressed: () async {
+                      if (!await requireAuthentication(
+                        context,
+                        ref,
+                        action: 'message members',
+                      )) {
+                        return;
+                      }
+                      try {
+                        final conversation = await ref
+                            .read(communityRepositoryProvider)
+                            .startConversation(profile.userId);
+                        if (context.mounted) {
+                          context.push('/messages/${conversation.id}');
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          showAppToast(
+                            context,
+                            message:
+                                'A private conversation requires mutual follows.',
+                            variant: AppToastVariant.warning,
+                          );
+                        }
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SecondaryButton(
+                    label: 'Report Profile',
+                    icon: AppIcons.flagOutlined,
+                    onPressed: () async {
+                      if (!await requireAuthentication(
+                        context,
+                        ref,
+                        action: 'report a profile',
+                      )) {
+                        return;
+                      }
+                      if (!context.mounted) return;
+                      final report = await showReportContentDialog(context);
+                      if (report == null || !context.mounted) return;
+                      try {
+                        await ref
+                            .read(communityRepositoryProvider)
+                            .reportProfile(profileId, report);
+                        if (context.mounted) {
+                          showAppToast(
+                            context,
+                            message: 'Profile report submitted.',
+                            variant: AppToastVariant.success,
+                          );
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          showAppToast(
+                            context,
+                            message: 'Profile report could not be submitted.',
+                            variant: AppToastVariant.error,
+                          );
+                        }
+                      }
+                    },
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FollowButton(
-                following: profile.isFollowing,
-                onPressed: () async {
-                  final repository = ref.read(communityRepositoryProvider);
-                  profile.isFollowing
-                      ? await repository.unfollow(profile.id)
-                      : await repository.follow(profile.id);
-                  ref.invalidate(creatorProfileProvider(profileId));
-                },
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SecondaryButton(
-                label: 'Message ${profile.displayName}',
-                onPressed: () async {
-                  final conversation = await ref
-                      .read(communityRepositoryProvider)
-                      .startConversation(profile.userId);
-                  if (context.mounted) {
-                    context.push('/messages/${conversation.id}');
-                  }
-                },
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SecondaryButton(
-                label: 'Share Profile',
-                onPressed: () async {
-                  await Clipboard.setData(
-                    ClipboardData(text: '/creators/${profile.id}'),
-                  );
-                  if (context.mounted) {
-                    showAppToast(
-                      context,
-                      message: 'Profile link copied.',
-                      variant: AppToastVariant.success,
+                const SizedBox(height: AppSpacing.sm),
+                SecondaryButton(
+                  label: 'Share Profile',
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: '/creators/${profile.id}'),
                     );
-                  }
-                },
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Published Stories',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ref
-                  .watch(creatorStoriesProvider(profile.id))
-                  .when(
-                    loading: () =>
-                        const AppLoadingIndicator(label: 'Loading stories'),
-                    error: (_, _) => AppErrorState(
-                      message: 'Published stories could not be loaded.',
-                      onRetry: () =>
-                          ref.invalidate(creatorStoriesProvider(profile.id)),
-                    ),
-                    data: (stories) => stories.isEmpty
-                        ? const AppEmptyState(
-                            title: 'No published stories',
-                            message: 'Published work will appear here.',
-                          )
-                        : Column(
-                            children: stories
-                                .map(
-                                  (story) => Card(
-                                    child: ListTile(
-                                      leading: const AppIcon(
-                                        AppIcons.menuBookOutlined,
-                                        color: AppColors.lavender,
-                                      ),
-                                      title: Text(story.title),
-                                      subtitle: Text(
-                                        '${story.chapters.length} chapter${story.chapters.length == 1 ? '' : 's'}',
-                                      ),
-                                      trailing: const AppIcon(
-                                        AppIcons.chevronRight,
-                                      ),
-                                      onTap: () => context.push(
-                                        '/stories/${story.id}/read',
+                    if (context.mounted) {
+                      showAppToast(
+                        context,
+                        message: 'Profile link copied.',
+                        variant: AppToastVariant.success,
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'Published Stories',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ref
+                    .watch(creatorStoriesProvider(profile.id))
+                    .when(
+                      loading: () =>
+                          const AppLoadingIndicator(label: 'Loading stories'),
+                      error: (_, _) => AppErrorState(
+                        message: 'Published stories could not be loaded.',
+                        onRetry: () =>
+                            ref.invalidate(creatorStoriesProvider(profile.id)),
+                      ),
+                      data: (stories) => stories.isEmpty
+                          ? const AppEmptyState(
+                              title: 'No published stories',
+                              message: 'Published work will appear here.',
+                            )
+                          : Column(
+                              children: stories
+                                  .map(
+                                    (story) => Card(
+                                      child: ListTile(
+                                        leading: const AppIcon(
+                                          AppIcons.menuBookOutlined,
+                                          color: AppColors.lavender,
+                                        ),
+                                        title: Text(story.title),
+                                        subtitle: Text(
+                                          '${story.chapters.length} chapter${story.chapters.length == 1 ? '' : 's'}',
+                                        ),
+                                        trailing: const AppIcon(
+                                          AppIcons.chevronRight,
+                                        ),
+                                        onTap: () => context.push(
+                                          '/stories/${story.id}/read',
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                  ),
-            ],
+                                  )
+                                  .toList(),
+                            ),
+                    ),
+              ],
+            ),
           ),
-        ),
-  );
+    );
+  }
 }
 
 class _Stat extends StatelessWidget {
@@ -233,6 +299,9 @@ class FollowListScreen extends ConsumerStatefulWidget {
 
 class _FollowListState extends ConsumerState<FollowListScreen> {
   final search = TextEditingController();
+  Timer? debounce;
+  late Future<List<Object>> results;
+
   Future<List<Object>> load() => widget.followers
       ? ref
             .read(communityRepositoryProvider)
@@ -240,33 +309,47 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
       : ref
             .read(communityRepositoryProvider)
             .following(widget.profileId, search: search.text);
+
+  @override
+  void initState() {
+    super.initState();
+    results = load();
+  }
+
+  void searchChanged(String _) {
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => results = load());
+    });
+  }
+
   @override
   void dispose() {
+    debounce?.cancel();
     search.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => _CommunityScaffold(
-    title: 'Followers / Following',
+    title: widget.followers ? 'Followers' : 'Following',
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         children: [
-          TextField(
+          AppSearchField(
             controller: search,
-            decoration: InputDecoration(
-              labelText: 'Search',
-              suffixIcon: IconButton(
-                onPressed: () => setState(() {}),
-                icon: const AppIcon(AppIcons.search),
-              ),
-            ),
+            label: widget.followers ? 'Search followers' : 'Search following',
+            onChanged: searchChanged,
+            onSubmitted: (_) {
+              debounce?.cancel();
+              setState(() => results = load());
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           Expanded(
             child: FutureBuilder<List<Object>>(
-              future: load(),
+              future: results,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const AppLoadingIndicator();
@@ -300,28 +383,10 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.sm,
                       ),
-                      leading: Container(
-                        width: 64,
-                        height: 64,
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.surfaceElevated,
-                          border: Border.all(
-                            color: AppColors.primary,
-                            width: 2,
-                          ),
-                        ),
-                        child: ClipOval(
-                          child: avatarUrl == null
-                              ? _InitialAvatar(name: name)
-                              : Image.network(
-                                  avatarUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      _InitialAvatar(name: name),
-                                ),
-                        ),
+                      leading: CommunityAvatar(
+                        name: name,
+                        avatarUrl: avatarUrl,
+                        size: 52,
                       ),
                       title: Text(
                         name,
@@ -576,21 +641,6 @@ class _ReviewsState extends ConsumerState<MovieReviewsScreen> {
           ),
     );
   }
-}
-
-class _InitialAvatar extends StatelessWidget {
-  const _InitialAvatar({required this.name});
-  final String name;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
-    child: Center(
-      child: Text(
-        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-    ),
-  );
 }
 
 class CreatorProfileManagerScreen extends ConsumerStatefulWidget {
