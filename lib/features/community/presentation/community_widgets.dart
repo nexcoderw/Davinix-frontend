@@ -8,60 +8,83 @@ class CreatorProfileHeader extends StatelessWidget {
   const CreatorProfileHeader({required this.profile, super.key});
   final CreatorProfile profile;
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Container(
-        width: 190,
-        height: 190,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceElevated,
-          border: Border.all(color: AppColors.primary, width: 3),
-          shape: BoxShape.circle,
-          boxShadow: const [
-            BoxShadow(color: AppColors.primaryGlow, blurRadius: 26),
-          ],
-        ),
-        child: ClipOval(
-          child: profile.avatarUrl == null
-              ? _AvatarPlaceholder(name: profile.displayName)
-              : Image.network(
-                  profile.avatarUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      _AvatarPlaceholder(name: profile.displayName),
-                ),
-        ),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              '@${profile.username}',
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ),
-          if (profile.isVerified)
-            const Padding(
-              padding: EdgeInsets.only(left: AppSpacing.xs),
-              child: AppIcon(
-                AppIcons.verified,
-                color: AppColors.lavender,
-                size: 20,
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final name = profile.displayName.trim().isEmpty
+        ? profile.username
+        : profile.displayName.trim();
+    return Column(
+      children: [
+        _ProfileAvatar(name: name, avatarUrl: profile.avatarUrl),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
+            if (profile.isVerified)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.xs),
+                child: AppIcon(
+                  AppIcons.verified,
+                  color: colors.information,
+                  size: 20,
+                ),
+              ),
+          ],
+        ),
+        Text(
+          '@${profile.username}',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: colors.secondaryText),
+        ),
+        if (profile.publicRegion.isNotEmpty)
+          Text(
+            profile.publicRegion,
+            style: TextStyle(color: colors.secondaryText),
+          ),
+        if (profile.biography.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Text(profile.biography, textAlign: TextAlign.center),
+          ),
         ],
-      ),
-      Text(profile.displayName, style: Theme.of(context).textTheme.bodyLarge),
-      if (profile.publicRegion.isNotEmpty) Text(profile.publicRegion),
-      if (profile.biography.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.sm),
-        Text(profile.biography, textAlign: TextAlign.center),
       ],
-    ],
+    );
+  }
+}
+
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({required this.name, this.avatarUrl});
+
+  final String name;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: '$name profile photo',
+    child: SizedBox.square(
+      dimension: 104,
+      child: ClipOval(
+        child: avatarUrl == null || avatarUrl!.isEmpty
+            ? _AvatarPlaceholder(name: name)
+            : Image.network(
+                avatarUrl!,
+                fit: BoxFit.cover,
+                cacheWidth: (104 * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
+                errorBuilder: (_, _, _) => _AvatarPlaceholder(name: name),
+              ),
+      ),
+    ),
   );
 }
 
@@ -69,18 +92,30 @@ class FollowButton extends StatelessWidget {
   const FollowButton({
     required this.following,
     required this.onPressed,
+    this.loading = false,
+    this.compact = false,
     super.key,
   });
   final bool following;
   final VoidCallback? onPressed;
+  final bool loading;
+  final bool compact;
   @override
-  Widget build(BuildContext context) => following
-      ? SecondaryButton(
-          label: 'Following',
-          selected: true,
-          onPressed: onPressed,
-        )
-      : PrimaryButton(label: 'Follow', onPressed: onPressed);
+  Widget build(BuildContext context) => SizedBox(
+    height: compact ? AppSizes.minTouchTarget : null,
+    child: AppButton(
+      label: following ? 'Following' : 'Follow',
+      variant: following
+          ? AppButtonVariant.secondary
+          : AppButtonVariant.primary,
+      selected: following,
+      loading: loading,
+      leadingIcon: following
+          ? AppIcons.checkRounded
+          : AppIcons.personAddAlt1Rounded,
+      onPressed: onPressed,
+    ),
+  );
 }
 
 class CommentCard extends StatelessWidget {
