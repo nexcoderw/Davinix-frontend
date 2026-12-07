@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/feedback/primary_toast.dart';
 import '../../../core/widgets/navigation/brand_top_bar.dart';
 import '../../../core/widgets/motion/app_reveal.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
@@ -14,6 +17,8 @@ import '../../writing/presentation/story_providers.dart';
 import '../../writing/presentation/widgets/story_grid.dart';
 import '../domain/community_models.dart';
 import 'community_providers.dart';
+import 'widgets/community_member_card.dart';
+import 'widgets/conversation_components.dart';
 
 class StoriesScreen extends ConsumerStatefulWidget {
   const StoriesScreen({super.key});
@@ -289,20 +294,27 @@ class CommunitiesScreen extends ConsumerStatefulWidget {
 
 class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
   final search = TextEditingController();
+  Timer? debounce;
   String query = '';
   int tab = 0;
+  final Set<String> pendingFollows = {};
+  final Map<String, bool> followOverrides = {};
 
   @override
   void dispose() {
+    debounce?.cancel();
     search.dispose();
     super.dispose();
   }
 
-  void submitSearch() {
-    FocusScope.of(context).unfocus();
-    setState(() {
-      query = search.text.trim();
-      tab = 1;
+  void searchChanged(String value) {
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      setState(() {
+        query = value.trim();
+        if (query.isNotEmpty) tab = 1;
+      });
     });
   }
 
@@ -315,7 +327,7 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
         ? ref.watch(conversationsProvider)
         : const AsyncValue<List<DirectConversation>>.data([]);
     return Material(
-      color: AppColors.background,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -335,23 +347,35 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
             children: [
               _CommunityHeader(authenticated: authenticated),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(
+              Text(
+                'Community',
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                'Find your people. Share your stories.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: context.appColors.secondaryText,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppSearchField(
                 controller: search,
                 label: 'Search members',
                 hint: 'Search writers and readers…',
-                icon: AppIcons.search,
-                textInputAction: TextInputAction.search,
-                onFieldSubmitted: (_) => submitSearch(),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              PrimaryButton(
-                onPressed: submitSearch,
-                label: 'Search',
-                icon: AppIcons.search,
+                onChanged: searchChanged,
+                onSubmitted: (value) {
+                  debounce?.cancel();
+                  setState(() {
+                    query = value.trim();
+                    tab = 1;
+                  });
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
               _CommunityTabs(
                 selected: tab,
+                showMessages: authenticated,
                 onSelected: (value) => setState(() => tab = value),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -384,16 +408,13 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
                   ),
                   data: (items) => _MemberPanel(
                     members: items.take(4).toList(),
-                    authenticated: authenticated,
                     onViewAll: () => setState(() => tab = 1),
                     onFollow: follow,
+                    pendingFollows: pendingFollows,
+                    followOverrides: followOverrides,
                   ),
                 ),
-                if (authenticated) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  _ConversationPanel(conversations: conversations),
-                ],
-              ] else
+              ] else if (tab == 1)
                 members.when(
                   loading: () =>
                       const AppLoadingIndicator(label: 'Searching members'),
@@ -410,10 +431,13 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
                         )
                       : _MemberPanel(
                           members: items,
-                          authenticated: authenticated,
                           onFollow: follow,
+                          pendingFollows: pendingFollows,
+                          followOverrides: followOverrides,
                         ),
-                ),
+                )
+              else
+                _ConversationPanel(conversations: conversations),
             ],
           ),
         ),
@@ -422,14 +446,33 @@ class _CommunitiesScreenState extends ConsumerState<CommunitiesScreen> {
   }
 
   Future<void> follow(CreatorProfile profile) async {
+    if (pendingFollows.contains(profile.id)) return;
     if (!await requireAuthentication(context, ref, action: 'follow members')) {
       return;
     }
+    final current = followOverrides[profile.id] ?? profile.isFollowing;
+    setState(() {
+      pendingFollows.add(profile.id);
+      followOverrides[profile.id] = !current;
+    });
     final repository = ref.read(communityRepositoryProvider);
-    profile.isFollowing
-        ? await repository.unfollow(profile.id)
-        : await repository.follow(profile.id);
-    ref.invalidate(creatorsProvider(query));
+    try {
+      current
+          ? await repository.unfollow(profile.id)
+          : await repository.follow(profile.id);
+      ref.invalidate(creatorsProvider(query));
+      ref.invalidate(creatorProfileProvider(profile.id));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => followOverrides[profile.id] = current);
+      showAppToast(
+        context,
+        message: 'Follow status could not be updated. Try again.',
+        variant: AppToastVariant.error,
+      );
+    } finally {
+      if (mounted) setState(() => pendingFollows.remove(profile.id));
+    }
   }
 }
 
@@ -447,8 +490,13 @@ class _CommunityHeader extends ConsumerWidget {
 }
 
 class _CommunityTabs extends StatelessWidget {
-  const _CommunityTabs({required this.selected, required this.onSelected});
+  const _CommunityTabs({
+    required this.selected,
+    required this.showMessages,
+    required this.onSelected,
+  });
   final int selected;
+  final bool showMessages;
   final ValueChanged<int> onSelected;
 
   @override
@@ -463,6 +511,12 @@ class _CommunityTabs extends StatelessWidget {
           selected: selected == 0,
           onTap: () => onSelected(0),
         ),
+        if (showMessages)
+          _CommunityTab(
+            label: 'Messages',
+            selected: selected == 2,
+            onTap: () => onSelected(2),
+          ),
         _CommunityTab(
           label: 'Members',
           selected: selected == 1,
@@ -493,7 +547,9 @@ class _CommunityTab extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: selected ? AppColors.primary : Colors.transparent,
+            color: selected
+                ? context.appColors.information
+                : Colors.transparent,
             width: 2,
           ),
         ),
@@ -501,7 +557,9 @@ class _CommunityTab extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: selected ? AppColors.text : AppColors.textSecondary,
+          color: selected
+              ? context.appColors.primaryText
+              : context.appColors.secondaryText,
         ),
       ),
     ),
@@ -616,13 +674,15 @@ class _FeaturedCommunityStory extends StatelessWidget {
 class _MemberPanel extends StatelessWidget {
   const _MemberPanel({
     required this.members,
-    required this.authenticated,
     required this.onFollow,
+    required this.pendingFollows,
+    required this.followOverrides,
     this.onViewAll,
   });
   final List<CreatorProfile> members;
-  final bool authenticated;
   final ValueChanged<CreatorProfile> onFollow;
+  final Set<String> pendingFollows;
+  final Map<String, bool> followOverrides;
   final VoidCallback? onViewAll;
 
   @override
@@ -652,72 +712,20 @@ class _MemberPanel extends StatelessWidget {
               child: Text('No members to show yet.'),
             )
           else
-            ...members.map(
-              (member) => _MemberTile(
-                member: member,
-                authenticated: authenticated,
-                onFollow: () => onFollow(member),
-              ),
+            ...members.indexed.expand(
+              (entry) => [
+                if (entry.$1 > 0) const SizedBox(height: AppSpacing.xs),
+                CommunityMemberCard(
+                  member: entry.$2,
+                  following:
+                      followOverrides[entry.$2.id] ?? entry.$2.isFollowing,
+                  followingBusy: pendingFollows.contains(entry.$2.id),
+                  onFollow: () => onFollow(entry.$2),
+                ),
+              ],
             ),
         ],
       ),
-    ),
-  );
-}
-
-class _MemberTile extends StatelessWidget {
-  const _MemberTile({
-    required this.member,
-    required this.authenticated,
-    required this.onFollow,
-  });
-  final CreatorProfile member;
-  final bool authenticated;
-  final VoidCallback onFollow;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    onTap: () => context.push('/creators/${member.id}'),
-    leading: CircleAvatar(
-      backgroundColor: AppColors.surfaceElevated,
-      backgroundImage: member.avatarUrl == null
-          ? null
-          : NetworkImage(member.avatarUrl!),
-      child: member.avatarUrl == null
-          ? Text(
-              (member.displayName.isEmpty
-                      ? member.username
-                      : member.displayName)
-                  .characters
-                  .first
-                  .toUpperCase(),
-            )
-          : null,
-    ),
-    title: Row(
-      children: [
-        Flexible(
-          child: Text(
-            member.displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (member.isVerified) ...[
-          const SizedBox(width: AppSpacing.xxs),
-          const AppIcon(AppIcons.verified, size: 16, color: AppColors.lavender),
-        ],
-      ],
-    ),
-    subtitle: Text('@${member.username}'),
-    trailing: FilledButton(
-      onPressed: onFollow,
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(88, AppSizes.minTouchTarget),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      ),
-      child: Text(authenticated && member.isFollowing ? 'Following' : 'Follow'),
     ),
   );
 }
@@ -741,14 +749,15 @@ class _ConversationPanel extends StatelessWidget {
           conversations.when(
             loading: () =>
                 const AppLoadingIndicator(label: 'Loading conversations'),
-            error: (_, _) => const Text('Conversations are unavailable.'),
+            error: (_, _) =>
+                const AppErrorState(message: 'Conversations are unavailable.'),
             data: (items) => items.isEmpty
                 ? const Text('Messages with readers and writers appear here.')
                 : Column(
                     children: [
                       for (final (index, item) in items.take(3).indexed) ...[
                         if (index > 0) const SizedBox(height: AppSpacing.sm),
-                        _ConversationTile(conversation: item),
+                        ConversationCard(conversation: item),
                       ],
                     ],
                   ),
@@ -757,42 +766,4 @@ class _ConversationPanel extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({required this.conversation});
-  final DirectConversation conversation;
-
-  @override
-  Widget build(BuildContext context) {
-    final member = conversation.otherMember;
-    final name = member.displayName.isEmpty
-        ? member.username
-        : member.displayName;
-    return Card(
-      key: ValueKey('conversation-${conversation.id}'),
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        minTileHeight: 78,
-        leading: CircleAvatar(
-          radius: 24,
-          backgroundColor: AppColors.surfaceElevated,
-          backgroundImage: member.avatarUrl == null
-              ? null
-              : NetworkImage(member.avatarUrl!),
-          child: member.avatarUrl == null
-              ? Text(name.characters.first.toUpperCase())
-              : null,
-        ),
-        title: Text(name),
-        subtitle: Text(
-          conversation.lastMessage?.content ?? 'Start the conversation',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: const AppIcon(AppIcons.chevronRight),
-        onTap: () => context.push('/messages/${conversation.id}'),
-      ),
-    );
-  }
 }
