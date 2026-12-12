@@ -7,34 +7,35 @@ import 'theme/theme_controller.dart';
 import '../features/community/presentation/call_screens.dart';
 
 class DanivixApp extends StatefulWidget {
-  const DanivixApp({super.key});
+  const DanivixApp({this.initialThemeMode, super.key});
+
+  final ThemeMode? initialThemeMode;
 
   @override
   State<DanivixApp> createState() => _DanivixAppState();
 }
 
 class _DanivixAppState extends State<DanivixApp> {
-  ThemeMode _themeMode = ThemeMode.light;
+  late ThemeMode _themeMode;
 
   @override
   void initState() {
     super.initState();
-    _restoreTheme();
+    _themeMode = widget.initialThemeMode ?? ThemeMode.light;
+    if (widget.initialThemeMode == null) _restoreTheme();
   }
 
   Future<void> _restoreTheme() async {
-    final usesLightTheme = await AppPreferences().usesLightTheme();
+    final themeMode = await AppPreferences().themeMode();
     if (mounted) {
-      setState(
-        () => _themeMode = usesLightTheme ? ThemeMode.light : ThemeMode.dark,
-      );
+      setState(() => _themeMode = themeMode);
     }
   }
 
   Future<void> _setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     setState(() => _themeMode = mode);
-    await AppPreferences().setUsesLightTheme(mode == ThemeMode.light);
+    await AppPreferences().setThemeMode(mode);
   }
 
   @override
