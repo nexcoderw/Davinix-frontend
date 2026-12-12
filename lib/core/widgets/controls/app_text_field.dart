@@ -22,6 +22,8 @@ class AppTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.enabled = true,
+    this.readOnly = false,
+    this.maxLength,
     super.key,
   });
   final TextEditingController controller;
@@ -42,6 +44,8 @@ class AppTextField extends StatefulWidget {
   final int? minLines;
   final int? maxLines;
   final bool enabled;
+  final bool readOnly;
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -53,6 +57,8 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) => TextFormField(
     enabled: widget.enabled,
+    readOnly: widget.readOnly,
+    maxLength: widget.maxLength,
     style: Theme.of(
       context,
     ).textTheme.bodyLarge?.copyWith(fontFamily: 'Outfit'),
