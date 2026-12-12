@@ -11,9 +11,15 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/theme_controller.dart';
 import '../../../../core/widgets/app_components.dart';
 import '../../../../core/widgets/feedback/primary_toast.dart';
+import '../../../../core/widgets/layouts/responsive_layout.dart';
+import '../../../authentication/domain/entities/auth_user.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/domain/community_models.dart';
 import '../../../community/presentation/community_providers.dart';
+import '../../../writing/domain/reading_preferences.dart';
+import '../../../writing/presentation/story_providers.dart';
+import '../../../writing/presentation/widgets/reading_preferences_sheet.dart';
+import '../widgets/account_components.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -26,143 +32,217 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> logout() async {
     if (loading) return;
+    final confirmed = await showAccountConfirmationDialog(
+      context,
+      title: 'Sign out?',
+      message:
+          'You will need to sign in again to access messages, notifications, and account settings.',
+      confirmLabel: 'Sign out',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
     setState(() => loading = true);
-    await ref.read(authControllerProvider.notifier).logout();
-    if (mounted) context.go('/');
+    try {
+      await ref.read(authControllerProvider.notifier).logout();
+      if (mounted) context.go('/');
+    } catch (_) {
+      if (mounted) {
+        setState(() => loading = false);
+        showAppToast(
+          context,
+          message: 'Sign out could not be completed. Please try again.',
+          variant: AppToastVariant.error,
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).user;
     final profile = ref.watch(myCreatorProfileProvider);
+    final creator = profile.asData?.value;
     return CinematicBackground(
       child: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(AppRadii.xl),
-                ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppResponsive.accountMaxWidth,
+            ),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.xxl,
               ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Expanded(child: DanivixWordmark(compact: true)),
-                      IconButton(
-                        tooltip: 'Notifications',
-                        onPressed: () => context.push('/notifications'),
-                        icon: const AppIcon(AppIcons.notificationsNone),
-                      ),
-                      IconButton(
-                        tooltip: 'Settings',
-                        onPressed: () => context.push('/settings'),
-                        icon: const AppIcon(AppIcons.settingsOutlined),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Container(
-                    width: 124,
-                    height: 124,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.surfaceElevated,
-                      border: Border.all(color: AppColors.primary, width: 3),
+              children: [
+                Row(
+                  children: [
+                    const Expanded(child: DanivixWordmark(compact: true)),
+                    IconButton(
+                      tooltip: 'Notifications',
+                      onPressed: () => context.push('/notifications'),
+                      icon: const AppIcon(AppIcons.notificationsNone),
                     ),
-                    child: ClipOval(
-                      child: user?.avatarUrl.isNotEmpty == true
-                          ? Image.network(
-                              user!.avatarUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _ProfilePlaceholder(name: user.displayName),
-                            )
-                          : _ProfilePlaceholder(name: user?.displayName ?? ''),
+                    IconButton(
+                      tooltip: 'Settings',
+                      onPressed: () => context.push('/settings'),
+                      icon: const AppIcon(AppIcons.settingsOutlined),
                     ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _PersonalProfileHeader(user: user, profile: creator),
+                const SizedBox(height: AppSpacing.md),
+                profile.when(
+                  loading: () =>
+                      const AppLoadingIndicator(label: 'Loading profile'),
+                  error: (_, _) => AppErrorState(
+                    message: 'Your social profile could not be loaded.',
+                    onRetry: () => ref.invalidate(myCreatorProfileProvider),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    user?.displayName ?? 'DANIVIX reader',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  Text(
-                    user?.email ?? '',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: () => context.push('/profile/edit'),
-                    icon: const AppIcon(AppIcons.editOutlined),
-                    label: const Text('Edit profile'),
-                  ),
-                ],
+                  data: (value) => _ProfileStats(profile: value),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AccountSection(
+                  title: 'Community',
+                  children: [
+                    AccountMenuTile(
+                      icon: AppIcons.forumOutlined,
+                      title: 'Messages',
+                      description: 'Conversations with readers and authors',
+                      onTap: () => context.go('/community'),
+                    ),
+                    AccountMenuTile(
+                      icon: AppIcons.notificationsNone,
+                      title: 'Notifications',
+                      description: 'Follows, replies, and story updates',
+                      onTap: () => context.push('/notifications'),
+                    ),
+                    AccountMenuTile(
+                      icon: AppIcons.peopleOutline,
+                      title: 'Contact discovery',
+                      description:
+                          'Control verified-phone discoverability and invitations',
+                      onTap: () => context.push('/settings/contacts'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AccountSection(
+                  title: 'Membership',
+                  children: [
+                    AccountMenuTile(
+                      icon: AppIcons.workspacePremiumOutlined,
+                      title: 'Subscription',
+                      description: 'View plans and current membership',
+                      onTap: () => context.push('/billing/plans'),
+                    ),
+                    AccountMenuTile(
+                      icon: AppIcons.receiptLongOutlined,
+                      title: 'Payment history',
+                      description: 'Transactions recorded for your account',
+                      onTap: () => context.push('/billing/history'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AccountSection(
+                  title: 'Account',
+                  children: [
+                    AccountMenuTile(
+                      icon: AppIcons.settingsOutlined,
+                      title: 'Settings',
+                      description: 'Appearance, reading, and notifications',
+                      onTap: () => context.push('/settings'),
+                    ),
+                    AccountMenuTile(
+                      icon: AppIcons.helpOutline,
+                      title: 'Help and support',
+                      description: 'Answers for supported Danivix features',
+                      onTap: () => context.push('/help'),
+                    ),
+                    AccountMenuTile(
+                      icon: AppIcons.logout,
+                      title: loading ? 'Signing out…' : 'Sign out',
+                      description: 'End this session on this device',
+                      destructive: true,
+                      onTap: loading ? null : logout,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonalProfileHeader extends StatelessWidget {
+  const _PersonalProfileHeader({required this.user, required this.profile});
+
+  final AuthUser? user;
+  final CreatorProfile? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final name = user?.displayName.trim().isNotEmpty == true
+        ? user!.displayName.trim()
+        : profile?.displayName.trim().isNotEmpty == true
+        ? profile!.displayName.trim()
+        : 'Danivix reader';
+    final biography = user?.bio.trim().isNotEmpty == true
+        ? user!.bio.trim()
+        : profile?.biography.trim() ?? '';
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        side: BorderSide(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          children: [
+            AccountProfileAvatar(name: name, avatarUrl: user?.avatarUrl ?? ''),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              name,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  profile.when(
-                    loading: () =>
-                        const AppLoadingIndicator(label: 'Loading profile'),
-                    error: (_, _) => const SizedBox.shrink(),
-                    data: (value) => _ProfileStats(profile: value),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'Your DANIVIX',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _AccountTile(
-                    icon: AppIcons.forumOutlined,
-                    title: 'Messages',
-                    subtitle: 'Conversations with readers and authors',
-                    onTap: () => context.go('/community'),
-                  ),
-                  _AccountTile(
-                    icon: AppIcons.notificationsNone,
-                    title: 'Notifications',
-                    subtitle: 'Follows, replies and story updates',
-                    onTap: () => context.push('/notifications'),
-                  ),
-                  _AccountTile(
-                    icon: AppIcons.peopleOutline,
-                    title: 'Contact discovery',
-                    subtitle: 'Verify your number and choose who can find you',
-                    onTap: () => context.push('/settings/contacts'),
-                  ),
-                  _AccountTile(
-                    icon: AppIcons.workspacePremiumOutlined,
-                    title: 'Subscription',
-                    subtitle: 'Plans and membership',
-                    onTap: () => context.push('/billing/plans'),
-                  ),
-                  _AccountTile(
-                    icon: AppIcons.receiptLongOutlined,
-                    title: 'Payment history',
-                    onTap: () => context.push('/billing/history'),
-                  ),
-                  _AccountTile(
-                    icon: AppIcons.helpOutline,
-                    title: 'Help and support',
-                    onTap: () => context.push('/help'),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  OutlinedButton.icon(
-                    onPressed: loading ? null : logout,
-                    icon: const AppIcon(AppIcons.logout),
-                    label: Text(loading ? 'Signing out…' : 'Sign out'),
-                  ),
-                ],
+            if (profile != null)
+              Text(
+                '@${profile!.username}',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: colors.secondaryText),
               ),
+            if (biography.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                biography,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: colors.secondaryText),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: 'Edit profile',
+              leadingIcon: AppIcons.editOutlined,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => context.push('/profile/edit'),
             ),
           ],
         ),
@@ -181,63 +261,21 @@ class _ProfileStats extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          _ProfileStat(value: profile.followingCount, label: 'Following'),
+          AccountStat(
+            value: profile.followingCount,
+            label: 'Following',
+            onTap: () => context.push('/creators/${profile.id}/following'),
+          ),
           const VerticalDivider(),
-          _ProfileStat(value: profile.followerCount, label: 'Followers'),
+          AccountStat(
+            value: profile.followerCount,
+            label: 'Followers',
+            onTap: () => context.push('/creators/${profile.id}/followers'),
+          ),
           const VerticalDivider(),
-          _ProfileStat(value: profile.publishedStoryCount, label: 'Stories'),
+          AccountStat(value: profile.publishedStoryCount, label: 'Stories'),
         ],
       ),
-    ),
-  );
-}
-
-class _ProfileStat extends StatelessWidget {
-  const _ProfileStat({required this.value, required this.label});
-  final int value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      children: [
-        Text('$value', style: Theme.of(context).textTheme.titleLarge),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    ),
-  );
-}
-
-class _AccountTile extends StatelessWidget {
-  const _AccountTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-  });
-  final AppIconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: ListTile(
-      minTileHeight: 72,
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: .16),
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
-        child: AppIcon(icon, color: AppColors.lavender),
-      ),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: const AppIcon(AppIcons.chevronRight),
-      onTap: onTap,
     ),
   );
 }
@@ -277,8 +315,20 @@ class _ProfilePage extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: child,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xxl,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppResponsive.accountMaxWidth,
+                    ),
+                    child: SizedBox(width: double.infinity, child: child),
+                  ),
+                ),
               ),
             ),
           ],
@@ -297,6 +347,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final name = TextEditingController();
   final bio = TextEditingController();
+  final email = TextEditingController();
   final picker = ImagePicker();
   Uint8List? avatarBytes;
   String? avatarFilename;
@@ -304,37 +355,68 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool initialized = false;
   bool saving = false;
   String? error;
+  String initialName = '';
+  String initialBio = '';
+
+  bool get valid =>
+      name.text.trim().isNotEmpty &&
+      name.text.trim().length <= 80 &&
+      bio.text.trim().length <= 500;
+  bool get changed =>
+      name.text.trim() != initialName ||
+      bio.text.trim() != initialBio ||
+      avatarBytes != null;
+
+  @override
+  void initState() {
+    super.initState();
+    name.addListener(formChanged);
+    bio.addListener(formChanged);
+  }
+
+  void formChanged() {
+    if (initialized && mounted) setState(() {});
+  }
 
   @override
   void dispose() {
+    name.removeListener(formChanged);
+    bio.removeListener(formChanged);
     name.dispose();
     bio.dispose();
+    email.dispose();
     super.dispose();
   }
 
   Future<void> chooseAvatar() async {
-    final selected = await picker.pickImage(source: ImageSource.gallery);
-    if (selected == null) return;
-    final bytes = await selected.readAsBytes();
-    final extension = selected.name.split('.').last.toLowerCase();
-    final contentType = switch (extension) {
-      'jpg' || 'jpeg' => 'image/jpeg',
-      'png' => 'image/png',
-      'webp' => 'image/webp',
-      _ => null,
-    };
-    if (contentType == null || bytes.length > 5 * 1024 * 1024) {
+    try {
+      final selected = await picker.pickImage(source: ImageSource.gallery);
+      if (selected == null) return;
+      final bytes = await selected.readAsBytes();
+      final extension = selected.name.split('.').last.toLowerCase();
+      final contentType = switch (extension) {
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => null,
+      };
+      if (contentType == null || bytes.length > 5 * 1024 * 1024) {
+        setState(() {
+          error = 'Choose a JPEG, PNG, or WebP image up to 5 MB.';
+        });
+        return;
+      }
       setState(() {
-        error = 'Choose a JPEG, PNG, or WebP image up to 5 MB.';
+        avatarBytes = bytes;
+        avatarFilename = selected.name;
+        avatarContentType = contentType;
+        error = null;
       });
-      return;
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'The selected image could not be opened.');
+      }
     }
-    setState(() {
-      avatarBytes = bytes;
-      avatarFilename = selected.name;
-      avatarContentType = contentType;
-      error = null;
-    });
   }
 
   Future<void> save() async {
@@ -357,6 +439,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             );
       }
       if (mounted) {
+        ref.invalidate(myCreatorProfileProvider);
+        initialName = name.text.trim();
+        initialBio = bio.text.trim();
+        avatarBytes = null;
+        avatarFilename = null;
+        avatarContentType = null;
         showAppToast(
           context,
           message: 'Profile updated.',
@@ -366,6 +454,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => error = 'Profile could not be updated.');
+        showAppToast(
+          context,
+          message: 'Profile could not be updated. Your changes were kept.',
+          variant: AppToastVariant.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -378,9 +471,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).user;
     if (!initialized && user != null) {
-      initialized = true;
       name.text = user.displayName;
       bio.text = user.bio;
+      email.text = user.email;
+      initialName = user.displayName.trim();
+      initialBio = user.bio.trim();
+      initialized = true;
     }
     return _ProfilePage(
       title: 'Edit Profile',
@@ -388,73 +484,61 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Container(
-              width: 180,
-              height: 180,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.surfaceElevated,
-                border: Border.all(color: AppColors.primary, width: 3),
-              ),
-              child: ClipOval(
-                child: avatarBytes != null
-                    ? Image.memory(avatarBytes!, fit: BoxFit.cover)
-                    : user?.avatarUrl.isNotEmpty == true
-                    ? Image.network(
-                        user!.avatarUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            _ProfilePlaceholder(name: name.text),
-                      )
-                    : _ProfilePlaceholder(name: name.text),
-              ),
+            child: AccountProfileAvatar(
+              name: name.text,
+              avatarUrl: user?.avatarUrl ?? '',
+              bytes: avatarBytes,
+              size: 96,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Semantics(
-            button: true,
-            label: 'Choose profile image from device',
-            child: InkWell(
-              onTap: saving ? null : chooseAvatar,
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
-                ),
-                child: const Column(
-                  children: [
-                    AppIcon(AppIcons.cloudUploadOutlined, size: 32),
-                    SizedBox(height: AppSpacing.sm),
-                    Text('Choose profile image'),
-                    SizedBox(height: AppSpacing.xs),
-                    Text('JPEG, PNG, or WebP · up to 5 MB'),
-                  ],
-                ),
-              ),
+          AppButton(
+            label: avatarBytes == null
+                ? 'Choose profile image'
+                : 'Change image',
+            leadingIcon: AppIcons.cloudUploadOutlined,
+            variant: AppButtonVariant.secondary,
+            onPressed: saving ? null : chooseAvatar,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'JPEG, PNG, or WebP · up to 5 MB',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: context.appColors.secondaryText,
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          TextFormField(
+          AppTextField(
             controller: name,
-            decoration: const InputDecoration(labelText: 'Name'),
+            label: 'Display name',
+            hint: 'How your name appears on Danivix',
+            icon: AppIcons.personOutline,
+            maxLength: 80,
           ),
           const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            initialValue: user?.email ?? '',
+          AppTextField(
+            controller: email,
+            label: 'Email address',
+            icon: AppIcons.mailOutline,
             readOnly: true,
-            decoration: const InputDecoration(labelText: 'Email'),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Email is used for account access and cannot be changed here.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: context.appColors.secondaryText,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
-          TextFormField(
+          AppTextField(
             controller: bio,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Bio'),
+            label: 'Biography',
+            hint: 'Tell readers a little about yourself',
+            icon: AppIcons.editOutlined,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 500,
           ),
           if (error != null) ...[
             const SizedBox(height: AppSpacing.md),
@@ -462,8 +546,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ],
           const SizedBox(height: AppSpacing.lg),
           PrimaryButton(
-            label: saving ? 'Saving…' : 'Save Changes',
-            onPressed: saving ? null : save,
+            label: 'Save changes',
+            loading: saving,
+            icon: AppIcons.checkRounded,
+            onPressed: saving || !changed || !valid ? null : save,
           ),
         ],
       ),
@@ -471,98 +557,235 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 }
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  Future<void> openReadingPreferences(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final accountId = ref.read(authControllerProvider).user?.id;
+    final repository = ref.read(readingPreferencesRepositoryProvider);
+    final darkApplicationTheme =
+        Theme.of(context).brightness == Brightness.dark;
+    final current =
+        await repository.load(accountId) ??
+        ReadingPreferences.defaults(darkApplicationTheme: darkApplicationTheme);
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: const BoxConstraints(
+        maxWidth: AppResponsive.dialogMaxWidth,
+      ),
+      builder: (sheetContext) => ReadingPreferencesSheet(
+        initialPreferences: current,
+        onChanged: (value) async {
+          try {
+            await repository.save(accountId, value);
+          } catch (_) {
+            if (sheetContext.mounted) {
+              showAppToast(
+                sheetContext,
+                message: 'Reading preferences could not be saved.',
+                variant: AppToastVariant.error,
+              );
+            }
+          }
+        },
+        onReset: () async {
+          try {
+            await repository.reset(accountId);
+          } catch (_) {
+            if (context.mounted) {
+              showAppToast(
+                context,
+                message: 'Reading preferences could not be reset.',
+                variant: AppToastVariant.error,
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => _ProfilePage(
+  Widget build(BuildContext context, WidgetRef ref) => _ProfilePage(
     title: 'Settings',
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Builder(
-          builder: (context) {
-            final themeController = DanivixThemeController.of(context);
-            final usesLightTheme = themeController.themeMode == ThemeMode.light;
-            return SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              secondary: AppIcon(
-                usesLightTheme
-                    ? AppIcons.lightModeOutlined
-                    : AppIcons.darkModeOutlined,
-                color: Theme.of(context).colorScheme.secondary,
-                size: 32,
-              ),
-              title: const Text('Light appearance'),
-              subtitle: Text(
-                usesLightTheme
-                    ? 'Soft lavender surfaces are on'
-                    : 'Cinematic dark mode is on',
-              ),
-              value: usesLightTheme,
-              onChanged: (enabled) => themeController.onChanged(
-                enabled ? ThemeMode.light : ThemeMode.dark,
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _SettingsTile(
-          icon: AppIcons.personOutline,
+        AccountSection(
           title: 'Account',
-          onTap: () => context.push('/profile/edit'),
+          children: [
+            AccountMenuTile(
+              icon: AppIcons.personOutline,
+              title: 'Personal information',
+              description: 'Display name, biography, and profile image',
+              onTap: () => context.push('/profile/edit'),
+            ),
+            AccountMenuTile(
+              icon: AppIcons.peopleOutline,
+              title: 'Contact discovery',
+              description: 'Phone verification and discoverability',
+              onTap: () => context.push('/settings/contacts'),
+            ),
+          ],
         ),
-        _SettingsTile(
-          icon: AppIcons.lockOutline,
-          title: 'Privacy',
-          subtitle: 'Managed by server policy',
+        const SizedBox(height: AppSpacing.lg),
+        AccountSection(
+          title: 'Preferences',
+          children: [
+            const _AppearanceControl(),
+            AccountMenuTile(
+              icon: AppIcons.menuBookOutlined,
+              title: 'Reading preferences',
+              description: 'Reading theme, text size, spacing, and font',
+              onTap: () => openReadingPreferences(context, ref),
+            ),
+            AccountMenuTile(
+              icon: AppIcons.notificationsNone,
+              title: 'Notification preferences',
+              description: 'Choose which supported updates you receive',
+              onTap: () => context.push('/settings/notifications'),
+            ),
+          ],
         ),
-        _SettingsTile(
-          icon: AppIcons.notificationsNone,
-          title: 'Notifications',
-          onTap: () => context.push('/settings/notifications'),
+        const SizedBox(height: AppSpacing.lg),
+        AccountSection(
+          title: 'Membership',
+          children: [
+            AccountMenuTile(
+              icon: AppIcons.workspacePremiumOutlined,
+              title: 'Subscription',
+              description: 'Plans and current membership status',
+              onTap: () => context.push('/billing/plans'),
+            ),
+            AccountMenuTile(
+              icon: AppIcons.receiptLongOutlined,
+              title: 'Payment history',
+              description: 'Transactions recorded for your account',
+              onTap: () => context.push('/billing/history'),
+            ),
+          ],
         ),
-        const _SettingsTile(
-          icon: AppIcons.wifi,
-          title: 'Streaming Quality',
-          subtitle: 'Auto',
+        const SizedBox(height: AppSpacing.lg),
+        AccountSection(
+          title: 'About and support',
+          children: [
+            AccountMenuTile(
+              icon: AppIcons.helpOutline,
+              title: 'Help and support',
+              description: 'Frequently asked questions and account guidance',
+              onTap: () => context.push('/help'),
+            ),
+            const AccountMenuTile(
+              icon: AppIcons.information,
+              title: 'Danivix',
+              description: 'Version 1.0.0',
+            ),
+          ],
         ),
-        const _SettingsTile(
-          icon: AppIcons.downloadOutlined,
-          title: 'Downloads',
-          subtitle: 'Not available',
-        ),
-        const _SettingsTile(
-          icon: AppIcons.language,
-          title: 'Language',
-          subtitle: 'English',
-        ),
-        _SettingsTile(
-          icon: AppIcons.helpOutline,
-          title: 'Help & Support',
-          onTap: () => context.push('/help'),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        const DanivixWordmark(compact: true),
-        const Text('Version 1.0.0', textAlign: TextAlign.center),
       ],
     ),
   );
 }
 
-class NotificationSettingsScreen extends ConsumerWidget {
+class _AppearanceControl extends StatelessWidget {
+  const _AppearanceControl();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DanivixThemeController.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppIcon(
+                controller.themeMode == ThemeMode.dark
+                    ? AppIcons.darkModeOutlined
+                    : AppIcons.lightModeOutlined,
+                color: context.appColors.information,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Application appearance',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'System follows your device. Reading themes remain independent.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: context.appColors.secondaryText,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(value: ThemeMode.system, label: Text('System')),
+              ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+              ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+            ],
+            selected: {controller.themeMode},
+            onSelectionChanged: (values) => controller.onChanged(values.single),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class NotificationSettingsScreen extends ConsumerStatefulWidget {
   const NotificationSettingsScreen({super.key});
 
-  Future<void> update(WidgetRef ref, NotificationPreferences value) async {
-    await ref
-        .read(communityRepositoryProvider)
-        .updateNotificationPreferences(value);
-    ref.invalidate(notificationPreferencesProvider);
+  @override
+  ConsumerState<NotificationSettingsScreen> createState() =>
+      _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState
+    extends ConsumerState<NotificationSettingsScreen> {
+  NotificationPreferences? local;
+  final pending = <String>{};
+
+  Future<void> update(
+    String key,
+    NotificationPreferences previous,
+    NotificationPreferences next,
+  ) async {
+    if (!pending.add(key)) return;
+    setState(() => local = next);
+    try {
+      final saved = await ref
+          .read(communityRepositoryProvider)
+          .updateNotificationPreferences(next);
+      if (mounted) setState(() => local = saved);
+      ref.invalidate(notificationPreferencesProvider);
+    } catch (_) {
+      if (mounted) {
+        setState(() => local = previous);
+        showAppToast(
+          context,
+          message: 'Notification preference could not be updated.',
+          variant: AppToastVariant.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => pending.remove(key));
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _ProfilePage(
+  Widget build(BuildContext context) => _ProfilePage(
     title: 'Notifications',
     child: ref
         .watch(notificationPreferencesProvider)
@@ -572,90 +795,96 @@ class NotificationSettingsScreen extends ConsumerWidget {
             message: 'Notification preferences could not be loaded.',
             onRetry: () => ref.invalidate(notificationPreferencesProvider),
           ),
-          data: (value) => Column(
-            children: [
-              SwitchListTile(
-                title: const Text('New followers'),
-                value: value.newFollowerEnabled,
-                onChanged: (enabled) =>
-                    update(ref, value.copyWith(newFollowerEnabled: enabled)),
-              ),
-              SwitchListTile(
-                title: const Text('Comment replies'),
-                value: value.commentReplyEnabled,
-                onChanged: (enabled) =>
-                    update(ref, value.copyWith(commentReplyEnabled: enabled)),
-              ),
-              SwitchListTile(
-                title: const Text('Creator releases'),
-                value: value.creatorReleaseEnabled,
-                onChanged: (enabled) =>
-                    update(ref, value.copyWith(creatorReleaseEnabled: enabled)),
-              ),
-              SwitchListTile(
-                title: const Text('Publication updates'),
-                value: value.publicationUpdatesEnabled,
-                onChanged: (enabled) => update(
-                  ref,
-                  value.copyWith(publicationUpdatesEnabled: enabled),
+          data: (remote) {
+            local ??= remote;
+            final value = local!;
+            return AccountSection(
+              title: 'In-app notifications',
+              description:
+                  'These preferences control persistent Danivix notifications. Device push notifications are not currently configured.',
+              children: [
+                _PreferenceSwitch(
+                  title: 'New followers',
+                  description: 'When another member follows your profile',
+                  value: value.newFollowerEnabled,
+                  busy: pending.contains('followers'),
+                  onChanged: (enabled) => update(
+                    'followers',
+                    value,
+                    value.copyWith(newFollowerEnabled: enabled),
+                  ),
                 ),
-              ),
-            ],
-          ),
+                _PreferenceSwitch(
+                  title: 'Comment replies',
+                  description: 'Replies to comments you have written',
+                  value: value.commentReplyEnabled,
+                  busy: pending.contains('comments'),
+                  onChanged: (enabled) => update(
+                    'comments',
+                    value,
+                    value.copyWith(commentReplyEnabled: enabled),
+                  ),
+                ),
+                _PreferenceSwitch(
+                  title: 'Creator releases',
+                  description: 'New releases from creators you follow',
+                  value: value.creatorReleaseEnabled,
+                  busy: pending.contains('releases'),
+                  onChanged: (enabled) => update(
+                    'releases',
+                    value,
+                    value.copyWith(creatorReleaseEnabled: enabled),
+                  ),
+                ),
+                _PreferenceSwitch(
+                  title: 'Publication updates',
+                  description: 'Review updates for your submitted publications',
+                  value: value.publicationUpdatesEnabled,
+                  busy: pending.contains('publication'),
+                  onChanged: (enabled) => update(
+                    'publication',
+                    value,
+                    value.copyWith(publicationUpdatesEnabled: enabled),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
   );
 }
 
-class _ProfilePlaceholder extends StatelessWidget {
-  const _ProfilePlaceholder({required this.name});
-  final String name;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
-    child: Center(
-      child: Text(
-        name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-        style: Theme.of(context).textTheme.displayMedium,
-      ),
-    ),
-  );
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.icon,
+class _PreferenceSwitch extends StatelessWidget {
+  const _PreferenceSwitch({
     required this.title,
-    this.subtitle,
-    this.onTap,
+    required this.description,
+    required this.value,
+    required this.busy,
+    required this.onChanged,
   });
-  final AppIconData icon;
+
   final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
+  final String description;
+  final bool value;
+  final bool busy;
+  final ValueChanged<bool> onChanged;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: ListTile(
-      onTap: onTap,
-      minTileHeight: 82,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        side: BorderSide(color: Theme.of(context).dividerColor),
-      ),
-      tileColor: Theme.of(context).colorScheme.surface.withValues(alpha: .82),
-      leading: AppIcon(
-        icon,
-        color: Theme.of(context).colorScheme.secondary,
-        size: 34,
-      ),
-      title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: onTap == null
-          ? null
-          : AppIcon(
-              AppIcons.chevronRight,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
+  Widget build(BuildContext context) => Semantics(
+    toggled: value,
+    label: title,
+    child: SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      title: Text(title),
+      subtitle: Text(description),
+      value: value,
+      onChanged: busy ? null : onChanged,
+      secondary: busy
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : null,
     ),
   );
 }
