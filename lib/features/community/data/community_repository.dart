@@ -187,9 +187,13 @@ class CommunityRepository {
       );
   Future<void> reportReview(String id, Map<String, String> data) =>
       client.dio.post<void>('/reviews/$id/report/', data: data);
-  Future<List<CommunityNotification>> notifications() async => _results(
-    (await client.dio.get<Map<String, dynamic>>('/me/notifications/')).data,
-  ).map(CommunityNotification.fromJson).toList();
+  Future<List<CommunityNotification>> notifications({int page = 1}) async =>
+      _results(
+        (await client.dio.get<Map<String, dynamic>>(
+          '/me/notifications/',
+          queryParameters: {'page': page, 'page_size': 50},
+        )).data,
+      ).map(CommunityNotification.fromJson).toList();
   Future<int> unreadCount() async =>
       (await client.dio.get<Map<String, dynamic>>(
             '/me/notifications/unread-count/',
