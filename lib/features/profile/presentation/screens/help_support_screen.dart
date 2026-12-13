@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/widgets/controls/app_text_field.dart';
+import '../../../../core/widgets/app_components.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
-import '../../../../core/widgets/navigation/app_top_bar.dart';
 
 const _topics = [
   (
@@ -45,15 +44,7 @@ class HelpSupportScreen extends StatefulWidget {
 class _HelpSupportScreenState extends State<HelpSupportScreen> {
   final search = TextEditingController();
   @override
-  void initState() {
-    super.initState();
-    search.addListener(update);
-  }
-
-  void update() => setState(() {});
-  @override
   void dispose() {
-    search.removeListener(update);
     search.dispose();
     super.dispose();
   }
@@ -68,74 +59,105 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         .toList();
     return Scaffold(
       appBar: const AppTopBar(title: 'Help & Support'),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          AppTextField(
-            controller: search,
-            label: 'Search help',
-            icon: AppIcons.search,
-            textInputAction: TextInputAction.search,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (topics.isEmpty)
-            const Text('No matching help topics. Try another word.'),
-          for (final topic in topics)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
-                key: ValueKey('help-topic-${topic.$1}'),
-                margin: EdgeInsets.zero,
-                child: ExpansionTile(
-                  trailing: const RotatedBox(
-                    quarterTurns: 1,
-                    child: AppIcon(
-                      AppIcons.chevronRight,
-                      size: AppSizes.inputIcon,
-                    ),
-                  ),
-                  key: ValueKey(topic.$1),
-                  leading: const AppIcon(
-                    AppIcons.helpOutline,
-                    size: AppSizes.inputIcon,
-                  ),
-                  title: Text(
-                    topic.$1,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    0,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                  ),
-                  children: [
-                    Text(
-                      topic.$2,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.xxl,
+            ),
+            children: [
+              Text(
+                'How can we help?',
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                'Find answers about account access, reading, community, and membership.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: context.appColors.secondaryText,
                 ),
               ),
-            ),
-          const SizedBox(height: AppSpacing.md),
-          TextButton.icon(
-            onPressed: () => context.push('/settings/contacts'),
-            icon: const AppIcon(
-              AppIcons.peopleOutline,
-              size: AppSizes.inputIcon,
-            ),
-            label: const Text('Open contact settings'),
+              const SizedBox(height: AppSpacing.md),
+              AppSearchField(
+                controller: search,
+                label: 'Search help',
+                hint: 'Search supported topics',
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (topics.isEmpty)
+                const AppEmptyState(
+                  title: 'No matching help topics',
+                  message:
+                      'Try a different account, reading, or community term.',
+                ),
+              for (final topic in topics)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Material(
+                    key: ValueKey('help-topic-${topic.$1}'),
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.input),
+                      side: BorderSide(color: context.appColors.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ExpansionTile(
+                      trailing: const RotatedBox(
+                        quarterTurns: 1,
+                        child: AppIcon(
+                          AppIcons.chevronRight,
+                          size: AppSizes.inputIcon,
+                        ),
+                      ),
+                      key: ValueKey(topic.$1),
+                      leading: const AppIcon(
+                        AppIcons.helpOutline,
+                        size: AppSizes.inputIcon,
+                      ),
+                      title: Text(
+                        topic.$1,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      childrenPadding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        0,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                      ),
+                      children: [
+                        Text(
+                          topic.$2,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.md),
+              TextButton.icon(
+                onPressed: () => context.push('/settings/contacts'),
+                icon: const AppIcon(
+                  AppIcons.peopleOutline,
+                  size: AppSizes.inputIcon,
+                ),
+                label: const Text('Open contact settings'),
+              ),
+              TextButton.icon(
+                onPressed: () => context.push('/notifications'),
+                icon: const AppIcon(
+                  AppIcons.notificationsNone,
+                  size: AppSizes.inputIcon,
+                ),
+                label: const Text('Open notifications'),
+              ),
+            ],
           ),
-          TextButton.icon(
-            onPressed: () => context.push('/notifications'),
-            icon: const AppIcon(
-              AppIcons.notificationsNone,
-              size: AppSizes.inputIcon,
-            ),
-            label: const Text('Open notifications'),
-          ),
-        ],
+        ),
       ),
     );
   }
