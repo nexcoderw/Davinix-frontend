@@ -161,9 +161,9 @@ class CommentCard extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const AppIcon(
+                  AppIcon(
                     AppIcons.favoriteBorder,
-                    color: AppColors.lavender,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text('${comment.replyCount} replies'),
@@ -194,8 +194,8 @@ class _AvatarRing extends StatelessWidget {
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: AppColors.surfaceElevated,
-      border: Border.all(color: AppColors.primary, width: 2),
+      color: context.appColors.secondarySurface,
+      border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
     ),
     child: ClipOval(
       child: author.avatarUrl == null
@@ -265,92 +265,110 @@ class NotificationTile extends StatelessWidget {
     required this.notification,
     required this.onTap,
     this.onMarkRead,
+    this.readOverride,
     super.key,
   });
   final CommunityNotification notification;
   final VoidCallback onTap;
   final VoidCallback? onMarkRead;
+  final bool? readOverride;
   @override
-  Widget build(BuildContext context) => Material(
-    color: notification.isRead
-        ? Theme.of(context).colorScheme.surface
-        : Theme.of(context).colorScheme.surfaceContainerLow,
-    borderRadius: BorderRadius.circular(AppRadii.md),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _NotificationAvatar(actor: notification.actor),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+  Widget build(BuildContext context) {
+    final read = readOverride ?? notification.isRead;
+    final colors = context.appColors;
+    return Semantics(
+      button: true,
+      label:
+          '${read ? 'Read' : 'Unread'} notification. ${notification.title}. ${notification.message}',
+      child: Material(
+        color: read
+            ? Theme.of(context).colorScheme.surface
+            : colors.informationContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.input),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _NotificationAvatar(actor: notification.actor),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          notification.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ),
-                      if (!notification.isRead)
-                        Semantics(
-                          label: 'Unread',
-                          child: Padding(
-                            padding: EdgeInsets.only(left: AppSpacing.xs),
-                            child: CircleAvatar(
-                              radius: 3,
-                              backgroundColor: AppColors.lavender,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              notification.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                    fontWeight: read
+                                        ? FontWeight.w400
+                                        : FontWeight.w600,
+                                  ),
                             ),
                           ),
+                          if (!read)
+                            Semantics(
+                              label: 'Unread',
+                              child: Padding(
+                                padding: EdgeInsets.only(left: AppSpacing.xs),
+                                child: CircleAvatar(
+                                  radius: 3,
+                                  backgroundColor: colors.information,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        notification.message,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        _relativeTime(notification.createdAt),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    notification.message,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    _relativeTime(notification.createdAt),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onMarkRead != null)
-              IconButton(
-                tooltip: 'Mark as read',
-                onPressed: onMarkRead,
-                icon: AppIcon(
-                  AppIcons.checkCircleOutline,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: AppSizes.inputIcon,
                 ),
-              ),
-          ],
+                if (onMarkRead != null)
+                  IconButton(
+                    tooltip: 'Mark as read',
+                    onPressed: onMarkRead,
+                    icon: AppIcon(
+                      AppIcons.checkCircleOutline,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      size: AppSizes.inputIcon,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _NotificationAvatar extends StatelessWidget {
@@ -384,6 +402,10 @@ class _NotificationAvatar extends StatelessWidget {
               : Image.network(
                   url,
                   fit: BoxFit.cover,
+                  cacheWidth:
+                      (AppSizes.minTouchTarget *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round(),
                   errorBuilder: (_, _, _) => fallback,
                 ),
         ),
@@ -397,7 +419,7 @@ class _AvatarPlaceholder extends StatelessWidget {
   final String name;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(color: AppColors.surfaceElevated),
+    decoration: BoxDecoration(color: context.appColors.secondarySurface),
     child: Center(
       child: Text(
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
