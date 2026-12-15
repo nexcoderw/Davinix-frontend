@@ -1,11 +1,11 @@
 {
-    "name": "danivix",
-    "short_name": "danivix",
+    "name": "Danivix",
+    "short_name": "Danivix",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#15111C",
+    "theme_color": "#542078",
+    "description": "Danivix reader-first storytelling and community platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
