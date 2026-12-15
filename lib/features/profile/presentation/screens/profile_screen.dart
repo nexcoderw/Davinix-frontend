@@ -576,9 +576,7 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      constraints: const BoxConstraints(
-        maxWidth: AppResponsive.dialogMaxWidth,
-      ),
+      constraints: const BoxConstraints(maxWidth: AppResponsive.dialogMaxWidth),
       builder: (sheetContext) => ReadingPreferencesSheet(
         initialPreferences: current,
         onChanged: (value) async {
