@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
+import '../../../../core/widgets/layouts/responsive_layout.dart';
 import '../../domain/community_models.dart';
 import 'community_member_card.dart';
 
@@ -112,7 +113,10 @@ class MessageBubble extends StatelessWidget {
         child: Container(
           key: ValueKey('message-${message.id}'),
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width >= 768 ? 520 : 320,
+            maxWidth: (MediaQuery.sizeOf(context).width * .78).clamp(
+              1,
+              AppResponsive.messageMaxWidth,
+            ),
           ),
           margin: const EdgeInsets.only(bottom: AppSpacing.xxs),
           padding: const EdgeInsets.fromLTRB(
@@ -122,7 +126,7 @@ class MessageBubble extends StatelessWidget {
             AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: own ? AppColors.lightPrimary : receivedBackground,
+            color: own ? colors.primaryButton : receivedBackground,
             borderRadius: BorderRadiusDirectional.only(
               topStart: const Radius.circular(AppRadii.large),
               topEnd: const Radius.circular(AppRadii.large),
@@ -150,7 +154,7 @@ class MessageBubble extends StatelessWidget {
               Text(
                 message.content,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: own ? Colors.white : receivedForeground,
+                  color: own ? colors.onPrimaryButton : receivedForeground,
                   fontSize: 15,
                   height: 1.45,
                 ),
@@ -161,9 +165,7 @@ class MessageBubble extends StatelessWidget {
                 child: Text(
                   DateFormat.jm().format(message.createdAt.toLocal()),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: own
-                        ? Colors.white.withValues(alpha: .82)
-                        : colors.mutedText,
+                    color: own ? colors.onPrimaryButton : colors.mutedText,
                   ),
                 ),
               ),
