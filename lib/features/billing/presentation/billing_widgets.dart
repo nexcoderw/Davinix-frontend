@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +29,7 @@ class FinancialPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).canPop()
                         ? Navigator.of(context).pop()
                         : context.go('/profile'),
-                    icon: const Icon(Icons.arrow_back_ios_new),
+                    icon: const AppIcon(AppIcons.arrowBackIosNew),
                   ),
                   Expanded(
                     child: Text(
@@ -40,15 +41,27 @@ class FinancialPage extends StatelessWidget {
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => context.go('/profile'),
-                    icon: const Icon(Icons.close, size: 34),
+                    icon: const AppIcon(AppIcons.close, size: 34),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [child],
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xxl,
+                ),
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: SizedBox(width: double.infinity, child: child),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -71,7 +84,7 @@ class MoneyStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -100,25 +113,25 @@ class FinancialListTile extends StatelessWidget {
   final String trailing;
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: AppSpacing.md),
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+    padding: const EdgeInsets.all(AppSpacing.md),
     decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: .72),
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      border: Border.all(color: AppColors.surfaceElevated),
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(AppRadii.card),
+      border: Border.all(color: context.appColors.border),
     ),
     child: Row(
       children: [
         Container(
-          width: 64,
-          height: 64,
-          decoration: const BoxDecoration(
+          width: AppSizes.minTouchTarget,
+          height: AppSizes.minTouchTarget,
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.surfaceElevated,
+            color: context.appColors.informationContainer,
           ),
-          child: const Icon(
-            Icons.receipt_long_outlined,
-            color: AppColors.lavender,
+          child: AppIcon(
+            AppIcons.receiptLongOutlined,
+            color: context.appColors.information,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -135,8 +148,8 @@ class FinancialListTile extends StatelessWidget {
         Text(
           trailing,
           textAlign: TextAlign.end,
-          style: const TextStyle(
-            color: AppColors.text,
+          style: TextStyle(
+            color: context.appColors.primaryText,
             fontWeight: FontWeight.w700,
           ),
         ),
