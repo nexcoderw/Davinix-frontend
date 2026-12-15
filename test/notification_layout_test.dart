@@ -33,7 +33,7 @@ class NotificationSessionRepository extends CommunityRepository {
   NotificationSessionRepository() : super(ApiClient());
   int loads = 0;
   @override
-  Future<List<CommunityNotification>> notifications() async {
+  Future<List<CommunityNotification>> notifications({int page = 1}) async {
     loads++;
     return [
       CommunityNotification(
@@ -120,10 +120,11 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(
-          (tester.widget<Image>(find.byType(Image)).image as NetworkImage).url,
-          url,
-        );
+        final provider = tester.widget<Image>(find.byType(Image)).image;
+        final network = provider is ResizeImage
+            ? provider.imageProvider as NetworkImage
+            : provider as NetworkImage;
+        expect(network.url, url);
         expect(
           find.bySemanticsLabel(RegExp('Mika profile photo')),
           findsOneWidget,
