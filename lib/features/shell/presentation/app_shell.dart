@@ -1,9 +1,10 @@
 import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../authentication/presentation/providers/auth_providers.dart';
 
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/layouts/responsive_layout.dart';
+import '../../authentication/presentation/providers/auth_providers.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({
@@ -45,23 +46,37 @@ class AppShell extends ConsumerWidget {
     final visibleIndex = index < visibleDestinations.length ? index : 0;
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 600) {
+        if (AppResponsive.useNavigationRail(constraints.maxWidth)) {
           return Scaffold(
             body: Row(
               children: [
-                NavigationRail(
-                  selectedIndex: visibleIndex,
-                  onDestinationSelected: onSelect,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: visibleDestinations
-                      .map(
-                        (d) => NavigationRailDestination(
-                          icon: d.icon,
-                          selectedIcon: d.selectedIcon,
-                          label: Text(d.label),
-                        ),
-                      )
-                      .toList(),
+                SafeArea(
+                  right: false,
+                  child: NavigationRail(
+                    key: const ValueKey('desktop-navigation-rail'),
+                    selectedIndex: visibleIndex,
+                    onDestinationSelected: onSelect,
+                    labelType: NavigationRailLabelType.all,
+                    minWidth: 88,
+                    groupAlignment: -.35,
+                    destinations: visibleDestinations
+                        .map(
+                          (d) => NavigationRailDestination(
+                            icon: Tooltip(message: d.label, child: d.icon),
+                            selectedIcon: Tooltip(
+                              message: d.label,
+                              child: d.selectedIcon,
+                            ),
+                            label: Text(
+                              d.label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
                 ),
                 const VerticalDivider(width: 1),
                 Expanded(child: child),
