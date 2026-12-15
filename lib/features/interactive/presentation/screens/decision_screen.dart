@@ -144,7 +144,9 @@ class _DecisionScreenState extends ConsumerState<DecisionScreen> {
                       alignment: Alignment.centerRight,
                       child: Text(
                         '${remaining}s',
-                        style: const TextStyle(color: AppColors.lavender),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -180,10 +182,14 @@ class _ChoiceButton extends StatelessWidget {
     ),
     style: OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(72),
-      backgroundColor: selected ? AppColors.primaryDark : AppColors.surface,
-      foregroundColor: AppColors.text,
+      backgroundColor: selected
+          ? context.appColors.primaryPressed
+          : Theme.of(context).colorScheme.surface,
+      foregroundColor: context.appColors.primaryText,
       side: BorderSide(
-        color: selected ? AppColors.primary : AppColors.disabled,
+        color: selected
+            ? Theme.of(context).colorScheme.primary
+            : context.appColors.border,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
