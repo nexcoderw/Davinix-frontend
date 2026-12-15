@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/auth/auth_gate.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/feedback/primary_toast.dart';
+import '../../../core/widgets/layouts/responsive_layout.dart';
 import '../domain/community_models.dart';
 import '../../authentication/presentation/providers/auth_providers.dart';
 import '../../movies/presentation/providers/movie_providers.dart';
@@ -25,36 +26,40 @@ class _CommunityScaffold extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: CinematicBackground(
       child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.sm,
-                0,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.displaySmall,
-                    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => AppConstrainedContent(
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppResponsive.horizontalPadding(constraints.maxWidth),
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    0,
                   ),
-                  IconButton(
-                    tooltip: 'Close',
-                    iconSize: 34,
-                    onPressed: () => Navigator.of(context).canPop()
-                        ? Navigator.of(context).pop()
-                        : context.go('/'),
-                    icon: const AppIcon(AppIcons.close),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: Theme.of(context).textTheme.displaySmall,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        iconSize: 34,
+                        onPressed: () => Navigator.of(context).canPop()
+                            ? Navigator.of(context).pop()
+                            : context.go('/'),
+                        icon: const AppIcon(AppIcons.close),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Expanded(child: child),
+              ],
             ),
-            Expanded(child: child),
-          ],
+          ),
         ),
       ),
     ),
@@ -245,9 +250,11 @@ class CreatorProfileScreen extends ConsumerWidget {
                                   .map(
                                     (story) => Card(
                                       child: ListTile(
-                                        leading: const AppIcon(
+                                        leading: AppIcon(
                                           AppIcons.menuBookOutlined,
-                                          color: AppColors.lavender,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
                                         ),
                                         title: Text(story.title),
                                         subtitle: Text(
@@ -393,9 +400,9 @@ class _FollowListState extends ConsumerState<FollowListScreen> {
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       subtitle: Text('@$username'),
-                      trailing: const AppIcon(
+                      trailing: AppIcon(
                         AppIcons.chevronRight,
-                        color: AppColors.lavender,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                       onTap: value is CreatorProfile
                           ? () => context.push('/creators/${value.id}')
@@ -461,7 +468,7 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                           padding: const EdgeInsets.all(AppSpacing.md),
                           itemCount: comments.length + 1,
                           separatorBuilder: (_, _) =>
-                              const Divider(color: AppColors.surfaceElevated),
+                              Divider(color: context.appColors.border),
                           itemBuilder: (context, index) {
                             if (index == 0) {
                               return Text(
@@ -505,16 +512,16 @@ class _CommentsState extends ConsumerState<MovieCommentsScreen> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary,
+                    color: context.appColors.primaryButton,
                   ),
                   child: IconButton(
                     tooltip: 'Send',
                     onPressed: submit,
-                    icon: const AppIcon(
+                    icon: AppIcon(
                       AppIcons.arrowUpward,
-                      color: AppColors.text,
+                      color: context.appColors.onPrimaryButton,
                     ),
                   ),
                 ),
