@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/layouts/responsive_layout.dart';
 import '../../domain/text_story.dart';
 import 'story_card.dart';
 
@@ -43,13 +44,15 @@ class StorySliverGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, constraints) {
+      final pageInset = AppResponsive.horizontalPadding(
+        constraints.crossAxisExtent,
+      );
       final available = math.max(
         0.0,
-        constraints.crossAxisExtent - AppStoryLayout.pageInset * 2,
+        constraints.crossAxisExtent - pageInset * 2,
       );
       final width = math.min(available, AppStoryLayout.gridMaxWidth);
-      final sidePadding =
-          AppStoryLayout.pageInset + math.max(0, available - width) / 2;
+      final sidePadding = pageInset + math.max(0, available - width) / 2;
       final metrics = _StoryGridMetrics.from(context, width);
 
       return SliverPadding(
