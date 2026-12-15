@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -69,9 +70,9 @@ class CinematicPosterCard extends StatelessWidget {
     child: Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.disabled),
+        border: Border.all(color: context.appColors.border),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -128,7 +129,7 @@ class CinematicPageHeader extends StatelessWidget {
           tooltip: 'Close',
           onPressed: onClose,
           iconSize: 32,
-          icon: const Icon(Icons.close_rounded),
+          icon: const AppIcon(AppIcons.closeRounded),
         ),
     ],
   );
