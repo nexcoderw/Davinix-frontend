@@ -1,3 +1,4 @@
+import 'package:danivix/core/widgets/icons/app_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final genres = ref.watch(genresProvider);
 
     return ColoredBox(
-      color: AppColors.background,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -91,7 +92,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         tooltip: 'Filters',
                         iconSize: 32,
                         onPressed: () => _showFilters(context, genres),
-                        icon: const Icon(Icons.tune_rounded),
+                        icon: const AppIcon(AppIcons.tuneRounded),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -104,13 +105,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         hintText: 'Search for movies, series, creators...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 32),
+                        prefixIcon: const AppIcon(
+                          AppIcons.searchRounded,
+                          size: 32,
+                        ),
                         suffixIcon: _controller.text.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: 'Clear search',
                                 onPressed: _clearSearch,
-                                icon: const Icon(Icons.close_rounded),
+                                icon: const AppIcon(AppIcons.closeRounded),
                               ),
                       ),
                     ),
@@ -145,7 +149,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ),
               )
             else if (_query.isEmpty && _genre == null)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
@@ -153,7 +157,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     alignment: Alignment.topLeft,
                     child: Text(
                       'Search DANIVIX stories by title.',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: context.appColors.secondaryText),
                     ),
                   ),
                 ),
@@ -244,9 +248,12 @@ class _ResultTabs extends StatelessWidget {
         selected: selectedGenre == null,
         onSelected: (_) => onAll(),
       ),
-      const Text('Movies', style: TextStyle(color: AppColors.textSecondary)),
-      const Text('Series', style: TextStyle(color: AppColors.textSecondary)),
-      const Text('Creators', style: TextStyle(color: AppColors.textSecondary)),
+      Text('Movies', style: TextStyle(color: context.appColors.secondaryText)),
+      Text('Series', style: TextStyle(color: context.appColors.secondaryText)),
+      Text(
+        'Creators',
+        style: TextStyle(color: context.appColors.secondaryText),
+      ),
     ],
   );
 }
@@ -288,7 +295,7 @@ class _GenreGrid extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadii.md),
-                border: Border.all(color: AppColors.disabled),
+                border: Border.all(color: context.appColors.border),
               ),
               child: Stack(
                 fit: StackFit.expand,
@@ -372,7 +379,7 @@ class _SearchResults extends StatelessWidget {
                         Text(
                           movie.metadata,
                           style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: AppColors.lavender),
+                              ?.copyWith(color: context.appColors.primaryText),
                         ),
                       ],
                     ),
