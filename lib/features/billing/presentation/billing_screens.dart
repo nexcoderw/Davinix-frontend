@@ -1,5 +1,4 @@
 import 'package:danivix/core/widgets/icons/app_icon.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,12 +8,7 @@ import '../../../core/widgets/app_components.dart';
 import 'billing_providers.dart';
 import 'billing_widgets.dart';
 
-String _error(Object value) {
-  if (value is DioException && value.response?.data is Map) {
-    return ((value.response!.data as Map)['detail'] ??
-            'The request could not be completed.')
-        .toString();
-  }
+String _error() {
   return 'The request could not be completed. Please try again.';
 }
 
@@ -26,8 +20,12 @@ class SubscriptionPlansScreen extends ConsumerWidget {
     child: ref
         .watch(plansProvider)
         .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          loading: () =>
+              const AppLoadingIndicator(label: 'Loading subscription plans'),
+          error: (_, _) => AppErrorState(
+            message: _error(),
+            onRetry: () => ref.invalidate(plansProvider),
+          ),
           data: (plans) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -65,7 +63,6 @@ class SubscriptionPlansScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               const DanivixWordmark(compact: true),
-              const Text('Cancel anytime.', textAlign: TextAlign.center),
               TextButton(
                 onPressed: () => context.push('/billing/subscription'),
                 child: const Text('Manage current subscription'),
@@ -84,8 +81,12 @@ class SubscriptionManagementScreen extends ConsumerWidget {
     child: ref
         .watch(subscriptionProvider)
         .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          loading: () =>
+              const AppLoadingIndicator(label: 'Loading current subscription'),
+          error: (_, _) => AppErrorState(
+            message: _error(),
+            onRetry: () => ref.invalidate(subscriptionProvider),
+          ),
           data: (subscription) => subscription == null
               ? const StatusPanel(message: 'No subscription is active.')
               : Column(
@@ -139,7 +140,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       );
       ref.invalidate(billingHistoryProvider);
     } catch (e) {
-      setState(() => result = _error(e));
+      setState(() => result = _error());
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -182,7 +183,7 @@ class CreditWalletScreen extends ConsumerWidget {
         .watch(walletProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          error: (_, _) => StatusPanel(message: _error(), error: true),
           data: (wallet) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -239,7 +240,7 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
         .watch(packagesProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          error: (_, _) => StatusPanel(message: _error(), error: true),
           data: (items) => items.isEmpty
               ? const StatusPanel(
                   message: 'No credit packages are currently available.',
@@ -247,13 +248,13 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Image.asset('assets/images/d_logo.png', height: 150),
-                    const Text(
+                    Image.asset('assets/images/logo.png', height: 150),
+                    Text(
                       'Use credits to bring your stories to life.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
-                        color: AppColors.textSecondary,
+                        color: context.appColors.secondaryText,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -268,23 +269,26 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             decoration: BoxDecoration(
-                              color: AppColors.surface.withValues(alpha: .72),
+                              color: Theme.of(context).colorScheme.surface,
                               borderRadius: BorderRadius.circular(AppRadii.lg),
                               border: Border.all(
                                 color: active
-                                    ? AppColors.primary
-                                    : AppColors.surfaceElevated,
+                                    ? Theme.of(context).colorScheme.primary
+                                    : context.appColors.border,
                                 width: active ? 2 : 1,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const CircleAvatar(
+                                CircleAvatar(
                                   radius: 30,
-                                  backgroundColor: AppColors.surfaceElevated,
+                                  backgroundColor:
+                                      context.appColors.secondarySurface,
                                   child: AppIcon(
                                     AppIcons.toll,
-                                    color: AppColors.lavender,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.md),
@@ -313,8 +317,8 @@ class _CreditPackagesState extends ConsumerState<CreditPackagesScreen> {
                                       ? AppIcons.radioButtonChecked
                                       : AppIcons.radioButtonOff,
                                   color: active
-                                      ? AppColors.primary
-                                      : AppColors.textSecondary,
+                                      ? Theme.of(context).colorScheme.primary
+                                      : context.appColors.secondaryText,
                                 ),
                               ],
                             ),
@@ -347,7 +351,7 @@ class BillingHistoryScreen extends ConsumerWidget {
         .watch(billingHistoryProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          error: (_, _) => StatusPanel(message: _error(), error: true),
           data: (items) => items.isEmpty
               ? const StatusPanel(message: 'No billing transactions yet.')
               : Column(
@@ -374,12 +378,9 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpacing.lg),
     decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: .78),
-      borderRadius: BorderRadius.circular(AppRadii.xl),
-      border: Border.all(color: AppColors.primary, width: 2),
-      boxShadow: const [
-        BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
-      ],
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(AppRadii.large),
+      border: Border.all(color: context.appColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,12 +402,12 @@ class _PlanCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(
               children: [
-                const AppIcon(
+                AppIcon(
                   AppIcons.checkCircleOutline,
-                  color: AppColors.lavender,
+                  color: context.appColors.success,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text('• $item')),
+                Expanded(child: Text(item.toString())),
               ],
             ),
           ),
@@ -427,7 +428,7 @@ class CreatorEarningsScreen extends ConsumerWidget {
         .watch(earningsProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          error: (_, _) => StatusPanel(message: _error(), error: true),
           data: (data) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -462,7 +463,7 @@ class CreatorPayoutsScreen extends ConsumerWidget {
         .watch(payoutsProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => StatusPanel(message: _error(e), error: true),
+          error: (_, _) => StatusPanel(message: _error(), error: true),
           data: (items) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
