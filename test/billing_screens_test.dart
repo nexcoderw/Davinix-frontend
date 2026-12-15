@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Premium'), findsOneWidget);
     expect(find.text('8.00 USD / month'), findsOneWidget);
-    expect(find.text('• Premium catalog'), findsOneWidget);
+    expect(find.text('Premium catalog'), findsOneWidget);
   });
 
   testWidgets('wallet distinguishes available and reserved credits', (
