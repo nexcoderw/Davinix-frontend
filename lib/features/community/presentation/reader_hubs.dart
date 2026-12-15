@@ -501,8 +501,8 @@ class _CommunityTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: AppColors.surfaceElevated)),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.appColors.border)),
     ),
     child: Row(
       children: [
@@ -581,7 +581,7 @@ class _FeaturedCommunityStory extends StatelessWidget {
               child: Text(
                 'FEATURED STORY',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.lavender,
+                  color: Theme.of(context).colorScheme.primary,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -611,20 +611,20 @@ class _FeaturedCommunityStory extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   story.coverUrl.isEmpty
-                      ? const ColoredBox(
-                          color: AppColors.surfaceElevated,
+                      ? ColoredBox(
+                          color: context.appColors.secondarySurface,
                           child: AppIcon(
                             AppIcons.autoStories,
-                            color: AppColors.lavender,
+                            color: Theme.of(context).colorScheme.primary,
                             size: 52,
                           ),
                         )
                       : Image.network(
                           story.coverUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const ColoredBox(
-                            color: AppColors.surfaceElevated,
-                            child: AppIcon(AppIcons.autoStories),
+                          errorBuilder: (_, _, _) => ColoredBox(
+                            color: context.appColors.secondarySurface,
+                            child: const AppIcon(AppIcons.autoStories),
                           ),
                         ),
                   const Align(
