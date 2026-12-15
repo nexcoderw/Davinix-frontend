@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/app_components.dart';
+import '../../../../core/widgets/layouts/responsive_layout.dart';
 import '../../../../core/widgets/navigation/brand_top_bar.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../community/presentation/community_providers.dart';
@@ -19,7 +20,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Material(
-    color: AppColors.background,
+    color: Theme.of(context).scaffoldBackgroundColor,
     child: SafeArea(
       child: RefreshIndicator(
         onRefresh: () async {
@@ -33,17 +34,26 @@ class HomeScreen extends ConsumerWidget {
             .when(
               loading: () =>
                   const AppLoadingIndicator(label: 'Loading your story worlds'),
-              error: (_, _) => ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppStoryLayout.pageInset),
-                children: [
-                  _HomeHeader(ref: ref),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppErrorState(
-                    message: 'Published stories could not be loaded.',
-                    onRetry: () => ref.invalidate(publicStoriesProvider),
+              error: (_, _) => LayoutBuilder(
+                builder: (context, constraints) => Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppResponsive.pageMaxWidth,
+                    ),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: AppResponsive.pagePadding(constraints.maxWidth),
+                      children: [
+                        _HomeHeader(ref: ref),
+                        const SizedBox(height: AppSpacing.xl),
+                        AppErrorState(
+                          message: 'Published stories could not be loaded.',
+                          onRetry: () => ref.invalidate(publicStoriesProvider),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
               data: (stories) => _StoryHome(stories: stories),
             ),
@@ -59,35 +69,42 @@ class _StoryHome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppStoryLayout.pageInset,
-        AppSpacing.sm,
-        AppStoryLayout.pageInset,
-        AppSpacing.xxl,
-      ),
-      children: [
-        _HomeHeader(ref: ref),
-        const SizedBox(height: AppSpacing.md),
-        WriterUpdatesStrip(stories: stories),
-        const SizedBox(height: AppSpacing.md),
-        FeaturedStoryCard(story: stories.firstOrNull),
-        const SizedBox(height: AppSpacing.xl),
-        _SectionHeading(
-          title: 'Recent stories',
-          subtitle: '${stories.length} published',
-          onTap: () => context.go('/stories'),
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppResponsive.pageMaxWidth,
+          ),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: AppResponsive.pagePadding(
+              constraints.maxWidth,
+              top: AppSpacing.sm,
+            ),
+            children: [
+              _HomeHeader(ref: ref),
+              const SizedBox(height: AppSpacing.md),
+              WriterUpdatesStrip(stories: stories),
+              const SizedBox(height: AppSpacing.md),
+              FeaturedStoryCard(story: stories.firstOrNull),
+              const SizedBox(height: AppSpacing.xl),
+              _SectionHeading(
+                title: 'Recent stories',
+                subtitle: '${stories.length} published',
+                onTap: () => context.go('/stories'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (stories.isEmpty)
+                const AppEmptyState(
+                  title: 'The first page is waiting',
+                  message: 'Published community stories will appear here.',
+                )
+              else
+                StoryGrid(stories: stories.take(6).toList()),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        if (stories.isEmpty)
-          const AppEmptyState(
-            title: 'The first page is waiting',
-            message: 'Published community stories will appear here.',
-          )
-        else
-          StoryGrid(stories: stories.take(6).toList()),
-      ],
+      ),
     );
   }
 }
