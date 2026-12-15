@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../icons/app_icon.dart';
+import '../layouts/responsive_layout.dart';
 
 enum AppToastVariant { success, error, warning, information }
 
@@ -19,6 +20,7 @@ void showAppToast(
   AppIconData actionIcon = AppIcons.arrowForward,
   VoidCallback? onAction,
   bool dismissible = true,
+  bool avoidBottomNavigation = true,
   Duration? duration,
 }) {
   final signature = '${variant.name}|${title ?? ''}|$message|$actionLabel';
@@ -36,19 +38,22 @@ void showAppToast(
       final media = MediaQuery.of(overlayContext);
       final bottom = media.viewInsets.bottom > 0
           ? media.viewInsets.bottom + AppSpacing.md
-          : media.size.width < 600
+          : avoidBottomNavigation && media.size.width < AppBreakpoints.desktop
           ? AppNavigation.toastClearance
           : AppSpacing.lg;
+      final horizontal = AppResponsive.horizontalPadding(media.size.width);
       return Positioned(
         bottom: bottom,
-        left: AppSpacing.md,
-        right: AppSpacing.md,
+        left: horizontal,
+        right: horizontal,
         child: SafeArea(
           minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(
+                maxWidth: AppResponsive.toastMaxWidth,
+              ),
               child: PrimaryToast(
                 title: title ?? _defaultTitle(variant),
                 message: message,
@@ -91,6 +96,7 @@ void showPrimaryToast(
   String? actionLabel,
   AppIconData actionIcon = AppIcons.arrowForward,
   VoidCallback? onAction,
+  bool avoidBottomNavigation = true,
 }) {
   showAppToast(
     context,
@@ -99,6 +105,7 @@ void showPrimaryToast(
     actionLabel: actionLabel,
     actionIcon: actionIcon,
     onAction: onAction,
+    avoidBottomNavigation: avoidBottomNavigation,
   );
 }
 
