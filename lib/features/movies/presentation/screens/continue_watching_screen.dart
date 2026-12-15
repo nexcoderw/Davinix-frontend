@@ -14,7 +14,7 @@ class ContinueWatchingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(continueWatchingProvider);
     return ColoredBox(
-      color: AppColors.background,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         child: Column(
           children: [
@@ -95,13 +95,14 @@ class _HistoryCard extends StatelessWidget {
       0,
       item.durationSeconds,
     );
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Container(
-      height: 128,
+      height: 128 + (textScale - 1).clamp(0, 1) * 56,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.surfaceElevated),
+        border: Border.all(color: context.appColors.border),
       ),
       child: InkWell(
         onTap: movie == null
@@ -110,17 +111,20 @@ class _HistoryCard extends StatelessWidget {
         onLongPress: onRemove,
         child: Row(
           children: [
-            SizedBox(
-              width: 190,
-              child: MovieArtwork(
-                url:
-                    movie?.backdropUrl ??
-                    movie?.posterUrl ??
-                    item.episode?.thumbnailUrl,
-                fallbackAsset: fallbackAsset,
+            Flexible(
+              flex: 4,
+              child: SizedBox.expand(
+                child: MovieArtwork(
+                  url:
+                      movie?.backdropUrl ??
+                      movie?.posterUrl ??
+                      item.episode?.thumbnailUrl,
+                  fallbackAsset: fallbackAsset,
+                ),
               ),
             ),
             Expanded(
+              flex: 6,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
@@ -141,7 +145,7 @@ class _HistoryCard extends StatelessWidget {
                     Text(
                       _remainingLabel(remaining),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.lavender,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
