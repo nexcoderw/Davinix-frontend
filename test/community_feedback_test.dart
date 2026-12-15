@@ -41,7 +41,7 @@ class FeedbackRepository extends CommunityRepository {
       ? slowChapter!.future
       : ReaderPresenceSnapshot(activeCount: count, readers: const []);
   @override
-  Future<List<CommunityNotification>> notifications() async {
+  Future<List<CommunityNotification>> notifications({int page = 1}) async {
     if (failLoad) throw StateError('offline');
     return [
       CommunityNotification(
@@ -324,9 +324,6 @@ void main() {
     expect(find.textContaining('SMS code'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'no matching topic');
     await tester.pumpAndSettle();
-    expect(
-      find.text('No matching help topics. Try another word.'),
-      findsOneWidget,
-    );
+    expect(find.text('No matching help topics'), findsOneWidget);
   });
 }
